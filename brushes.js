@@ -152,15 +152,46 @@ const brushes = [
     best: '剪貼簿、手撕邊框、拼貼構圖與復古剪報風。' },
 ];
 
+// 第三批：沿用共用欄位，筆觸圖和筆尖圖各自由筆刷檔生成。
+for (const [id,name,english,category,art,words,intro,best] of [
+  ['backrun-wash','回流水痕','Backrun Wash','水彩','wash','水痕 回流 濕畫法 水彩 watercolor',
+    '淡色中心被一圈不規則的濃色水線包住，模擬濕水彩回流留下的邊痕。','花瓣、雲影、濕畫法與斑斕底色。'],
+  ['matte-gouache','厚刷水粉','Matte Gouache','水彩','peach','水粉 不透明 霧面 平塗 gouache',
+    '偏方的筆尖帶細碎邊緣，中間濃實，適合像水粉一樣鋪上平整的色塊。','插畫打底、海報配色、疊色與植物色塊。'],
+  ['mechanical-pencil','精描鉛筆','Mechanical Pencil','鉛筆素描','graphite','鉛筆 線稿 自動鉛筆 細線 pencil',
+    '偏窄的實芯筆尖保留輕微顆粒，適合用小尺寸勾出俐落細線。','小字註記、五官細節、草圖輪廓與細排線。'],
+  ['stipple-pen','點描筆','Stipple Pen','鉛筆素描','dots','點描 點畫 陰影 stipple',
+    '大小不同的細點從中心向外散開，可用重疊的次數控制陰影深淺。','點描素描、復古印刷插畫與柔和的顆粒陰影。'],
+  ['lightning-stamp','雷光印章','Lightning Stamp','漫畫網點','star','閃電 雷光 特效 lightning bolt',
+    '一道幾何閃電，旁邊帶兩道短小的電光。','漫畫情緒符號、貼紙與閃電圖案。'],
+  ['focus-burst','放射集中線','Focus Burst','漫畫網點','speed','集中線 放射 速度 漫畫 burst',
+    '不等長的放射線向中央聚攏，留下可放人物、物品或文字的空白。','主角登場、表情特寫、重點分鏡與漫畫標題。'],
+  ['pine-sprig','松針枝印','Pine Sprig','植物印章','fern','松針 松枝 植物 冬天 pine',
+    '一根細枝兩側長滿斜出的針葉，可以單印或多層疊成松枝。','冬季賀卡、森林背景、松枝邊框。'],
+  ['eucalyptus-stamp','尤加利枝印','Eucalyptus Stamp','植物印章','leaf','尤加利 桉樹 植物 印章 eucalyptus',
+    '圓葉沿彎曲枝條交替排列，保留枝條和葉片之間的空隙。','花藝構圖、手帳裝飾、植物圖鑑與包裝圖案。'],
+  ['dry-brush-rake','乾刷飛白','Dry Brush Rake','其他','stroke','乾刷 飛白 排刷 dry brush',
+    '多條不等長的刷毛痕沿筆觸延伸，中間留下透出底色的斷裂。','木紋、粗糙邊緣、乾刷書寫與厚塗收尾。'],
+  ['denim-weave','丹寧織紋','Denim Weave','其他','grid','丹寧 牛仔布 織紋 布料 denim',
+    '交織格紋上有斜向的亮暗節奏，拉開看得到牛仔布的斜紋。','丹寧服裝、布料樣本與紡織背景。'],
+  ['postmark-stamp','復古郵戳','Postmark Stamp','其他','spiral','郵戳 郵件 手帳 復古 postmark',
+    '兩道圓環包著三條短線，帶顆粒質感，不含日期或文字，可自行加字。','剪貼簿、明信片裝飾與復古拼貼。'],
+  ['cobble-pattern','卵石拼紋','Cobble Pattern','其他','marble','卵石 石道 石牆 紋理 cobble',
+    '大小不一的碎石輪廓彼此相接，留下清楚的石縫；適合以印章方式排列。','石板路、花園牆面、場景草圖與不規則底紋。'],
+]) {
+  brushes.push({id,name,english,category,art,keywords:words.split(' '),intro,best,format:'.brush',
+    url:`brushes/${id}.brush`,preview:`brushes/previews/${id}.png`});
+}
+
 // 合輯（.brushset）— 與 tools/make_brushes.py 產生的檔案對應
 const brushsets = [
   { file: 'brushroom-collection.brushset', slug: 'all', name: '全集合輯', count: brushes.length, note: '一次收齊所有筆刷', featured: true },
   { file: 'brushroom-starter.brushset', slug: 'starter', name: '入門十支', count: 10, note: '第一次試畫，從這組開始', featured: true },
-  { file: 'brushroom-watercolor.brushset', slug: 'watercolor', name: '水彩', count: 8, note: '渲染、鹽花與雲霧' },
-  { file: 'brushroom-pencil.brushset', slug: 'pencil', name: '鉛筆素描', count: 7, note: '鉛筆、粉彩與排線' },
-  { file: 'brushroom-halftone.brushset', slug: 'halftone', name: '漫畫網點', count: 7, note: '網點、星芒與速度線' },
-  { file: 'brushroom-botanical.brushset', slug: 'botanical', name: '植物印章', count: 7, note: '蕨葉、花與草葉' },
-  { file: 'brushroom-misc.brushset', slug: 'misc', name: '其他', count: 13, note: '筆、厚塗與紋樣' },
+  { file: 'brushroom-watercolor.brushset', slug: 'watercolor', name: '水彩', note: '渲染、水痕與水粉' },
+  { file: 'brushroom-pencil.brushset', slug: 'pencil', name: '鉛筆素描', note: '細線、粉彩與點描' },
+  { file: 'brushroom-halftone.brushset', slug: 'halftone', name: '漫畫網點', note: '網點、閃電與集中線' },
+  { file: 'brushroom-botanical.brushset', slug: 'botanical', name: '植物印章', note: '花瓣、松針與尤加利' },
+  { file: 'brushroom-misc.brushset', slug: 'misc', name: '其他', note: '乾刷、厚塗與紋樣' },
 ];
 
 for (const set of brushsets) {

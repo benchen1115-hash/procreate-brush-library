@@ -1,6 +1,6 @@
 # 筆刷檔
 
-本站提供 42 支 Procreate `.brush` 筆刷與 7 個 `.brushset` 合輯。檔案通過結構驗證，筆觸預覽為程式依筆尖模擬的示意圖。
+Nib 提供 54 支 Procreate `.brush` 筆刷與 7 個 `.brushset` 合輯。檔案通過結構驗證，筆觸預覽為程式依筆尖模擬的示意圖。
 
 | 檔案 | 筆刷名稱 | 分類 |
 | --- | --- | --- |
@@ -46,18 +46,30 @@
 | `rain-streak.brush` | 雨絲 | 其他 |
 | `chevron-weave.brush` | 人字織紋 | 其他 |
 | `torn-paper.brush` | 撕紙邊 | 其他 |
+| `backrun-wash.brush` | 回流水痕 | 水彩 |
+| `matte-gouache.brush` | 厚刷水粉 | 水彩 |
+| `mechanical-pencil.brush` | 精描鉛筆 | 鉛筆素描 |
+| `stipple-pen.brush` | 點描筆 | 鉛筆素描 |
+| `lightning-stamp.brush` | 雷光印章 | 漫畫網點 |
+| `focus-burst.brush` | 放射集中線 | 漫畫網點 |
+| `pine-sprig.brush` | 松針枝印 | 植物印章 |
+| `eucalyptus-stamp.brush` | 尤加利枝印 | 植物印章 |
+| `dry-brush-rake.brush` | 乾刷飛白 | 其他 |
+| `denim-weave.brush` | 丹寧織紋 | 其他 |
+| `postmark-stamp.brush` | 復古郵戳 | 其他 |
+| `cobble-pattern.brush` | 卵石拼紋 | 其他 |
 
 ## 合輯（.brushset）
 
 | 檔案 | 內容 | 支數 |
 | --- | --- | --- |
-| `brushroom-collection.brushset` | 筆刷小室全集 | 42 |
+| `brushroom-collection.brushset` | 筆刷小室全集 | 54 |
 | `brushroom-starter.brushset` | 筆刷小室・入門十支 | 10 |
-| `brushroom-watercolor.brushset` | 筆刷小室・水彩 | 8 |
-| `brushroom-pencil.brushset` | 筆刷小室・鉛筆素描 | 7 |
-| `brushroom-halftone.brushset` | 筆刷小室・漫畫網點 | 7 |
-| `brushroom-botanical.brushset` | 筆刷小室・植物印章 | 7 |
-| `brushroom-misc.brushset` | 筆刷小室・其他 | 13 |
+| `brushroom-watercolor.brushset` | 筆刷小室・水彩 | 10 |
+| `brushroom-pencil.brushset` | 筆刷小室・鉛筆素描 | 9 |
+| `brushroom-halftone.brushset` | 筆刷小室・漫畫網點 | 9 |
+| `brushroom-botanical.brushset` | 筆刷小室・植物印章 | 9 |
+| `brushroom-misc.brushset` | 筆刷小室・其他 | 17 |
 
 `previews/` 是詳情頁的全尺寸 PNG，`thumbs/` 是首頁獨立構圖的試筆 WebP，`tips/` 是各支筆刷的單枚筆尖圖，`share.jpg` 是社群分享圖。`params.js` 由筆刷檔內的參數產生，讓本機直接開啟詳情頁也能查看。
 
@@ -69,10 +81,12 @@
 ## 重新產生
 
 ```bash
-python tools/make_brushes.py     # 產生 42 支 .brush、7 個 .brushset 與參數
+python tools/make_brushes.py     # 產生 54 支 .brush、7 個 .brushset 與參數
 python tools/verify_brushes.py   # 結構驗證（會比對 make_brushes.py 的定義）
 python tools/make_previews.py    # 產生 PNG、WebP 縮圖與分享圖
 ```
+
+只新增筆刷而沒有修改舊筆刷時，可使用 `make_brushes.py --keep-existing` 和 `make_previews.py --missing` 保留既有檔案。
 
 筆刷尖端為程序化生成（numpy + PIL），參數定義在 `tools/make_brushes.py` 的 `BRUSHES` 陣列、
 分類在 `CATS`；新增筆刷時記得同步 `brushes.js`（網站資料）與 `tools/make_previews.py` 的 `STYLE`（試筆配色）。

@@ -12,6 +12,7 @@
 """
 from __future__ import annotations
 
+import argparse
 import io
 import json
 import math
@@ -716,7 +717,158 @@ def shape_torn(size: int, seed: int) -> Image.Image:
     return to_mask(np.clip(alpha * grain, 0, 1))
 
 
+def shape_backrun(size, seed):
+    """回流水痕：扇貝狀水界，淡中心加濃邊。"""
+    r, theta = radial_grid(size)
+    rim_at = .70 + .08*np.cos(theta*7) + .05*np.sin(theta*11)
+    rim_at += (smooth_noise(size, size, 14, seed) - .5) * .10
+    rim = np.exp(-((r-rim_at)/.045)**2)
+    inside = _ss((rim_at-r)/.19)
+    return to_mask(np.clip(.38*inside + .74*rim, 0, 1))
+
+
+def shape_gouache(size, seed):
+    """不透明色面，保留乾燥的短碎邊。"""
+    yy, xx = np.mgrid[0:size, 0:size] / (size-1) * 2 - 1
+    d = (np.abs(xx/.82)**4 + np.abs(yy/.68)**4)**.25
+    edge = smooth_noise(size, size, 35, seed) - .5
+    body = _ss((1-d+.15*edge)/.09)
+    return to_mask(body*(.85+.15*smooth_noise(size, size, 90, seed+1)))
+
+
+def shape_needletip(size, seed):
+    """窄圓實芯，邊緣帶極輕微紙齒。"""
+    r, _ = radial_grid(size)
+    rough = smooth_noise(size, size, 65, seed)-.5
+    return to_mask(_ss((.51-r+.035*rough)/.10)*(.88+.12*fine_noise(size,size,seed+1)))
+
+
+def shape_stipple(size, seed):
+    """手繪點描：疏密漸變與不同大小的實點。"""
+    rng = np.random.default_rng(seed)
+    image = Image.new("L", (size, size))
+    pen = ImageDraw.Draw(image)
+    for _ in range(150):
+        a = rng.uniform(0, 2*math.pi)
+        r = rng.uniform(.03,.43)
+        x,y = (.5+r*math.cos(a))*size,(.5+r*math.sin(a))*size
+        d = rng.uniform(.002,.014)*size*(1-r)
+        pen.ellipse((x-d,y-d,x+d,y+d), fill=int(rng.integers(145,256)))
+    return image
+
+
+def draw_stamp(size, strokes, polygons=()):
+    """使用統一的 0–100 座標繪製可縮放印章。"""
+    image = Image.new("L", (size, size))
+    d = ImageDraw.Draw(image)
+    points = lambda p: [(round(x*size/100), round(y*size/100)) for x,y in p]
+    for polygon in polygons:
+        d.polygon(points(polygon), fill=255)
+    for path, width in strokes:
+        d.line(points(path), fill=255, width=max(1, round(width*size/100)), joint="curve")
+    return image
+
+
+def shape_lightning(size, seed):
+    bolt = [(58,6),(21,53),(45,53),(34,93),(79,42),(56,42),(69,6)]
+    return draw_stamp(size, [([(12,29),(21,35)],2.6), ([(78,72),(88,67)],2.6)], [bolt])
+
+
+def shape_focusburst(size, seed):
+    rng = np.random.default_rng(seed)
+    wedges = []
+    for i in range(44):
+        a = 2*math.pi*(i+rng.uniform(-.25,.25))/44
+        outer = rng.uniform(43,52)
+        inner = rng.uniform(18,35)
+        p = lambda r,t: (50+r*math.cos(t),50+r*math.sin(t))
+        wedges.append([p(outer,a-.017),p(inner,a),p(outer,a+.017)])
+    return draw_stamp(size, [], wedges)
+
+
+def shape_pine(size, seed):
+    rng = np.random.default_rng(seed)
+    strokes = [([(19,88),(83,12)],1.6)]
+    for i in range(20):
+        t = i/21
+        x,y = 25+55*t, 81-66*t
+        length = (1-.65*t)*rng.uniform(11,25)
+        strokes += [([(x,y),(x-length*.90,y-length*.85)], .64),
+                    ([(x,y),(x+length,y-length*.1)], .68)]
+    return draw_stamp(size, strokes)
+
+
+def shape_eucalyptus(size, seed):
+    stem = [([(46,93),(49,70),(51,45),(49,21),(52,8)],1.1)]
+    leaves = []
+    for i,(y,extent) in enumerate([(78,25),(65,30),(52,27),(39,24),(26,17),(15,12)]):
+        sign = (-1)**i
+        x = 50+sign*extent*.52
+        cy = y-extent*.20
+        angle = -sign*.46
+        pts = []
+        for t in np.linspace(0,2*math.pi,45):
+            u,v = extent*.58*math.cos(t),extent*.32*math.sin(t)
+            pts.append((x+u*math.cos(angle)-v*math.sin(angle),
+                        cy+u*math.sin(angle)+v*math.cos(angle)))
+        leaves.append(pts)
+    return draw_stamp(size, stem, leaves)
+
+
+def shape_dry_rake(size, seed):
+    rng = np.random.default_rng(seed)
+    strokes = []
+    for y in np.linspace(16,84,19):
+        start,end = rng.uniform(10,36),rng.uniform(64,94)
+        mid = rng.uniform(40,72)
+        width = rng.uniform(.5,2.8)
+        strokes.append(([(start,y),(mid,y+1.1)],width))
+        if end>mid+4:
+            strokes.append(([(mid+3,y+1),(end,y+.4)],width*.85))
+    return draw_stamp(size, strokes)
+
+
+def shape_denim(size, seed):
+    yy,xx = np.mgrid[0:size,0:size]/size
+    warp = np.maximum(0, np.cos(xx*math.tau*33))**4
+    weft = np.maximum(0, np.cos(yy*math.tau*35))**3
+    diagonal = .5+.5*np.cos((xx+yy)*math.tau*10)
+    mask = _ss((.49-np.maximum(abs(xx-.5),abs(yy-.5)))/.06)
+    return to_mask(np.maximum(warp*(.38+.61*diagonal),weft*.38)*mask)
+
+
+def shape_postmark(size, seed):
+    r, _ = radial_grid(size)
+    ring = np.maximum(_ss((.024-abs(r-.81))/.013),_ss((.017-abs(r-.66))/.012))
+    texture = .60+.40*smooth_noise(size,size,47,seed)
+    lines = np.asarray(draw_stamp(size, [([(26,44),(74,44)],2.1),
+                                         ([(26,51),(74,51)],2.1),
+                                         ([(26,58),(74,58)],2.1)]), np.float32)/255
+    return to_mask(np.maximum(ring,lines)*texture)
+
+
+def shape_cobble(size, seed):
+    rng = np.random.default_rng(seed)
+    yy,xx = np.mgrid[0:size,0:size].astype(np.float32)/size
+    closest = np.full_like(xx, 2)
+    second = np.full_like(xx, 2)
+    for y in np.linspace(.01,.99,6):
+        for x in np.linspace(.01,.99,7):
+            d = (xx-x-rng.uniform(-.05,.05))**2 + (yy-y-rng.uniform(-.06,.06))**2
+            second = np.minimum(second,np.maximum(d,closest))
+            closest = np.minimum(closest,d)
+    seams = _ss((.042-(np.sqrt(second)-np.sqrt(closest)))/.032)
+    mask = _ss((.49-np.maximum(abs(xx-.5),abs(yy-.5)))/.07)
+    return to_mask(seams*mask*(.7+.3*smooth_noise(size,size,28,seed)))
+
+
 SHAPES = {
+    "backrun": shape_backrun, "gouache": shape_gouache,
+    "needletip": shape_needletip, "stipple": shape_stipple,
+    "lightning": shape_lightning, "focusburst": shape_focusburst,
+    "pine": shape_pine, "eucalyptus": shape_eucalyptus,
+    "dry-rake": shape_dry_rake, "denim": shape_denim,
+    "postmark": shape_postmark, "cobble": shape_cobble,
     # 原有
     "watercolor": shape_watercolor,
     "pencil": shape_pencil,
@@ -1315,6 +1467,37 @@ BRUSHES = [
 ]
 
 
+# 第三批：分類、筆尖與覆寫參數集中在一起。
+NEW_BRUSHES = [
+    ("backrun-wash", "回流水痕", "水彩", "backrun", .23, .54, .31, .85),
+    ("matte-gouache", "厚刷水粉", "水彩", "gouache", .10, .58, .18, 0),
+    ("mechanical-pencil", "精描鉛筆", "鉛筆素描", "needletip", .042, .24, .54, 0),
+    ("stipple-pen", "點描筆", "鉛筆素描", "stipple", .63, .37, .32, 0),
+    ("lightning-stamp", "雷光印章", "漫畫網點", "lightning", 1.30, .30, .10, 0),
+    ("focus-burst", "放射集中線", "漫畫網點", "focusburst", 1.38, .25, .10, 0),
+    ("pine-sprig", "松針枝印", "植物印章", "pine", 1.20, .40, .18, 0),
+    ("eucalyptus-stamp", "尤加利枝印", "植物印章", "eucalyptus", 1.28, .40, .18, 0),
+    ("dry-brush-rake", "乾刷飛白", "其他", "dry-rake", .18, .50, .32, 0),
+    ("denim-weave", "丹寧織紋", "其他", "denim", .75, .25, .16, 0),
+    ("postmark-stamp", "復古郵戳", "其他", "postmark", 1.35, .25, .10, 0),
+    ("cobble-pattern", "卵石拼紋", "其他", "cobble", .83, .27, .15, 0),
+]
+
+for brush_id, name, cat, shape, spacing, size_pressure, opacity_pressure, wet in NEW_BRUSHES:
+    BRUSHES.append({
+        "id": brush_id, "name": name, "shape": shape,
+        "params": {
+            "plotSpacing": spacing, "plotJitter": 0.02 if spacing < .3 else .12,
+            "plotSmoothing": .55 if spacing < .3 else .26,
+            "dynamicsPressureSize": size_pressure, "dynamicsPressureOpacity": opacity_pressure,
+            "dynamicsGlazedFlow": 1.0, "dynamicsMix": 0.0, "dynamicsLoad": 0.0,
+            "maxOpacity": 1.0, "minOpacity": .50 if spacing > 1 else .18,
+            "paintSize": .38 if shape == "needletip" else .93,
+            "wetEdgesAmount": wet, "shapeRandomise": False, "shapeScatter": 0.0,
+        },
+    })
+
+
 # 入門合輯：挑 10 支最通用的
 STARTER = ["morning-wash", "graphite", "halftone", "fern", "peach-bloom",
            "round-pen", "flat-brush", "star-sparkle", "blossom-stamp",
@@ -1351,6 +1534,7 @@ CATS = {
     "clover-stamp": "植物印章", "petal-fall": "植物印章",
     "marble-vein": "其他", "rain-streak": "其他",
     "chevron-weave": "其他", "torn-paper": "其他",
+    **{row[0]: row[2] for row in NEW_BRUSHES},
 }
 
 
@@ -1467,7 +1651,7 @@ def export_params() -> None:
         + json.dumps(values, indent=2) + ";\n", encoding="utf-8")
 
 
-def main() -> None:
+def main(keep_existing: bool = False) -> None:
     template = SEED.read_bytes()
     # 取出範本內的 Signature 圖（保留原結構）
     with zipfile.ZipFile(io.BytesIO(template)) as z:
@@ -1477,6 +1661,10 @@ def main() -> None:
     built: list[tuple[str, bytes]] = []
 
     for spec in BRUSHES:
+        path = OUT / f"{spec['id']}.brush"
+        if keep_existing and path.exists():
+            built.append((spec["id"], path.read_bytes()))
+            continue
         # 用穩定雜湊（hash() 每次執行都會變，會導致重跑產生不同筆尖）
         seed = zlib.crc32(spec["id"].encode("utf-8")) % 100000
         tip = SHAPES[spec["shape"]](SHAPE, seed)
@@ -1484,7 +1672,6 @@ def main() -> None:
         thumb = build_thumbnail(tip, min(0.5, max(0.08, spacing)), seed)
         archive = build_archive(template, spec["name"], spec["params"])
         data = pack_brush(archive, tip, thumb, signature)
-        path = OUT / f"{spec['id']}.brush"
         path.write_bytes(data)
         built.append((spec["id"], data))
         print(f"✓ {path.name}  {len(data):,} bytes")
@@ -1492,7 +1679,7 @@ def main() -> None:
     # 清掉已不在定義中的舊筆刷，避免殘留
     known = {f"{s['id']}.brush" for s in BRUSHES}
     for old in OUT.glob("*.brush"):
-        if old.name not in known:
+        if not keep_existing and old.name not in known:
             old.unlink()
             print(f"– 已移除過期 {old.name}")
 
@@ -1517,12 +1704,14 @@ def main() -> None:
 
     known_sets = {g[0] for g in groups}
     for old in OUT.glob("*.brushset"):
-        if old.name not in known_sets:
+        if not keep_existing and old.name not in known_sets:
             old.unlink()
             print(f"– 已移除過期 {old.name}")
 
     data_of = dict(built)
     for filename, set_name, set_ids in groups:
+        if keep_existing and filename == "brushroom-starter.brushset" and (OUT / filename).exists():
+            continue
         folders, entries = [], []
         for brush_id in set_ids:
             folder = str(uuid.uuid4()).upper()
@@ -1545,4 +1734,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--keep-existing", action="store_true", help="保留現有單支筆刷與入門合輯，只補新筆刷並重打包全集和分類包")
+    main(parser.parse_args().keep_existing)

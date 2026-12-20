@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import argparse
 import io
 import math
 import plistlib
@@ -139,6 +140,12 @@ STUDIES = {
     "grid-paper": "pattern", "washi-tape": "band", "lace-scallop": "band",
     "marble-vein": "pattern", "rain-streak": "veil", "chevron-weave": "pattern",
     "torn-paper": "swatches",
+    "backrun-wash": "bloom", "matte-gouache": "swatches",
+    "mechanical-pencil": "pencil", "stipple-pen": "veil",
+    "lightning-stamp": "hero", "focus-burst": "solo",
+    "pine-sprig": "paired", "eucalyptus-stamp": "hero",
+    "dry-brush-rake": "slash", "denim-weave": "pattern",
+    "postmark-stamp": "paired", "cobble-pattern": "pattern",
 }
 
 
@@ -150,7 +157,9 @@ def layout_study(canvas, tip, spacing, style, seed, gain):
     def stamp(x, y, size, strength=1):
         place(canvas, tip, x * W, y * H, size, min(1, gain * strength))
 
-    if style in {"bloom", "hero", "paired", "cluster", "constellation"}:
+    if style == "solo":
+        stamp(.50,.50,400)
+    elif style in {"bloom", "hero", "paired", "cluster", "constellation"}:
         marks = {
             "bloom": [(.42,.56,360),(.63,.43,285),(.75,.68,95),(.22,.34,75)],
             "hero": [(.48,.52,390),(.26,.64,170),(.73,.42,165)],
@@ -337,14 +346,30 @@ STYLE: dict[str, dict] = {
     "rain-streak":   dict(ink=(74, 96, 134), mode="tile", pitch=140, gain=0.70),
     "chevron-weave": dict(ink=(150, 96, 72), mode="tile", pitch=150, gain=0.78),
     "torn-paper":    dict(ink=(152, 132, 112), mode="tile", pitch=190, gain=0.78),
+    "backrun-wash": dict(ink=(95, 54, 143), mottle=.56, edge=.82, gain=.70),
+    "matte-gouache": dict(ink=(164, 59, 87), mottle=.08, edge=.05, gain=.85),
+    "mechanical-pencil": dict(ink=(56, 58, 68), mottle=.15, gain=.49),
+    "stipple-pen": dict(ink=(92, 62, 57), mode="scatter", count=15, lo=95, hi=175, gain=.92),
+    "lightning-stamp": dict(ink=(164, 100, 26), mode="scatter", count=10, lo=80, hi=175, gain=.94),
+    "focus-burst": dict(ink=(58, 47, 82), mode="scatter", count=4, lo=185, hi=275, gain=.94),
+    "pine-sprig": dict(ink=(37, 85, 68), mode="scatter", count=9, lo=125, hi=210, gain=.93),
+    "eucalyptus-stamp": dict(ink=(73, 114, 91), mode="scatter", count=9, lo=120, hi=195, gain=.93),
+    "dry-brush-rake": dict(ink=(105, 67, 48), gain=.62),
+    "denim-weave": dict(ink=(54, 79, 132), mode="tile", pitch=170, gain=.90),
+    "postmark-stamp": dict(ink=(150, 53, 57), mode="scatter", count=7, lo=130, hi=200, gain=.92),
+    "cobble-pattern": dict(ink=(90, 91, 105), mode="tile", pitch=208, gain=.81),
 }
 
-def make_web_assets() -> None:
+def make_web_assets(missing_only: bool = False) -> None:
     thumbs = BRUSHES / "thumbs"
     thumbs.mkdir(exist_ok=True)
     tips = BRUSHES / "tips"
     tips.mkdir(exist_ok=True)
     for brush in sorted(BRUSHES.glob("*.brush")):
+        thumb_path = thumbs / f"{brush.stem}.webp"
+        tip_path = tips / f"{brush.stem}.webp"
+        if missing_only and thumb_path.exists() and tip_path.exists():
+            continue
         cfg = STYLE[brush.stem]
         ink = cfg["ink"]
         paper = tuple(round(254*.92 + v*.08) for v in ink)
@@ -355,15 +380,17 @@ def make_web_assets() -> None:
                        edge=cfg.get("edge", 0), seed=seed, gain=cfg["gain"],
                        study=STUDIES[brush.stem])
         image.thumbnail((600, 280), Image.Resampling.LANCZOS)
-        image.save(thumbs / f"{brush.stem}.webp", quality=84, method=6)
+        image.save(thumb_path, quality=84, method=6)
 
         # 只顯示一枚實際筆尖，方便辨認形狀；不使用示意插畫代替。
         sample = Image.new("RGB", (600, 280), paper)
         mask = ImageOps.contain(tip.crop(tip.getbbox()), (425, 210), Image.Resampling.LANCZOS)
         sample.paste(ink, ((600-mask.width)//2, (280-mask.height)//2,
                            (600+mask.width)//2, (280+mask.height)//2), mask)
-        sample.save(tips / f"{brush.stem}.webp", quality=84, method=6)
+        sample.save(tip_path, quality=84, method=6)
 
+    if missing_only and (BRUSHES / "share.jpg").exists():
+        return
     cover = Image.new("RGB", (1200, 630), "#e4d8ef")
     for (x, y), brush_id in zip(((18, 18), (609, 18), (18, 324), (609, 324)),
                                 ("salt-bloom", "star-sparkle", "leaf-stamp", "cross-hatch")):
@@ -372,10 +399,14 @@ def make_web_assets() -> None:
     cover.save(BRUSHES / "share.jpg", quality=88, optimize=True)
 
 
-def main() -> None:
+def main(missing_only: bool = False) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     known: set[str] = set()
     for brush in sorted(BRUSHES.glob("*.brush")):
+        path = OUT / f"{brush.stem}.png"
+        known.add(path.name)
+        if missing_only and path.exists():
+            continue
         cfg = dict(ink=INK, mottle=0.0, edge=0.0, gain=0.6, mode="stroke",
                    pitch=90.0, count=14, lo=70.0, hi=150.0)
         cfg.update(STYLE.get(brush.stem, {}))
@@ -385,18 +416,18 @@ def main() -> None:
                      edge=cfg["edge"], seed=zlib.crc32(brush.stem.encode()), gain=cfg["gain"],
                      mode=cfg["mode"], pitch=cfg["pitch"], count=cfg["count"],
                      lo=cfg["lo"], hi=cfg["hi"])
-        path = OUT / f"{brush.stem}.png"
         img.save(path, format="PNG", optimize=True)
-        known.add(path.name)
         tag = "" if brush.stem in STYLE else "  （預設配色，建議補 STYLE）"
         print(f"OK {path.relative_to(ROOT)}  {path.stat().st_size:,} bytes{tag}")
 
     for old in OUT.glob("*.png"):
-        if old.name not in known:
+        if not missing_only and old.name not in known:
             old.unlink()
             print(f"– 已移除過期 {old.name}")
 
-    make_web_assets()
+    make_web_assets(missing_only)
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--missing", action="store_true", help="只補尚未產生的預覽")
+    main(parser.parse_args().missing)
