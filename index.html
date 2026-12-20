@@ -4,6 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f9f8f3">
+  <meta name="description" content="免費瀏覽 42 支 Procreate 筆刷與 7 個合輯。用分類、搜尋和筆觸示意挑選水彩、素描、漫畫網點或植物印章。">
+  <link rel="canonical" href="https://benchen1115-hash.github.io/procreate-brush-library/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Procreate 筆刷資源庫｜筆刷小室">
+  <meta property="og:description" content="42 支筆刷、7 個免費合輯，找到下一張插畫需要的筆觸。">
+  <meta property="og:url" content="https://benchen1115-hash.github.io/procreate-brush-library/">
+  <meta property="og:image" content="https://benchen1115-hash.github.io/procreate-brush-library/brushes/share.jpg">
+  <meta property="og:image:alt" content="水彩、星芒和植物印章的筆觸拼圖">
+  <meta name="twitter:card" content="summary_large_image">
   <title>Procreate 筆刷資源庫｜筆刷小室</title>
   <style>
     :root{color-scheme:light;--paper:#f9f8f3;--card:#fffefb;--ink:#272339;--muted:#625d6b;--purple:#64469c;--lavender:#efe8f8;--line:#e8e3e0}
@@ -102,6 +111,8 @@
     @media(max-width:365px){.grid,.sets{grid-template-columns:1fr}.preview{aspect-ratio:2.2}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
   </style>
+  <link rel="stylesheet" href="enhancements.css">
+  <script src="preferences.js"></script>
 </head>
 <body id="top">
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -117,7 +128,11 @@
   <header class="top">
     <div class="wrap">
       <a class="brand" href="#top"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg></span>筆刷小室</a>
-      <a class="top-link" href="#import-guide">匯入教學 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <div class="top-tools">
+        <a class="top-link" href="#bundles">合輯</a>
+        <a class="top-link" href="#import-guide">匯入教學</a>
+        <select class="control" id="theme" aria-label="色彩模式"><option value="system">跟隨系統</option><option value="light">淺色</option><option value="dark">深色</option></select>
+      </div>
     </div>
   </header>
   <main class="wrap">
@@ -125,7 +140,7 @@
       <div class="hero-text">
         <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg> The Brush Archive</p>
         <h1 id="page-title"><span class="latin">Procreate</span>筆刷資源庫</h1>
-        <p>30 支可直接匯入的筆刷，從淡彩、素描到細緻網點，為下一張畫找到合適的筆觸。</p>
+        <p><span id="hero-total">42</span> 支筆刷，從水彩鹽花、素描排線到植物印章。想先試畫？從<a href="#bundles">入門十支合輯</a>開始。</p>
         <div class="search" role="search">
           <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
           <input id="search" type="search" aria-label="搜尋筆刷名稱或關鍵字" placeholder="搜尋筆刷名稱或關鍵字…" autocomplete="off">
@@ -164,7 +179,13 @@
       <div class="toolbar">
         <div class="filters" id="filters" role="group" aria-label="依分類篩選"></div>
         <span class="count" id="count" role="status"></span>
-      </div>      <div class="grid" id="grid"></div>
+      </div>
+      <div class="controls">
+        <label>排序 <select class="control" id="sort"><option value="default">預設順序</option><option value="new">最新加入</option><option value="name">名稱（英文 A–Z）</option></select></label>
+        <label>預覽 <select class="control" id="view"><option value="art">插畫</option><option value="sample">筆觸示意</option></select></label>
+        <button class="control" id="saved" type="button" aria-pressed="false">只看收藏</button>
+      </div>
+      <div class="grid" id="grid"></div>
       <div class="empty" id="empty" hidden><p>沒有符合的筆刷。試試其他關鍵字或分類。</p><button type="button" id="reset">重設篩選</button></div>
       <noscript>請啟用 JavaScript 以瀏覽及篩選筆刷。</noscript>
     </section>
@@ -176,7 +197,8 @@
         <li><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg></span><div><h3>02 · 開啟檔案</h3><p>在「檔案」App 找到下載的筆刷，點一下即可匯入 Procreate。</p></div></li>
         <li><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-brush"/></svg></span><div><h3>03 · 開始畫畫</h3><p>開啟畫布，在筆刷庫找到新匯入的筆刷或筆刷組。</p></div></li>
       </ol>
-      <p class="guide-note">本頁 <b id="total-brushes">30</b> 支筆刷皆為可直接匯入的 <code>.brush</code> 真實檔案；也可<a id="set-download" href="brushes/brushroom-collection.brushset" download>一次下載全部合輯 .brushset</a>，或到下方<a href="#bundles">依分類下載</a>。</p>
+      <p class="guide-note">筆刷詳情頁提供單支 <code>.brush</code> 檔案；也可到<a href="#bundles">合輯區</a>下載全集、入門組或分類包。</p>
+      <details class="import-faq"><summary>找不到剛匯入的筆刷？</summary><p>確認下載副檔名是 <code>.brush</code> 或 <code>.brushset</code>。單支筆刷可在「已匯入」筆刷組中尋找；合輯通常以獨立筆刷組顯示。</p></details>
     </section>
 
     <section class="bundles" id="bundles" aria-labelledby="bundles-title">
@@ -198,7 +220,10 @@
     const empty = document.querySelector('#empty');
     const clear = document.querySelector('#clear');
     const toast = document.querySelector('#toast');
-    let category = '全部';
+    const sort = document.querySelector('#sort');
+    const view = document.querySelector('#view');
+    const saved = document.querySelector('#saved');
+    let category = '全部', onlySaved = false;
     let toastTimeout;
     toast.hidden = true;
 
@@ -222,15 +247,12 @@
       const preview = element('a','preview');
       preview.href = href;
       preview.setAttribute('aria-label', `查看${brush.name}的效果與介紹`);
-      if (brush.image) {
-        const image = element('img');
-        image.src = brush.image;
-        image.alt = `${brush.name}預覽`;
-        image.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
-        preview.append(image);
-      } else {
-        preview.innerHTML = artwork(brush.art, index);
-      }
+      const art = element('span','card-art');
+      const sample = element('img','card-sample');
+      sample.alt = '';
+      sample.loading = 'lazy';
+      sample.decoding = 'async';
+      preview.append(art, sample);
       const number = element('span','preview-index',String(index + 1).padStart(2,'0'));
       number.setAttribute('aria-hidden','true');
       preview.append(number);
@@ -241,7 +263,19 @@
       const more = element('a','more');
       more.href = href;
       more.innerHTML = `${icon('arrow')} 看效果與介紹`;
-      body.append(meta,element('h3','',brush.name),element('p','subtitle',brush.english),more);
+      const tools = element('div','card-tools');
+      const fav = element('button','control');
+      fav.type = 'button';
+      favoriteButton(fav, brush, isSaved => {
+        toast.textContent = isSaved ? `已收藏${brush.name}` : `已移除${brush.name}`;
+        toast.hidden = false;
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => { toast.hidden = true; }, 2000);
+        render();
+        if (card.hidden) saved.focus();
+      });
+      tools.append(fav, more);
+      body.append(meta,element('h3','',brush.name),element('p','subtitle',brush.english),tools);
 
       card.append(preview,body);
       return card;
@@ -257,14 +291,13 @@
       filters.append(button);
     }
 
-    const totalEl = document.querySelector('#total-brushes');
-    if (totalEl) totalEl.textContent = String(brushes.length);
+    document.querySelector('#hero-total').textContent = String(brushes.length);
 
     // 合輯下載
     const setsEl = document.querySelector('#sets');
     if (setsEl && typeof brushsets !== 'undefined') {
       for (const set of brushsets) {
-        const box = element('div','set');
+        const box = element('div',set.featured ? 'set featured' : 'set');
         const top = element('div','set-top');
         top.innerHTML = `<span class="set-icon">${icon('folder')}</span>` +
           `<div><h3>${set.name}</h3><p class="set-sub">${set.note}</p></div>`;
@@ -281,25 +314,76 @@
 
     const cards = brushes.map(makeCard);
     grid.append(...cards);
-    function render() {
+    const haystacks = brushes.map(b => normalize([b.name,b.english,b.category,b.format,b.intro,b.best,...b.keywords].join(' ')));
+    const orders = {
+      default: brushes.map((_, i) => i),
+      new: brushes.map((_, i) => i).reverse(),
+      name: brushes.map((_, i) => i).sort((a,b) => brushes[a].english.localeCompare(brushes[b].english, 'en')),
+    };
+    function readState() {
+      const query = new URLSearchParams(location.search);
+      const cat = brushsets.find(s => s.slug === query.get('cat'))?.name ?? query.get('cat');
+      category = categories.includes(cat) ? cat : '全部';
+      search.value = query.get('q') ?? '';
+      sort.value = Object.hasOwn(orders, query.get('sort')) ? query.get('sort') : 'default';
+      onlySaved = query.get('saved') === '1';
+    }
+    function render(updateUrl = true) {
+      const query = new URLSearchParams();
+      if (category !== '全部') query.set('cat', brushsets.find(s => s.name === category).slug);
+      if (search.value.trim()) query.set('q', search.value.trim());
+      if (sort.value !== 'default') query.set('sort', sort.value);
+      if (onlySaved) query.set('saved', '1');
+      const state = query.toString();
+      if (updateUrl) {
+        try { history.replaceState(null, '', `${location.pathname}${state ? '?' + state : ''}${location.hash}`); }
+        catch { /* Local file previews may restrict URL changes. */ }
+      }
       const terms = normalize(search.value).split(/\s+/).filter(Boolean);
       let matches = 0;
       brushes.forEach((brush, index) => {
-        const haystack = normalize([brush.name,brush.english,brush.category,brush.format,brush.intro,brush.best,...brush.keywords].join(' '));
-        const visible = (category === '全部' || brush.category === category) && terms.every(term => haystack.includes(term));
-        cards[index].hidden = !visible;
-        if (visible) matches++;
+        const visible = (!onlySaved || favorites.has(brush.id)) && (category === '全部' || brush.category === category) && terms.every(term => haystacks[index].includes(term));
+        const card = cards[index];
+        card.hidden = !visible;
+        if (!visible) return;
+        matches++;
+        const art = card.querySelector('.card-art'), image = card.querySelector('.card-sample');
+        image.hidden = view.value !== 'sample';
+        art.hidden = !image.hidden;
+        if (!image.hidden && !image.hasAttribute('src')) image.src = `brushes/thumbs/${brush.id}.webp`;
+        if (!art.hidden && !art.hasChildNodes()) art.innerHTML = artwork(brush.art, index);
+        const href = `detail.html?brush=${brush.id}${state ? '&' + state : ''}`;
+        card.querySelector('.preview').href = card.querySelector('.more').href = href;
       });
       for (const button of filters.children) button.setAttribute('aria-pressed', String(button.dataset.category === category));
+      saved.setAttribute('aria-pressed', String(onlySaved));
       count.textContent = `共 ${matches} 款筆刷`;
+      empty.querySelector('p').textContent = onlySaved && !favorites.size ? '還沒有收藏。按下筆刷卡片上的「收藏」即可加入。' : '沒有符合的筆刷。試試其他關鍵字或分類。';
       empty.hidden = matches !== 0;
       grid.hidden = matches === 0;
       clear.hidden = !search.value;
     }
-    search.addEventListener('input',render);
+    function reorder() { grid.append(...orders[sort.value].map(i => cards[i])); }
+    search.addEventListener('input',() => render());
     clear.addEventListener('click',() => { search.value = ''; render(); search.focus(); });
-    document.querySelector('#reset').addEventListener('click',() => { category = '全部'; search.value = ''; render(); search.focus(); });
-    render();
+    document.querySelector('#reset').addEventListener('click',() => { category = '全部'; onlySaved = false; search.value = ''; render(); search.focus(); });
+    sort.addEventListener('change', () => { reorder(); render(); });
+    view.addEventListener('change', () => { prefs.set('view', view.value); render(); });
+    saved.addEventListener('click', () => { onlySaved = !onlySaved; render(); });
+    document.addEventListener('keydown', e => {
+      if (e.key === '/' && !e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input, select, textarea, [contenteditable]')) {
+        e.preventDefault(); search.focus();
+      } else if (e.key === 'Escape' && e.target === search) {
+        search.value = ''; render();
+      }
+    });
+    const storedView = prefs.get('view', 'art');
+    view.value = storedView === 'sample' ? 'sample' : 'art';
+    readState(); reorder(); render(false);
+    addEventListener('popstate', () => { readState(); reorder(); render(false); });
+    addEventListener('pageshow', e => {
+      if (e.persisted) location.reload();
+    });
   </script>
 </body>
 </html>

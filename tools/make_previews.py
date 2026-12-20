@@ -11,10 +11,11 @@ import io
 import math
 import plistlib
 import zipfile
+import zlib
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 BRUSHES = ROOT / "brushes"
@@ -204,24 +205,32 @@ STYLE: dict[str, dict] = {
     "ink-bloom":    dict(ink=(40, 38, 52),  mottle=0.38, edge=0.80, gain=0.40),
     "pond-ripple":  dict(ink=(46, 96, 110), mottle=0.30, edge=0.45, gain=0.50),
     "dawn-mist":    dict(ink=(124, 112, 152), mottle=0.26, edge=0.20, gain=0.34),
+    "salt-bloom":   dict(ink=(96, 78, 142), mottle=0.44, edge=0.70, gain=0.42),
+    "cloud-veil":   dict(ink=(140, 132, 170), mottle=0.30, edge=0.15, gain=0.34),
     # 鉛筆素描
     "graphite":       dict(ink=(58, 55, 60), mottle=0.30, edge=0.0, gain=0.16),
     "soft-lead":      dict(ink=(74, 72, 80), mottle=0.26, edge=0.0, gain=0.20),
     "chalk-pastel":   dict(ink=(162, 96, 124), mottle=0.34, edge=0.10, gain=0.40),
     "crayon-doodle":  dict(ink=(204, 104, 56), mottle=0.30, edge=0.0, gain=0.45),
     "charcoal-smudge": dict(ink=(46, 44, 50), mottle=0.34, edge=0.0, gain=0.34),
+    "cross-hatch":  dict(ink=(64, 60, 72), mode="tile", pitch=94, gain=0.62),
+    "conte-sketch": dict(ink=(122, 78, 66), mottle=0.34, edge=0.0, gain=0.40),
     # 漫畫網點
     "halftone":      dict(ink=(137, 60, 98), mode="scatter", count=22, lo=54, hi=96, gain=0.95),
     "halftone-fine": dict(ink=(96, 74, 128), mode="tile", pitch=44, gain=0.95),
     "star-sparkle":  dict(ink=(198, 146, 44), mode="scatter", count=9, lo=110, hi=200, gain=1.0),
     "spray-mist":    dict(ink=(66, 92, 146), mode="scatter", count=18, lo=110, hi=190, gain=0.85),
     "ink-splatter":  dict(ink=(38, 34, 44),  mode="scatter", count=10, lo=100, hi=190, gain=1.0),
+    "glitter-dust":  dict(ink=(148, 110, 56), mode="scatter", count=46, lo=40, hi=96, gain=0.9),
+    "speed-lines":   dict(ink=(70, 74, 96), mode="tile", pitch=150, gain=0.72),
     # 植物印章
     "fern":          dict(ink=(56, 88, 66), mottle=0.10, edge=0.15, gain=0.95),
     "fern-sprig":    dict(ink=(46, 74, 58), mode="scatter", count=11, lo=90, hi=170, gain=0.95),
     "blossom-stamp": dict(ink=(198, 92, 122), mode="scatter", count=13, lo=80, hi=150, gain=0.95),
     "leaf-stamp":    dict(ink=(66, 112, 70), mode="scatter", count=14, lo=90, hi=165, gain=0.95),
     "moss-dots":     dict(ink=(98, 122, 70), mode="scatter", count=40, lo=44, hi=96, gain=0.75),
+    "clover-stamp":  dict(ink=(74, 118, 78), mode="scatter", count=9, lo=95, hi=170, gain=0.95),
+    "petal-fall":    dict(ink=(206, 120, 150), mode="scatter", count=13, lo=85, hi=165, gain=0.92),
     # 其他
     "paper-grain":   dict(ink=(96, 86, 124), mottle=0.30, edge=0.20, gain=0.55),
     "round-pen":     dict(ink=(44, 60, 112), gain=0.85),
@@ -232,31 +241,53 @@ STYLE: dict[str, dict] = {
     "grid-paper":    dict(ink=(118, 130, 164), mode="tile", pitch=156, gain=0.9),
     "washi-tape":    dict(ink=(124, 104, 86), mode="tile", pitch=170, gain=0.85),
     "lace-scallop":  dict(ink=(174, 92, 132), mode="tile", pitch=112, gain=0.95),
+    "marble-vein":   dict(ink=(108, 104, 116), mode="tile", pitch=230, gain=0.62),
+    "rain-streak":   dict(ink=(74, 96, 134), mode="tile", pitch=140, gain=0.70),
+    "chevron-weave": dict(ink=(150, 96, 72), mode="tile", pitch=150, gain=0.78),
+    "torn-paper":    dict(ink=(152, 132, 112), mode="tile", pitch=190, gain=0.78),
 }
+
+def make_web_assets() -> None:
+    thumbs = BRUSHES / "thumbs"
+    thumbs.mkdir(exist_ok=True)
+    for brush in sorted(BRUSHES.glob("*.brush")):
+        with Image.open(OUT / f"{brush.stem}.png") as image:
+            image.thumbnail((600, 280), Image.Resampling.LANCZOS)
+            image.save(thumbs / f"{brush.stem}.webp", quality=80, method=6)
+
+    cover = Image.new("RGB", (1200, 630), "#e4d8ef")
+    for (x, y), brush_id in zip(((18, 18), (609, 18), (18, 324), (609, 324)),
+                                ("salt-bloom", "star-sparkle", "leaf-stamp", "cross-hatch")):
+        with Image.open(OUT / f"{brush_id}.png") as image:
+            cover.paste(ImageOps.fit(image, (573, 288), Image.Resampling.LANCZOS), (x, y))
+    cover.save(BRUSHES / "share.jpg", quality=88, optimize=True)
+
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     known: set[str] = set()
-    for i, brush in enumerate(sorted(BRUSHES.glob("*.brush"))):
+    for brush in sorted(BRUSHES.glob("*.brush")):
         cfg = dict(ink=INK, mottle=0.0, edge=0.0, gain=0.6, mode="stroke",
                    pitch=90.0, count=14, lo=70.0, hi=150.0)
         cfg.update(STYLE.get(brush.stem, {}))
         tip = load_tip(brush)
         spacing = load_spacing(brush)
         img = render(tip, spacing, PAPER, ink=cfg["ink"], mottle=cfg["mottle"],
-                     edge=cfg["edge"], seed=i * 17 + 3, gain=cfg["gain"],
+                     edge=cfg["edge"], seed=zlib.crc32(brush.stem.encode()), gain=cfg["gain"],
                      mode=cfg["mode"], pitch=cfg["pitch"], count=cfg["count"],
                      lo=cfg["lo"], hi=cfg["hi"])
         path = OUT / f"{brush.stem}.png"
         img.save(path, format="PNG", optimize=True)
         known.add(path.name)
-        print(f"OK {path.relative_to(ROOT)}  {path.stat().st_size:,} bytes")
+        tag = "" if brush.stem in STYLE else "  （預設配色，建議補 STYLE）"
+        print(f"OK {path.relative_to(ROOT)}  {path.stat().st_size:,} bytes{tag}")
 
     for old in OUT.glob("*.png"):
         if old.name not in known:
             old.unlink()
             print(f"– 已移除過期 {old.name}")
 
+    make_web_assets()
 
 if __name__ == "__main__":
     main()

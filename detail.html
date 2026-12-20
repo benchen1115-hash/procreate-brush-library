@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f9f8f3">
+  <meta name="description" content="查看 Procreate 筆刷的筆觸示意、用途與設定，下載單支 .brush 檔。">
+  <meta property="og:title" content="筆刷詳情｜筆刷小室">
+  <meta property="og:description" content="預覽筆觸、查看筆刷設定，下載單支 Procreate 筆刷。">
+  <meta property="og:image" content="https://benchen1115-hash.github.io/procreate-brush-library/brushes/share.jpg">
   <title>筆刷詳情｜筆刷小室</title>
   <style>
     :root{color-scheme:light;--paper:#f9f8f3;--card:#fffefb;--ink:#272339;--muted:#625d6b;--purple:#64469c;--lavender:#efe8f8;--line:#e8e3e0}
@@ -65,6 +69,8 @@
     @media(max-width:560px){.wrap{width:calc(100% - 32px)}.top .wrap,.footer .wrap{min-height:58px}.panel{padding:15px;border-radius:17px;gap:18px}.thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:24px 0 34px}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   </style>
+  <link rel="stylesheet" href="enhancements.css">
+  <script src="preferences.js"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -77,16 +83,20 @@
   <header class="top">
     <div class="wrap">
       <a class="brand" href="index.html"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg></span>筆刷小室</a>
-      <a class="back" href="index.html"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>返回主頁</a>
+      <div class="top-tools">
+        <a class="back" href="index.html"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>返回主頁</a>
+        <select class="control" id="theme" aria-label="色彩模式"><option value="system">跟隨系統</option><option value="light">淺色</option><option value="dark">深色</option></select>
+      </div>
     </div>
   </header>
 
   <main class="wrap">
     <nav class="crumb" aria-label="麵包屑"><a href="index.html">筆刷資源庫</a><span aria-hidden="true">/</span><span id="crumb-name"></span></nav>
 
-    <section class="panel" aria-labelledby="brush-title">
+    <p id="missing" hidden>找不到這支筆刷。<a href="index.html">返回筆刷資源庫 →</a></p>
+    <section class="panel" aria-labelledby="brush-title" hidden>
       <figure class="shot">
-        <img id="shot" src="" alt="">
+        <button class="shot-button" id="zoom" type="button" aria-label="放大筆觸示意"><img id="shot" alt=""></button>
         <figcaption id="caption"></figcaption>
       </figure>
       <div class="info">
@@ -97,10 +107,17 @@
         <div class="actions">
           <a class="download" id="download" href="#"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span id="dl-text">下載筆刷</span></a>
           <a class="home" href="index.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>返回主頁</a>
+          <button class="control" id="favorite" type="button"></button>
         </div>
         <p class="kw" id="kw"></p>
+        <details id="settings" hidden>
+          <summary>筆刷檔參數</summary>
+          <dl class="parameter-list" id="parameter-list"></dl>
+          <p class="preview-note">數值直接讀自筆刷檔，保留原始比例；不一定等同於 Procreate 介面顯示的百分比。</p>
+        </details>
       </div>
     </section>
+    <nav class="pager" id="pager" aria-label="上一支、下一支筆刷" hidden></nav>
 
     <section class="others" aria-labelledby="others-title" hidden>
       <h2 id="others-title">其他筆刷</h2>
@@ -109,14 +126,31 @@
   </main>
 
   <footer class="footer"><div class="wrap"><span>筆刷小室 · The Brush Archive</span><a href="index.html">返回主頁 ↑</a></div></footer>
+  <dialog id="lightbox" aria-label="放大筆觸示意">
+    <form method="dialog"><button class="control" type="submit" autofocus>關閉預覽</button></form>
+    <img id="large-shot" alt="">
+  </dialog>
+  <noscript>請啟用 JavaScript 以查看筆刷詳情。</noscript>
 
   <script src="brushes.js"></script>
+  <script src="brushes/params.js"></script>
   <script>
     const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
     const params = new URLSearchParams(location.search);
     const id = params.get('brush');
-    const brush = findBrush(id) || brushes[0];
+    const brush = findBrush(id);
+    const browse = new URLSearchParams();
+    for (const key of ['cat','q','sort','saved']) {
+      if (params.has(key)) browse.set(key, params.get(key));
+    }
+    const home = `index.html${browse.size ? '?' + browse : ''}`;
+    const detail = b => `detail.html?brush=${b.id}${browse.size ? '&' + browse : ''}`;
+    document.querySelectorAll('a[href="index.html"]').forEach(a => { a.href = home; });
 
+    if (!brush) {
+      document.querySelector('#missing').hidden = false;
+    } else {
+    document.querySelector('.panel').hidden = false;
     document.title = `${brush.name}｜筆刷小室`;
     document.querySelector('#crumb-name').textContent = brush.name;
     document.querySelector('#name').textContent = brush.name;
@@ -129,7 +163,42 @@
     const shot = document.querySelector('#shot');
     shot.src = brush.preview;
     shot.alt = `${brush.name}畫出來的效果`;
-    document.querySelector('#caption').textContent = `${brush.name} · 實際筆觸效果示意（粗細變化與疊加濃淡）`;
+    document.querySelector('#caption').textContent = `${brush.name} · 由筆尖生成的效果示意，非 iPad 實繪截圖。點擊可放大。`;
+    const lightbox = document.querySelector('#lightbox');
+    document.querySelector('#zoom').addEventListener('click', () => {
+      const large = document.querySelector('#large-shot');
+      large.src = shot.src;
+      large.alt = shot.alt;
+      lightbox.showModal();
+    });
+    favoriteButton(document.querySelector('#favorite'), brush);
+
+    const labels = { spacing: '筆尖間距', jitter: '位置抖動', pressureSize: '壓力影響尺寸',
+      pressureOpacity: '壓力影響不透明度', wet: '濕邊', scatter: '筆尖散布',
+      max: '最大不透明度', min: '最小不透明度', size: '筆刷尺寸', smoothing: '平滑度' };
+    const values = typeof brushParams === 'undefined' ? {} : brushParams[brush.id] || {};
+    const list = document.querySelector('#parameter-list');
+    for (const [key, label] of Object.entries(labels)) {
+      if (!Number.isFinite(values[key])) continue;
+      const row = document.createElement('div'), title = document.createElement('dt'), value = document.createElement('dd');
+      title.textContent = label;
+      value.textContent = values[key].toLocaleString('zh-TW', { maximumFractionDigits: 3 });
+      row.append(title, value);
+      list.append(row);
+    }
+    document.querySelector('#settings').hidden = !list.childElementCount;
+
+    const index = brushes.indexOf(brush);
+    const pager = document.querySelector('#pager');
+    for (const [neighbor, label] of [[brushes[index - 1], '← 上一支'], [brushes[index + 1], '下一支 →']]) {
+      if (!neighbor) continue;
+      const a = document.createElement('a');
+      a.className = 'control';
+      a.href = detail(neighbor);
+      a.textContent = `${label}：${neighbor.name}`;
+      pager.append(a);
+    }
+    pager.hidden = !pager.childElementCount;
 
     const dl = document.querySelector('#download');
     dl.href = brush.url;
@@ -146,7 +215,8 @@
     }
 
     // 其他筆刷（排除目前這支，最多顯示 10 個，避免頁面過長）
-    const others = brushes.filter(b => b.id !== brush.id);
+    const others = brushes.filter(b => b.id !== brush.id).sort((a,b) =>
+      Number(b.category === brush.category) - Number(a.category === brush.category));
     if (others.length) {
       const box = document.querySelector('#thumbs');
       document.querySelector('.others').hidden = false;
@@ -154,7 +224,7 @@
         const [bg, ink] = palettes[b.art] || palettes.wash;
         const a = document.createElement('a');
         a.className = 'thumb';
-        a.href = `detail.html?brush=${b.id}`;
+        a.href = detail(b);
         a.style.setProperty('--preview', bg);
         a.style.setProperty('--art', ink);
         a.innerHTML = `<span class="art">${artwork(b.art, `t${i}`)}</span><span class="label">${b.name}<small>${b.english}</small></span>`;
@@ -163,10 +233,11 @@
       if (others.length > 10) {
         const a = document.createElement('a');
         a.className = 'thumb thumb-all';
-        a.href = 'index.html';
+        a.href = home;
         a.innerHTML = `<span class="art art-all">全部 ${brushes.length} 支<br>筆刷</span><span class="label">回到筆刷庫<small>The Brush Archive</small></span>`;
         box.append(a);
       }
+    }
     }
   </script>
 </body>

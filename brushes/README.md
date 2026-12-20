@@ -1,6 +1,6 @@
 # 筆刷檔
 
-本站 30 支筆刷皆為可直接匯入 iPad Procreate 的真實檔案：
+本站提供 42 支 Procreate `.brush` 筆刷與 7 個 `.brushset` 合輯。檔案通過結構驗證，筆觸預覽為程式依筆尖模擬的示意圖。
 
 | 檔案 | 筆刷名稱 | 分類 |
 | --- | --- | --- |
@@ -34,19 +34,32 @@
 | `washi-tape.brush` | 和紙纖維 | 其他 |
 | `lace-scallop.brush` | 蕾絲花邊 | 其他 |
 | `marker-bold.brush` | 粗頭馬克筆 | 其他 |
+| `salt-bloom.brush` | 鹽花渲染 | 水彩 |
+| `cloud-veil.brush` | 雲霧面紗 | 水彩 |
+| `cross-hatch.brush` | 交叉排線 | 鉛筆素描 |
+| `conte-sketch.brush` | 孔版色粉 | 鉛筆素描 |
+| `glitter-dust.brush` | 亮粉塵埃 | 漫畫網點 |
+| `speed-lines.brush` | 速度線 | 漫畫網點 |
+| `clover-stamp.brush` | 四葉草印 | 植物印章 |
+| `petal-fall.brush` | 花瓣雨 | 植物印章 |
+| `marble-vein.brush` | 大理石紋 | 其他 |
+| `rain-streak.brush` | 雨絲 | 其他 |
+| `chevron-weave.brush` | 人字織紋 | 其他 |
+| `torn-paper.brush` | 撕紙邊 | 其他 |
 
 ## 合輯（.brushset）
 
 | 檔案 | 內容 | 支數 |
 | --- | --- | --- |
-| `brushroom-collection.brushset` | 筆刷小室全集 | 30 |
-| `brushroom-watercolor.brushset` | 筆刷小室・水彩 | 6 |
-| `brushroom-pencil.brushset` | 筆刷小室・鉛筆素描 | 5 |
-| `brushroom-halftone.brushset` | 筆刷小室・漫畫網點 | 5 |
-| `brushroom-botanical.brushset` | 筆刷小室・植物印章 | 5 |
-| `brushroom-misc.brushset` | 筆刷小室・其他 | 9 |
+| `brushroom-collection.brushset` | 筆刷小室全集 | 42 |
+| `brushroom-starter.brushset` | 筆刷小室・入門十支 | 10 |
+| `brushroom-watercolor.brushset` | 筆刷小室・水彩 | 8 |
+| `brushroom-pencil.brushset` | 筆刷小室・鉛筆素描 | 7 |
+| `brushroom-halftone.brushset` | 筆刷小室・漫畫網點 | 7 |
+| `brushroom-botanical.brushset` | 筆刷小室・植物印章 | 7 |
+| `brushroom-misc.brushset` | 筆刷小室・其他 | 13 |
 
-`previews/` 底下是每支筆刷「畫出來的樣子」，供網站詳情頁顯示。
+`previews/` 是詳情頁的全尺寸 PNG，`thumbs/` 是首頁懶載入的 WebP，`share.jpg` 是社群分享圖。`params.js` 由筆刷檔內的參數產生，讓本機直接開啟詳情頁也能查看。
 
 ## 檔案格式
 
@@ -56,9 +69,9 @@
 ## 重新產生
 
 ```bash
-python tools/make_brushes.py     # 產生 30 支 .brush + 6 個 .brushset
+python tools/make_brushes.py     # 產生 42 支 .brush、7 個 .brushset 與參數
 python tools/verify_brushes.py   # 結構驗證（會比對 make_brushes.py 的定義）
-python tools/make_previews.py    # 產生 brushes/previews/*.png 效果圖
+python tools/make_previews.py    # 產生 PNG、WebP 縮圖與分享圖
 ```
 
 筆刷尖端為程序化生成（numpy + PIL），參數定義在 `tools/make_brushes.py` 的 `BRUSHES` 陣列、

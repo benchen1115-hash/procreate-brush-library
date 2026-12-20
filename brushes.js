@@ -104,17 +104,68 @@ const brushes = [
   { id: 'lace-scallop', name: '蕾絲花邊', english: 'Lace Scallop', category: '其他', format: '.brush', keywords: ['蕾絲', '花邊', '扇貝', '邊飾', 'lace'], art: 'grid', url: 'brushes/lace-scallop.brush', preview: 'brushes/previews/lace-scallop.png',
     intro: '上緣為波浪的扇貝邊印章，沿著一條線蓋過去就是一整排花邊。',
     best: '卡片邊飾、服飾蕾絲、可愛風分隔線與甜美裝飾。' },
+
+  // ── 第二批：水彩 ──────────────────────────────────────
+  { id: 'salt-bloom', name: '鹽花渲染', english: 'Salt Bloom', category: '水彩', format: '.brush', keywords: ['鹽花', '撒鹽', '水彩', '斑塊', '顆粒', 'watercolor'], art: 'wash', url: 'brushes/salt-bloom.brush', preview: 'brushes/previews/salt-bloom.png',
+    intro: '濕畫法撒鹽的效果：顏料被推開成一圈圈空斑，斑塊邊緣留著更深的濃邊。',
+    best: '星空、礦石結晶、斑駁牆面與需要偶然感的水彩背景。' },
+  { id: 'cloud-veil', name: '雲霧面紗', english: 'Cloud Veil', category: '水彩', format: '.brush', keywords: ['雲', '霧', '柔', '空氣', '淡', 'cloud'], art: 'wash', url: 'brushes/cloud-veil.brush', preview: 'brushes/previews/cloud-veil.png',
+    intro: '邊界完全沒有硬線的團塊筆尖，一層一疊才會浮出形狀，像雲慢慢聚起來。',
+    best: '雲朵、煙霧、柔焦過渡與大面積的空氣鋪色。' },
+
+  // ── 第二批：鉛筆素描 ──────────────────────────────────
+  { id: 'cross-hatch', name: '交叉排線', english: 'Cross Hatch', category: '鉛筆素描', format: '.brush', keywords: ['排線', '交叉', '陰影', '素描', 'hatch'], art: 'hatch', url: 'brushes/cross-hatch.brush', preview: 'brushes/previews/cross-hatch.png',
+    intro: '筆尖本身就是兩組交錯的細線，一筆就畫出素描的排線網，重疊會自然加深。',
+    best: '陰影排線、鋼筆風插畫、復古版畫與立體感塑造。' },
+  { id: 'conte-sketch', name: '孔版色粉', english: 'Conte Sketch', category: '鉛筆素描', format: '.brush', keywords: ['色粉', '孔版', '顆粒', '稜筆', 'conte'], art: 'chalk', url: 'brushes/conte-sketch.brush', preview: 'brushes/previews/conte-sketch.png',
+    intro: '顆粒密集均勻的實心稜筆，附著扎實卻仍透出紙齒，比粉彩筆更乾脆。',
+    best: '快速寫生、暗部壓深、人物明暗與俐落的素描筆觸。' },
+
+  // ── 第二批：漫畫網點 ──────────────────────────────────
+  { id: 'glitter-dust', name: '亮粉塵埃', english: 'Glitter Dust', category: '漫畫網點', format: '.brush', keywords: ['亮粉', '閃粉', '細點', 'bling', 'glitter'], art: 'glitter', url: 'brushes/glitter-dust.brush', preview: 'brushes/previews/glitter-dust.png',
+    intro: '極細的星點以大散布撒開，遠看是一層微微發亮的薄膜，近看才是一顆顆亮粉。',
+    best: '亮片指甲、夢幻濾鏡、亮部細節與節慶閃爍感。' },
+  { id: 'speed-lines', name: '速度線', english: 'Speed Lines', category: '漫畫網點', format: '.brush', keywords: ['速度線', '集中線', '動態', '漫畫', 'speed'], art: 'speed', url: 'brushes/speed-lines.brush', preview: 'brushes/previews/speed-lines.png',
+    intro: '筆尖是一撮尾端漸細的橫向細線，拖過去直接帶出漫畫的速度感與風壓。',
+    best: '奔跑與衝刺、動作戲張力、風向表現與分鏡節奏。' },
+
+  // ── 第二批：植物印章 ──────────────────────────────────
+  { id: 'clover-stamp', name: '四葉草印', english: 'Clover Stamp', category: '植物印章', format: '.brush', keywords: ['四葉草', '幸運', '草', '印章', 'clover'], art: 'blossom', url: 'brushes/clover-stamp.brush', preview: 'brushes/previews/clover-stamp.png',
+    intro: '四片帶心形凹口的葉，隨機旋轉與大小讓整片草地看起來是自然生長的。',
+    best: '幸運主題、草皮點綴、春季插畫與手帳角落小裝飾。' },
+  { id: 'petal-fall', name: '花瓣雨', english: 'Petal Fall', category: '植物印章', format: '.brush', keywords: ['花瓣', '飄落', '春天', '花', 'petal'], art: 'blossom', url: 'brushes/petal-fall.brush', preview: 'brushes/previews/petal-fall.png',
+    intro: '水滴形花瓣帶中肋，散布幅度最大，一拖就下起一場花瓣雨。',
+    best: '櫻花飄落、夢境氛圍、婚禮卡片與柔美的動態構圖。' },
+
+  // ── 第二批：其他 ──────────────────────────────────────
+  { id: 'marble-vein', name: '大理石紋', english: 'Marble Vein', category: '其他', format: '.brush', keywords: ['大理石', '石紋', '脈絡', '紋理', 'marble'], art: 'marble', url: 'brushes/marble-vein.brush', preview: 'brushes/previews/marble-vein.png',
+    intro: '扭曲交錯的石紋脈絡，主脈清楚、細脈岔出，平鋪就能做出石材表面。',
+    best: '石材背景、大理石紋桌面、質感包裝與高級感底圖。' },
+  { id: 'rain-streak', name: '雨絲', english: 'Rain Streak', category: '其他', format: '.brush', keywords: ['雨', '雨絲', '天氣', '垂直', 'rain'], art: 'rain', url: 'brushes/rain-streak.brush', preview: 'brushes/previews/rain-streak.png',
+    intro: '長短粗細不一的垂直細線，一筆鋪出整片雨幕，方向固定不會亂翹。',
+    best: '雨天場景、窗玻璃水痕、哭泣氛圍與垂直向的背景肌理。' },
+  { id: 'chevron-weave', name: '人字織紋', english: 'Chevron Weave', category: '其他', format: '.brush', keywords: ['人字', '織紋', '編織', '布料', 'chevron'], art: 'grid', url: 'brushes/chevron-weave.brush', preview: 'brushes/previews/chevron-weave.png',
+    intro: 'V 形重複的織紋筆尖，一拖就織出一片布面，格線與角度完全固定。',
+    best: '布料質感、毛衣針法、地毯紋樣與幾何底圖。' },
+  { id: 'torn-paper', name: '撕紙邊', english: 'Torn Paper', category: '其他', format: '.brush', keywords: ['撕紙', '紙邊', '拼貼', '破損', 'torn'], art: 'grain', url: 'brushes/torn-paper.brush', preview: 'brushes/previews/torn-paper.png',
+    intro: '上下緣破損、帶纖維毛邊的長條紙帶，蓋過去就是一條手撕的紙膠帶。',
+    best: '剪貼簿、手撕邊框、拼貼構圖與復古剪報風。' },
 ];
 
 // 合輯（.brushset）— 與 tools/make_brushes.py 產生的檔案對應
 const brushsets = [
-  { file: 'brushroom-collection.brushset', slug: 'all', name: '全集合輯', count: 30, note: '30 支一次帶走' },
-  { file: 'brushroom-watercolor.brushset', slug: 'watercolor', name: '水彩', count: 6, note: '渲染與薄霧' },
-  { file: 'brushroom-pencil.brushset', slug: 'pencil', name: '鉛筆素描', count: 5, note: '鉛筆、粉彩與炭筆' },
-  { file: 'brushroom-halftone.brushset', slug: 'halftone', name: '漫畫網點', count: 5, note: '網點、星芒與飛濺' },
-  { file: 'brushroom-botanical.brushset', slug: 'botanical', name: '植物印章', count: 5, note: '蕨葉、花與葉片' },
-  { file: 'brushroom-misc.brushset', slug: 'misc', name: '其他', count: 9, note: '筆、厚塗與紋樣' },
+  { file: 'brushroom-collection.brushset', slug: 'all', name: '全集合輯', count: brushes.length, note: '一次收齊所有筆刷', featured: true },
+  { file: 'brushroom-starter.brushset', slug: 'starter', name: '入門十支', count: 10, note: '第一次試畫，從這組開始', featured: true },
+  { file: 'brushroom-watercolor.brushset', slug: 'watercolor', name: '水彩', count: 8, note: '渲染、鹽花與雲霧' },
+  { file: 'brushroom-pencil.brushset', slug: 'pencil', name: '鉛筆素描', count: 7, note: '鉛筆、粉彩與排線' },
+  { file: 'brushroom-halftone.brushset', slug: 'halftone', name: '漫畫網點', count: 7, note: '網點、星芒與速度線' },
+  { file: 'brushroom-botanical.brushset', slug: 'botanical', name: '植物印章', count: 7, note: '蕨葉、花與草葉' },
+  { file: 'brushroom-misc.brushset', slug: 'misc', name: '其他', count: 13, note: '筆、厚塗與紋樣' },
 ];
+
+for (const set of brushsets) {
+  if (categories.slice(1).includes(set.name)) set.count = brushes.filter(b => b.category === set.name).length;
+}
 
 const palettes = {
   wash: ['#eae0f2', '#644586', '#efe4f6'],
@@ -132,6 +183,11 @@ const palettes = {
   stroke: ['#e2e9f4', '#2f4f86', '#ecf1f9'],
   grid: ['#e6e8f2', '#4a5580', '#eff1f8'],
   spiral: ['#ece4f6', '#6a45a3', '#f4eefb'],
+  hatch: ['#e9e6e1', '#3f3c44', '#f1eee9'],
+  glitter: ['#f7efdc', '#9a7a2c', '#fdf7e8'],
+  speed: ['#e3e9f3', '#3a5a8c', '#eef2fa'],
+  marble: ['#eceae9', '#5c5a63', '#f5f4f3'],
+  rain: ['#e0e8f2', '#3c5f86', '#eaf1f9'],
 };
 
 const ellipse = (x,y,rx,ry,opacity) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" opacity="${opacity}"/>`;
@@ -156,8 +212,15 @@ function artwork(art, n) {
   const strokeArt = `<g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M54 116q70-54 148-48t106-44" stroke-width="23" opacity=".92"/><path d="M62 141q86-31 178-17" stroke-width="7" opacity=".55"/><path d="M94 60q60-25 122-15" stroke-width="3.5" opacity=".4"/></g>`;
   const gridArt = `<g stroke="currentColor" fill="none" stroke-width="1.3" opacity=".72">${Array.from({length:7},(_,i)=>`<path d="M${74+i*32} 32v100"/>`).join('')}${Array.from({length:4},(_,i)=>`<path d="M74 ${32+i*33}h192"/>`).join('')}<path d="M74 132 266 32" stroke-width="4.5" opacity=".5"/></g>`;
   const spiralArt = `<g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M180 82a9 9 0 1 1-9 9a18 18 0 1 1 18-18a27 27 0 1 1-27 27a36 36 0 1 1 36-36a45 45 0 1 1-45 45" stroke-width="4.2" opacity=".9"/><path d="M92 130a6 6 0 1 1-6 6a12 12 0 1 1 12-12a18 18 0 1 1-18 18" stroke-width="2.6" opacity=".5"/></g>`;
+  const hatchArt = `<g transform="rotate(-12 180 82)" stroke="currentColor" fill="none" stroke-linecap="round">${Array.from({length:13},(_,i)=>`<path d="M${78+i*13} 134 L${142+i*13} 32" stroke-width="${1.1+(i%3)*.5}" opacity="${.5+(i%4)*.12}"/>`).join('')}${Array.from({length:11},(_,i)=>`<path d="M${112+i*15} 134 L${54+i*15} 42" stroke-width="${1+(i%2)*.6}" opacity=".4"/>`).join('')}</g>`;
+  const glitterArt = `<g>${Array.from({length:46},(_,i)=>{const a=i*2.399, r=Math.sqrt((i+1)/46)*112; return ellipse((180+Math.cos(a)*r*1.28).toFixed(1), (82+Math.sin(a)*r*0.60).toFixed(1), 1.1+(i%4)*.8, 1.1+(i%4)*.8, .42+(i%3)*.2)}).join('')}${spark(120,64,.7)}${spark(238,96,.55)}</g>`;
+  const speedArt = `<g stroke="currentColor" fill="none" stroke-linecap="round">${Array.from({length:9},(_,i)=>`<path d="M${68+((i*37)%58)} ${44+i*10}h${112+((i*53)%88)}" stroke-width="${1.4+(i%3)*1.1}" opacity="${.34+(i%4)*.16}"/>`).join('')}</g>`;
+  const marbleArt = `<g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M52 130q62-18 98-54t112-30" stroke-width="4.6" opacity=".82"/><path d="M60 140q70-8 118-46t106-38" stroke-width="1.6" opacity=".48"/><path d="M94 38q46 30 80 34t86 42" stroke-width="2.2" opacity=".55"/><path d="M150 42q18 26 44 34M238 98q20 12 32 30M120 96q16 14 22 30" stroke-width="1.2" opacity=".4"/></g>`;
+  const rainArt = `<g stroke="currentColor" fill="none" stroke-linecap="round">${Array.from({length:22},(_,i)=>`<path d="M${74+((i*29)%204)} ${36+((i*17)%72)}l${(i%3)-1} ${18+((i*13)%34)}" stroke-width="${.9+(i%3)*.6}" opacity="${.34+(i%4)*.16}"/>`).join('')}</g>`;
   const artMap = { wash, ink, wave: waveArt, chalk, star: starArt, blossom, leaf: leafArt,
                    stroke: strokeArt, grid: gridArt, spiral: spiralArt,
+                   hatch: hatchArt, glitter: glitterArt, speed: speedArt,
+                   marble: marbleArt, rain: rainArt,
                    graphite: pencil, dots, fern, peach, grain };
   const dotSize = art === 'grain' ? 4 : 9;
   const dotR = art === 'grain' ? .6 : 2.5;

@@ -9,7 +9,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from make_brushes import BRUSHES, CATS  # noqa: E402
+from make_brushes import BRUSHES, CATS, STARTER  # noqa: E402
 
 FAIL = 0
 
@@ -93,6 +93,12 @@ def main():
         [b["name"] for b in BRUSHES],
     )
 
+    # 入門合輯
+    verify_brushset(
+        ROOT / "brushes" / "brushroom-starter.brushset",
+        [expected[i] for i in STARTER if i in expected],
+    )
+
     # 各分類合輯
     order = ["水彩", "鉛筆素描", "漫畫網點", "植物印章", "其他"]
     slug = {"水彩": "watercolor", "鉛筆素描": "pencil", "漫畫網點": "halftone",
@@ -107,6 +113,18 @@ def main():
     # 分類完整性：每支筆刷都要有分類
     for b in BRUSHES:
         check(b["id"] in CATS, f"{b['id']} 沒有分類")
+
+    # 不應殘留多餘的合輯
+    expected_sets = {"brushroom-collection.brushset", "brushroom-starter.brushset"}
+    order = ["水彩", "鉛筆素描", "漫畫網點", "植物印章", "其他"]
+    slug = {"水彩": "watercolor", "鉛筆素描": "pencil", "漫畫網點": "halftone",
+            "植物印章": "botanical", "其他": "misc"}
+    for cat in order:
+        if any(CATS.get(b["id"]) == cat for b in BRUSHES):
+            expected_sets.add(f"brushroom-{slug[cat]}.brushset")
+    actual_sets = {p.name for p in (ROOT / "brushes").glob("*.brushset")}
+    for extra in sorted(actual_sets - expected_sets):
+        check(False, f"多餘的合輯 {extra}")
 
     print()
     print("全部通過" if FAIL == 0 else f"{FAIL} 項失敗")
