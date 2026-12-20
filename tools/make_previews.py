@@ -111,6 +111,95 @@ def pressure(t: float, start=0.35, peak=1.0, end=0.30) -> float:
     return peak
 
 
+def spec_path(points):
+    """以三個控制點排出一條弧形試筆，座標以畫布比例表示。"""
+    (ax, ay), (bx, by), (cx, cy) = points
+    return [
+        (W * (ax * (1-t)**2 + 2 * bx * t * (1-t) + cx * t**2),
+         H * (ay * (1-t)**2 + 2 * by * t * (1-t) + cy * t**2))
+        for t in np.linspace(0, 1, 220)
+    ]
+
+
+# 首頁用的試筆構圖：全尺寸詳情圖仍保留原本的對照排法。
+STUDIES = {
+    "morning-wash": "sweep", "peach-bloom": "bloom", "tidal-wash": "tide",
+    "ink-bloom": "slash", "pond-ripple": "paired", "dawn-mist": "veil",
+    "salt-bloom": "bloom", "cloud-veil": "cluster",
+    "graphite": "pencil", "soft-lead": "arc", "chalk-pastel": "swatches",
+    "crayon-doodle": "scribble", "charcoal-smudge": "smudge",
+    "cross-hatch": "pattern", "conte-sketch": "slash",
+    "halftone": "band", "halftone-fine": "pattern", "star-sparkle": "constellation",
+    "spray-mist": "sweep", "ink-splatter": "paired", "glitter-dust": "veil",
+    "speed-lines": "band", "fern": "hero", "fern-sprig": "cluster",
+    "blossom-stamp": "constellation", "leaf-stamp": "paired", "moss-dots": "veil",
+    "clover-stamp": "hero", "petal-fall": "sweep",
+    "paper-grain": "veil", "round-pen": "arc", "marker-bold": "scribble",
+    "flat-brush": "swatches", "acrylic-knife": "slash", "spiral-doodle": "paired",
+    "grid-paper": "pattern", "washi-tape": "band", "lace-scallop": "band",
+    "marble-vein": "pattern", "rain-streak": "veil", "chevron-weave": "pattern",
+    "torn-paper": "swatches",
+}
+
+
+def layout_study(canvas, tip, spacing, style, seed, gain):
+    def stroke(a, b, c, size, strength=1, start=.38, end=.23):
+        stamp_stroke(canvas, tip, spec_path((a, b, c)), size, spacing,
+                     lambda t: pressure(t, start, 1, end), gain * strength)
+
+    def stamp(x, y, size, strength=1):
+        place(canvas, tip, x * W, y * H, size, min(1, gain * strength))
+
+    if style in {"bloom", "hero", "paired", "cluster", "constellation"}:
+        marks = {
+            "bloom": [(.42,.56,360),(.63,.43,285),(.75,.68,95),(.22,.34,75)],
+            "hero": [(.48,.52,390),(.26,.64,170),(.73,.42,165)],
+            "paired": [(.35,.58,300),(.65,.40,255),(.81,.65,100),(.17,.34,92)],
+            "cluster": [(.34,.54,255),(.47,.49,285),(.63,.59,215),(.75,.39,165),(.21,.65,100)],
+            "constellation": [(.48,.49,285),(.28,.32,105),(.66,.31,125),(.76,.58,170),(.32,.70,155),(.59,.73,86)],
+        }[style]
+        for x, y, size in marks:
+            stamp(x, y, size, 1.9 if style == "bloom" else 1.18)
+    elif style == "pattern":
+        layout_tile(canvas, tip, 153, gain)
+    elif style == "band":
+        for x, y in ((.19,.62),(.36,.55),(.53,.48),(.70,.41),(.87,.34)):
+            stamp(x,y,225,1.3)
+    elif style == "tide":
+        for y, size in ((.31,90),(.48,126),(.66,66)):
+            stroke((.13,y+.12),(.55,y-.36),(.88,y),size)
+    elif style == "pencil":
+        for i in range(12):
+            x = .25 + .041 * i
+            stroke((x-.09,.78),(x+.09,.46),(x+.08,.24),22+(i%4)*7,.60+i*.035)
+        stroke((.15,.75),(.43,.92),(.81,.73),21,.6)
+    elif style == "arc":
+        stroke((.15,.70),(.50,-.24),(.85,.66),65,1,.66,.46)
+        stroke((.20,.76),(.49,.99),(.75,.68),29,.70)
+    elif style == "swatches":
+        for i, size in enumerate((115,145,87)):
+            x = .24+i*.22
+            stroke((x-.06,.72),(x+.02,.61),(x+.12,.30),size,.85, .80,.70)
+    elif style == "scribble":
+        points = [(W*(.17 + .66*t), H*(.51+.22*math.sin(t*6*math.pi)))
+                  for t in np.linspace(0,1,420)]
+        stamp_stroke(canvas, tip, points, 66, spacing, lambda t: pressure(t,.5,1,.4), gain)
+    elif style == "smudge":
+        for i, size in enumerate((164,132,84)):
+            stroke((.20+i*.05,.68-i*.13),(.45,.59-i*.08),(.80,.41-i*.06),size,.51)
+    elif style == "slash":
+        stroke((.15,.76),(.51,.62),(.84,.22),143,.85,.6,.28)
+        stroke((.36,.78),(.60,.67),(.80,.51),44,.50)
+    elif style == "veil":
+        rng = np.random.default_rng(seed)
+        for t in np.linspace(0,1,23):
+            stamp(.09+.82*t, .56-.18*math.sin(t*math.pi)+rng.uniform(-.25,.25),
+                  rng.uniform(110,265), .52)
+    else:
+        stroke((.13,.57),(.49,1.03),(.85,.28),155)
+        stroke((.21,.76),(.44,.83),(.76,.64),50,.59)
+
+
 def smooth_noise(h: int, w: int, cells: int, seed: int) -> np.ndarray:
     """低頻平滑雜訊 0..1，用來做水彩顆粒沉澱。"""
     rng = np.random.default_rng(seed)
@@ -123,10 +212,13 @@ def render(tip: Image.Image, spacing: float, paper: tuple[int, int, int],
            ink: tuple[int, int, int], mottle: float = 0.0,
            edge: float = 0.0, seed: int = 0, gain: float = 1.0,
            mode: str = "stroke", pitch: float = 90.0,
-           count: int = 14, lo: float = 70.0, hi: float = 150.0) -> Image.Image:
+           count: int = 14, lo: float = 70.0, hi: float = 150.0,
+           study: str | None = None) -> Image.Image:
     canvas = np.zeros((H, W), np.float32)
 
-    if mode == "tile":
+    if study:
+        layout_study(canvas, tip, spacing, study, seed, gain)
+    elif mode == "tile":
         layout_tile(canvas, tip, pitch, gain)
     elif mode == "scatter":
         layout_scatter(canvas, tip, seed, count, lo, hi, gain)
@@ -250,15 +342,32 @@ STYLE: dict[str, dict] = {
 def make_web_assets() -> None:
     thumbs = BRUSHES / "thumbs"
     thumbs.mkdir(exist_ok=True)
+    tips = BRUSHES / "tips"
+    tips.mkdir(exist_ok=True)
     for brush in sorted(BRUSHES.glob("*.brush")):
-        with Image.open(OUT / f"{brush.stem}.png") as image:
-            image.thumbnail((600, 280), Image.Resampling.LANCZOS)
-            image.save(thumbs / f"{brush.stem}.webp", quality=80, method=6)
+        cfg = STYLE[brush.stem]
+        ink = cfg["ink"]
+        paper = tuple(round(254*.92 + v*.08) for v in ink)
+        tip = load_tip(brush)
+        spacing = load_spacing(brush)
+        seed = zlib.crc32(brush.stem.encode())
+        image = render(tip, spacing, paper, ink=ink, mottle=cfg.get("mottle", 0),
+                       edge=cfg.get("edge", 0), seed=seed, gain=cfg["gain"],
+                       study=STUDIES[brush.stem])
+        image.thumbnail((600, 280), Image.Resampling.LANCZOS)
+        image.save(thumbs / f"{brush.stem}.webp", quality=84, method=6)
+
+        # 只顯示一枚實際筆尖，方便辨認形狀；不使用示意插畫代替。
+        sample = Image.new("RGB", (600, 280), paper)
+        mask = ImageOps.contain(tip.crop(tip.getbbox()), (425, 210), Image.Resampling.LANCZOS)
+        sample.paste(ink, ((600-mask.width)//2, (280-mask.height)//2,
+                           (600+mask.width)//2, (280+mask.height)//2), mask)
+        sample.save(tips / f"{brush.stem}.webp", quality=84, method=6)
 
     cover = Image.new("RGB", (1200, 630), "#e4d8ef")
     for (x, y), brush_id in zip(((18, 18), (609, 18), (18, 324), (609, 324)),
                                 ("salt-bloom", "star-sparkle", "leaf-stamp", "cross-hatch")):
-        with Image.open(OUT / f"{brush_id}.png") as image:
+        with Image.open(thumbs / f"{brush_id}.webp") as image:
             cover.paste(ImageOps.fit(image, (573, 288), Image.Resampling.LANCZOS), (x, y))
     cover.save(BRUSHES / "share.jpg", quality=88, optimize=True)
 

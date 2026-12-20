@@ -7,8 +7,14 @@ button.control,select.control{cursor:pointer}
 .control[aria-pressed=true]{background:var(--lavender)}
 .card-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
 .card-tools .control{min-height:34px}
-.preview img{width:100%;height:100%;object-fit:cover;display:block}
-.card-art{display:block;height:100%}
+.preview img,.thumb .art img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .art img{position:absolute;inset:0}
+.card .preview-index{background:var(--paper);color:var(--ink);border-color:var(--line);opacity:.95}
+.card[data-family=watercolor] .preview{border-bottom:3px solid #a88ac7}
+.card[data-family=pencil] .preview{border-bottom:3px double #847b72}
+.card[data-family=halftone] .preview{border-bottom:3px dotted #a94f81}
+.card[data-family=botanical] .preview{border-bottom:3px solid #779779}
+.card[data-family=misc] .preview{border-bottom:3px dashed #7e91b2}
 .import-faq{margin-top:12px;font-size:13px}
 .import-faq p{margin:6px 0 0;color:var(--muted)}
 .set.featured{border-color:var(--purple)}

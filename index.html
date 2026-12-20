@@ -61,7 +61,6 @@
     .card{min-width:0;display:flex;flex-direction:column;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:15px;transition:border-color .2s,box-shadow .2s}
     .card:hover{border-color:#cdbce4;box-shadow:0 7px 20px #35264d0b}
     .preview{height:auto;aspect-ratio:2.08;position:relative;overflow:hidden;background:var(--preview);color:var(--art)}
-    .preview svg{display:block;width:100%;height:100%}
     .preview-index{position:absolute;top:12px;left:13px;border:1px solid currentColor;border-radius:4px;padding:1px 5px;font:650 9px/1.5 ui-monospace,monospace;letter-spacing:.06em;opacity:.86}
     .card-body{display:flex;flex-direction:column;flex:1;padding:15px 16px 16px}
     .meta{display:flex;align-items:center;gap:8px;margin-bottom:7px;color:var(--muted);font-size:11px}
@@ -182,7 +181,7 @@
       </div>
       <div class="controls">
         <label>排序 <select class="control" id="sort"><option value="default">預設順序</option><option value="new">最新加入</option><option value="name">名稱（英文 A–Z）</option></select></label>
-        <label>預覽 <select class="control" id="view"><option value="art">插畫</option><option value="sample">筆觸示意</option></select></label>
+        <label>預覽 <select class="control" id="view"><option value="sample">筆觸試筆</option><option value="tip">筆尖形狀</option></select></label>
         <button class="control" id="saved" type="button" aria-pressed="false">只看收藏</button>
       </div>
       <div class="grid" id="grid"></div>
@@ -247,15 +246,15 @@
       const preview = element('a','preview');
       preview.href = href;
       preview.setAttribute('aria-label', `查看${brush.name}的效果與介紹`);
-      const art = element('span','card-art');
       const sample = element('img','card-sample');
       sample.alt = '';
       sample.loading = 'lazy';
       sample.decoding = 'async';
-      preview.append(art, sample);
-      const number = element('span','preview-index',String(index + 1).padStart(2,'0'));
-      number.setAttribute('aria-hidden','true');
-      preview.append(number);
+      preview.append(sample);
+      const label = element('span','preview-index',String(index + 1).padStart(2,'0'));
+      label.setAttribute('aria-hidden','true');
+      preview.append(label);
+      card.dataset.family = brushsets.find(set => set.name === brush.category).slug;
 
       const body = element('div','card-body');
       const meta = element('div','meta');
@@ -347,11 +346,10 @@
         card.hidden = !visible;
         if (!visible) return;
         matches++;
-        const art = card.querySelector('.card-art'), image = card.querySelector('.card-sample');
-        image.hidden = view.value !== 'sample';
-        art.hidden = !image.hidden;
-        if (!image.hidden && !image.hasAttribute('src')) image.src = `brushes/thumbs/${brush.id}.webp`;
-        if (!art.hidden && !art.hasChildNodes()) art.innerHTML = artwork(brush.art, index);
+        const image = card.querySelector('.card-sample');
+        const folder = view.value === 'tip' ? 'tips' : 'thumbs';
+        const src = `brushes/${folder}/${brush.id}.webp?v=2`;
+        if (image.getAttribute('src') !== src) image.src = src;
         const href = `detail.html?brush=${brush.id}${state ? '&' + state : ''}`;
         card.querySelector('.preview').href = card.querySelector('.more').href = href;
       });
@@ -377,8 +375,8 @@
         search.value = ''; render();
       }
     });
-    const storedView = prefs.get('view', 'art');
-    view.value = storedView === 'sample' ? 'sample' : 'art';
+    const storedView = prefs.get('view', 'sample');
+    view.value = storedView === 'tip' ? 'tip' : 'sample';
     readState(); reorder(); render(false);
     addEventListener('popstate', () => { readState(); reorder(); render(false); });
     addEventListener('pageshow', e => {

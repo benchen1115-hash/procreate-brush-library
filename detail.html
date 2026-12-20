@@ -57,7 +57,6 @@
     .thumb{display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);transition:border-color .2s,box-shadow .2s}
     .thumb:hover{border-color:#cdbce4;box-shadow:0 7px 20px #35264d0b}
     .thumb .art{aspect-ratio:2.08;position:relative;overflow:hidden;background:var(--preview);color:var(--art)}
-    .thumb .art svg{display:block;width:100%;height:100%}
     .thumb .label{display:block;padding:8px 10px 9px;font-size:12.5px;font-weight:700}
     .thumb .label small{display:block;font:11px Georgia,serif;color:var(--muted);font-weight:400}
     .thumb .art-all{display:grid;place-items:center;text-align:center;background:var(--lavender);color:var(--purple);font-size:13px;font-weight:750;line-height:1.55}
@@ -220,14 +219,14 @@
     if (others.length) {
       const box = document.querySelector('#thumbs');
       document.querySelector('.others').hidden = false;
-      others.slice(0, 10).forEach((b, i) => {
+      others.slice(0, 10).forEach(b => {
         const [bg, ink] = palettes[b.art] || palettes.wash;
         const a = document.createElement('a');
         a.className = 'thumb';
         a.href = detail(b);
         a.style.setProperty('--preview', bg);
         a.style.setProperty('--art', ink);
-        a.innerHTML = `<span class="art">${artwork(b.art, `t${i}`)}</span><span class="label">${b.name}<small>${b.english}</small></span>`;
+        a.innerHTML = `<span class="art"><img src="brushes/thumbs/${b.id}.webp?v=2" loading="lazy" decoding="async" alt=""></span><span class="label">${b.name}<small>${b.english}</small></span>`;
         box.append(a);
       });
       if (others.length > 10) {

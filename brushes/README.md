@@ -59,7 +59,7 @@
 | `brushroom-botanical.brushset` | 筆刷小室・植物印章 | 7 |
 | `brushroom-misc.brushset` | 筆刷小室・其他 | 13 |
 
-`previews/` 是詳情頁的全尺寸 PNG，`thumbs/` 是首頁懶載入的 WebP，`share.jpg` 是社群分享圖。`params.js` 由筆刷檔內的參數產生，讓本機直接開啟詳情頁也能查看。
+`previews/` 是詳情頁的全尺寸 PNG，`thumbs/` 是首頁獨立構圖的試筆 WebP，`tips/` 是各支筆刷的單枚筆尖圖，`share.jpg` 是社群分享圖。`params.js` 由筆刷檔內的參數產生，讓本機直接開啟詳情頁也能查看。
 
 ## 檔案格式
 
