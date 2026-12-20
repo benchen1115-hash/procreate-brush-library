@@ -1,4 +1,8 @@
 .top-tools,.controls,.pager{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.nib-logo{display:block;flex:none}
+.nib-wordmark{font:italic 700 29px/1 Georgia,serif;letter-spacing:-.07em}
+.hero .hero-subtitle{display:block;font-size:.61em;letter-spacing:-.04em;margin-top:8px}
+.hero #page-title .latin{font-size:1.5em}
 .top-tools{justify-content:flex-end;padding-block:8px}
 .controls{margin:0 0 14px}
 .control{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:36px;padding:4px 9px}
@@ -35,11 +39,9 @@ html[data-theme=dark]{--paper:#18151d;--card:#221e29;--ink:#f3edf7;--muted:#c6bb
   html[data-theme=system] :is(.hero,.guide,.steps li,.step-icon,.search,.more,.set a.set-dl,.home,.download,.filter,.empty,.tag,.toast,.best){background:var(--card);color:var(--ink);border-color:var(--line)}
   html[data-theme=system] .hero :is(.latin,.eyebrow,p){color:var(--ink)}
   html[data-theme=system] :is(.latin,.search input::placeholder,.kw span){color:var(--muted)}
-  html[data-theme=system] .brand-mark{background:var(--lavender)}
 }
 html[data-theme=dark] :is(.hero,.guide,.steps li,.step-icon,.search,.more,.set a.set-dl,.home,.download,.filter,.empty,.tag,.toast,.best){background:var(--card);color:var(--ink);border-color:var(--line)}
 html[data-theme=dark] .hero :is(.latin,.eyebrow,p){color:var(--ink)}
 html[data-theme=dark] :is(.latin,.search input::placeholder,.kw span){color:var(--muted)}
-html[data-theme=dark] .brand-mark{background:var(--lavender)}
 html[data-theme=dark] .filter[aria-pressed=true]{background:var(--lavender)}
 @media(prefers-color-scheme:dark){html[data-theme=system] .filter[aria-pressed=true]{background:var(--lavender)}}

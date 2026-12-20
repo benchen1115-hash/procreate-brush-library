@@ -4,16 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f9f8f3">
+  <link rel="icon" href="nib.svg" type="image/svg+xml">
   <meta name="description" content="免費瀏覽 42 支 Procreate 筆刷與 7 個合輯。用分類、搜尋和筆觸示意挑選水彩、素描、漫畫網點或植物印章。">
   <link rel="canonical" href="https://benchen1115-hash.github.io/procreate-brush-library/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Procreate 筆刷資源庫｜筆刷小室">
+  <meta property="og:site_name" content="Nib">
+  <meta property="og:title" content="Nib｜Procreate 筆刷資源庫">
   <meta property="og:description" content="42 支筆刷、7 個免費合輯，找到下一張插畫需要的筆觸。">
   <meta property="og:url" content="https://benchen1115-hash.github.io/procreate-brush-library/">
   <meta property="og:image" content="https://benchen1115-hash.github.io/procreate-brush-library/brushes/share.jpg">
   <meta property="og:image:alt" content="水彩、星芒和植物印章的筆觸拼圖">
   <meta name="twitter:card" content="summary_large_image">
-  <title>Procreate 筆刷資源庫｜筆刷小室</title>
+  <title>Nib｜Procreate 筆刷資源庫</title>
   <style>
     :root{color-scheme:light;--paper:#f9f8f3;--card:#fffefb;--ink:#272339;--muted:#625d6b;--purple:#64469c;--lavender:#efe8f8;--line:#e8e3e0}
     *,*::before,*::after{box-sizing:border-box}
@@ -29,7 +31,6 @@
     .top{border-bottom:1px solid var(--line)}
     .top .wrap,.footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:70px}
     .brand{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:750;letter-spacing:.08em}
-    .brand-mark{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:var(--ink);color:white}
     .top-link{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;font-weight:650;white-space:nowrap}
     .top-link:hover,.footer a:hover{color:var(--purple)}
     .hero{position:relative;isolation:isolate;overflow:hidden;margin-top:32px;min-height:336px;display:flex;align-items:center;background:#ede6f6;border:1px solid #e8dff2;border-radius:25px}
@@ -115,7 +116,6 @@
 </head>
 <body id="top">
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
-    <symbol id="i-pen" viewBox="0 0 24 24"><path d="m14 6 4 4M4 20l4.5-1 11-11a1.4 1.4 0 0 0 0-2L18 4.5a1.4 1.4 0 0 0-2 0l-11 11L4 20Z"/><path d="M14 20h6"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
@@ -126,7 +126,7 @@
   </svg>
   <header class="top">
     <div class="wrap">
-      <a class="brand" href="#top"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg></span>筆刷小室</a>
+      <a class="brand" href="#top" aria-label="Nib 首頁"><img class="nib-logo" src="nib.svg" width="36" height="36" alt=""><span class="nib-wordmark">Nib</span></a>
       <div class="top-tools">
         <a class="top-link" href="#bundles">合輯</a>
         <a class="top-link" href="#import-guide">匯入教學</a>
@@ -138,7 +138,7 @@
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-text">
         <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg> The Brush Archive</p>
-        <h1 id="page-title"><span class="latin">Procreate</span>筆刷資源庫</h1>
+        <h1 id="page-title"><span class="latin">Nib</span><span class="hero-subtitle">Procreate 筆刷資源庫</span></h1>
         <p><span id="hero-total">42</span> 支筆刷，從水彩鹽花、素描排線到植物印章。想先試畫？從<a href="#bundles">入門十支合輯</a>開始。</p>
         <div class="search" role="search">
           <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
@@ -207,7 +207,7 @@
       <div class="sets" id="sets"></div>
     </section>
   </main>
-  <footer class="footer"><div class="wrap"><span>筆刷小室 · The Brush Archive</span><a href="#top">回到頂部 ↑</a></div></footer>
+  <footer class="footer"><div class="wrap"><span>Nib · The Brush Archive</span><a href="#top">回到頂部 ↑</a></div></footer>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="brushes.js"></script>
