@@ -81,11 +81,25 @@
     .guide-note code{font:11px ui-monospace,monospace;background:#e6ddef;border-radius:4px;padding:1px 5px;color:#4e3278}
     .guide-note a{color:var(--purple);font-weight:700;text-decoration:underline;text-underline-offset:3px}
     .guide-note a:hover{color:#3d2660}
+    .bundles{padding:44px 0 8px}
+    .bundles-note{margin:10px 0 0;max-width:620px;color:var(--muted);font-size:13px}
+    .sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+    .set{display:flex;flex-direction:column;gap:9px;padding:16px 17px 15px;background:var(--card);border:1px solid var(--line);border-radius:14px;transition:border-color .2s,box-shadow .2s}
+    .set:hover{border-color:#cdbce4;box-shadow:0 7px 20px #35264d0b}
+    .set-top{display:flex;align-items:center;gap:10px}
+    .set-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--lavender);color:var(--purple);flex:none}
+    .set h3{margin:0;font-size:15px;line-height:1.3}
+    .set-sub{margin:0;color:var(--muted);font-size:12px}
+    .set-meta{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+    .set-badge{background:var(--lavender);color:var(--purple);border-radius:5px;padding:2px 6px;font-weight:750}
+    .set a.set-dl{margin-top:auto;display:flex;justify-content:center;align-items:center;gap:7px;min-height:36px;border:1px solid #e3daee;border-radius:8px;background:#f8f4fc;color:#563785;font-size:12px;font-weight:750}
+    .set a.set-dl:hover{background:#ede3f7;border-color:#cdbce4}
+    .set a.set-dl .icon{width:15px;height:15px}
     .footer{margin-top:34px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
     .toast{position:fixed;z-index:2;bottom:20px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 17px;background:var(--ink);color:white;border-radius:10px;font-size:13px;box-shadow:0 6px 20px #27233930}
-    @media(max-width:850px){.hero-art{right:-5%;width:59%}.hero-text{padding-left:31px;width:57%}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps li{display:block}.step-icon{margin-bottom:8px}}
-    @media(max-width:560px){.wrap{width:calc(100% - 32px)}.top .wrap,.footer .wrap{min-height:58px}.hero{margin-top:17px;min-height:0;display:block;border-radius:18px}.hero-text{width:100%;padding:28px 19px 20px}.hero p:not(.eyebrow){max-width:290px}.hero-art{position:relative;display:block;inset:auto;width:100%;height:145px;margin-top:-11px}.collection{padding:32px 0}.toolbar{align-items:flex-start;flex-direction:column;gap:8px}.grid{gap:12px}.card-body{padding:10px}.card h3{font-size:16px}.guide{padding:20px 15px}.steps{grid-template-columns:1fr;margin-top:16px;gap:8px}.steps li{display:flex}.step-icon{margin:0}}
-    @media(max-width:365px){.grid{grid-template-columns:1fr}.preview{aspect-ratio:2.2}}
+    @media(max-width:850px){.hero-art{right:-5%;width:59%}.hero-text{padding-left:31px;width:57%}.grid,.sets{grid-template-columns:repeat(2,minmax(0,1fr))}.steps li{display:block}.step-icon{margin-bottom:8px}}
+    @media(max-width:560px){.wrap{width:calc(100% - 32px)}.top .wrap,.footer .wrap{min-height:58px}.hero{margin-top:17px;min-height:0;display:block;border-radius:18px}.hero-text{width:100%;padding:28px 19px 20px}.hero p:not(.eyebrow){max-width:290px}.hero-art{position:relative;display:block;inset:auto;width:100%;height:145px;margin-top:-11px}.collection{padding:32px 0}.toolbar{align-items:flex-start;flex-direction:column;gap:8px}.grid,.sets{gap:12px}.card-body{padding:10px}.card h3{font-size:16px}.guide{padding:20px 15px}.steps{grid-template-columns:1fr;margin-top:16px;gap:8px}.steps li{display:flex}.step-icon{margin:0}.bundles{padding:32px 0 4px}}
+    @media(max-width:365px){.grid,.sets{grid-template-columns:1fr}.preview{aspect-ratio:2.2}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
   </style>
 </head>
@@ -111,7 +125,7 @@
       <div class="hero-text">
         <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg> The Brush Archive</p>
         <h1 id="page-title"><span class="latin">Procreate</span>筆刷資源庫</h1>
-        <p>從淡彩、素描到細緻網點，為下一張畫找到合適的筆觸。</p>
+        <p>30 支可直接匯入的筆刷，從淡彩、素描到細緻網點，為下一張畫找到合適的筆觸。</p>
         <div class="search" role="search">
           <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
           <input id="search" type="search" aria-label="搜尋筆刷名稱或關鍵字" placeholder="搜尋筆刷名稱或關鍵字…" autocomplete="off">
@@ -150,8 +164,7 @@
       <div class="toolbar">
         <div class="filters" id="filters" role="group" aria-label="依分類篩選"></div>
         <span class="count" id="count" role="status"></span>
-      </div>
-      <div class="grid" id="grid"></div>
+      </div>      <div class="grid" id="grid"></div>
       <div class="empty" id="empty" hidden><p>沒有符合的筆刷。試試其他關鍵字或分類。</p><button type="button" id="reset">重設篩選</button></div>
       <noscript>請啟用 JavaScript 以瀏覽及篩選筆刷。</noscript>
     </section>
@@ -163,7 +176,14 @@
         <li><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg></span><div><h3>02 · 開啟檔案</h3><p>在「檔案」App 找到下載的筆刷，點一下即可匯入 Procreate。</p></div></li>
         <li><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-brush"/></svg></span><div><h3>03 · 開始畫畫</h3><p>開啟畫布，在筆刷庫找到新匯入的筆刷或筆刷組。</p></div></li>
       </ol>
-      <p class="guide-note">本頁 6 支筆刷皆為可直接匯入的 <code>.brush</code> 真實檔案；也可<a id="set-download" href="brushes/brushroom-collection.brushset" download>一次下載 6 支合輯 .brushset</a>。</p>
+      <p class="guide-note">本頁 <b id="total-brushes">30</b> 支筆刷皆為可直接匯入的 <code>.brush</code> 真實檔案；也可<a id="set-download" href="brushes/brushroom-collection.brushset" download>一次下載全部合輯 .brushset</a>，或到下方<a href="#bundles">依分類下載</a>。</p>
+    </section>
+
+    <section class="bundles" id="bundles" aria-labelledby="bundles-title">
+      <div class="section-head"><p class="eyebrow">03 / Bundles</p><h2 id="bundles-title">合輯下載</h2>
+        <p class="bundles-note">一個檔案就是一整組，下載後在「檔案」App 點一下，整組筆刷會一起匯入 Procreate 的筆刷庫。</p>
+      </div>
+      <div class="sets" id="sets"></div>
     </section>
   </main>
   <footer class="footer"><div class="wrap"><span>筆刷小室 · The Brush Archive</span><a href="#top">回到頂部 ↑</a></div></footer>
@@ -228,12 +248,37 @@
     }
 
     for (const name of categories) {
-      const button = element('button','filter',name);
+      const button = element('button','filter');
       button.type = 'button';
       button.dataset.category = name;
+      const total = name === '全部' ? brushes.length : brushes.filter(b => b.category === name).length;
+      button.textContent = `${name} ${total}`;
       button.addEventListener('click', () => { category = name; render(); });
       filters.append(button);
     }
+
+    const totalEl = document.querySelector('#total-brushes');
+    if (totalEl) totalEl.textContent = String(brushes.length);
+
+    // 合輯下載
+    const setsEl = document.querySelector('#sets');
+    if (setsEl && typeof brushsets !== 'undefined') {
+      for (const set of brushsets) {
+        const box = element('div','set');
+        const top = element('div','set-top');
+        top.innerHTML = `<span class="set-icon">${icon('folder')}</span>` +
+          `<div><h3>${set.name}</h3><p class="set-sub">${set.note}</p></div>`;
+        const meta = element('div','set-meta');
+        meta.append(element('span','set-badge',`${set.count} 支`), element('span','','.brushset'));
+        const link = element('a','set-dl');
+        link.href = `brushes/${set.file}`;
+        link.download = '';
+        link.innerHTML = `${icon('download')} 下載${set.name}`;
+        box.append(top, meta, link);
+        setsEl.append(box);
+      }
+    }
+
     const cards = brushes.map(makeCard);
     grid.append(...cards);
     function render() {

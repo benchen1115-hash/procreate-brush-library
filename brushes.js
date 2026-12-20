@@ -5,37 +5,140 @@
 const categories = ['全部', '水彩', '鉛筆素描', '漫畫網點', '植物印章', '其他'];
 
 const brushes = [
+  // ── 水彩 ──────────────────────────────────────────────
   { id: 'morning-wash', name: '晨霧水彩', english: 'Morning Mist Wash', category: '水彩', format: '.brush', keywords: ['淡彩', '暈染', '紫色', '水彩', '天空', 'watercolor', 'watercolour'], art: 'wash', url: 'brushes/morning-wash.brush', preview: 'brushes/previews/morning-wash.png',
-    intro: '筆尖柔軟、邊緣會沉澱出水彩特有的深色輪廓，輕壓淡、重壓濃，疊加時帶一點濕混效果。',
+    intro: '筆尖柔軟、邊緣會沉澱出水彩特有的深色輪廓，輕壓淡、重壓濃，顏料不會畫一畫就用完。',
     best: '風景暈染、淡彩插畫、背景色塊，以及帶霧氣的紫色天空。' },
+  { id: 'peach-bloom', name: '蜜桃暈染', english: 'Peach Bloom', category: '水彩', format: '.brush', keywords: ['暖色', '橘色', '暈染', '腮紅', '光暈', 'watercolor', 'watercolour'], art: 'peach', url: 'brushes/peach-bloom.brush', preview: 'brushes/previews/peach-bloom.png',
+    intro: '濃實核心＋柔順暈開，外圍帶一點淡沉澱與細顆粒，過渡平滑卻不死板。',
+    best: '腮紅暈染、暖色系背景、花瓣與夢幻光暈。' },
+  { id: 'tidal-wash', name: '潮汐渲染', english: 'Tidal Wash', category: '水彩', format: '.brush', keywords: ['渲染', '海洋', '藍色', '水彩', '濕邊', 'watercolor'], art: 'wash', url: 'brushes/tidal-wash.brush', preview: 'brushes/previews/tidal-wash.png',
+    intro: '散布幅度更大、濕邊沉澱最強的一支水彩，一筆就能畫出顏料在紙上推擠的深色邊界。',
+    best: '海面與湖水、大面積渲染、需要明顯水痕的濕畫法。' },
+  { id: 'ink-bloom', name: '墨韻渲染', english: 'Ink Bloom', category: '水彩', format: '.brush', keywords: ['墨', '水墨', '黑色', '飛白', '渲染', 'ink'], art: 'ink', url: 'brushes/ink-bloom.brush', preview: 'brushes/previews/ink-bloom.png',
+    intro: '濃墨中心帶飛白破口，邊緣有毛細滲出的細碎突起，畫起來像墨在宣紙上暈開。',
+    best: '水墨風格插畫、題字背景、深色塊面與寫意筆觸。' },
+  { id: 'pond-ripple', name: '池塘漣漪', english: 'Pond Ripple', category: '水彩', format: '.brush', keywords: ['水紋', '漣漪', '同心圓', '裝飾', 'water'], art: 'wave', url: 'brushes/pond-ripple.brush', preview: 'brushes/previews/pond-ripple.png',
+    intro: '筆尖本身是同心波紋，蓋下去直接出現一圈圈水痕，重疊時會互相交錯。',
+    best: '水面表現、抽象背景、裝飾性紋樣與呼吸感留白。' },
+  { id: 'dawn-mist', name: '破曉薄霧', english: 'Dawn Mist', category: '水彩', format: '.brush', keywords: ['噴槍', '柔霧', '漸層', '空氣感', '淡', 'airbrush'], art: 'peach', url: 'brushes/dawn-mist.brush', preview: 'brushes/previews/dawn-mist.png',
+    intro: '非常柔的高斯暈開，單次濃度刻意壓低，靠疊加慢慢堆出空氣感，不會一筆就結塊。',
+    best: '逆光薄霧、膚色打底、柔焦背景與光線過渡。' },
+
+  // ── 鉛筆素描 ──────────────────────────────────────────
   { id: 'graphite', name: '石墨手稿', english: 'Soft Graphite', category: '鉛筆素描', format: '.brush', keywords: ['鉛筆', '素描', '線稿', '速寫', '打稿', 'pencil', 'sketch'], art: 'graphite', url: 'brushes/graphite.brush', preview: 'brushes/previews/graphite.png',
     intro: '顆粒感明顯的鉛筆筆觸，輕壓出淺灰、重壓出深色石墨，自帶隨機抖動，像真的畫在紙上。',
     best: '人物線稿、速寫打稿、陰影排線與手繪感草圖。' },
+  { id: 'soft-lead', name: '柔芯鉛筆', english: 'Lead Holder', category: '鉛筆素描', format: '.brush', keywords: ['鉛筆', '柔', '線稿', '2B', 'pencil'], art: 'graphite', url: 'brushes/soft-lead.brush', preview: 'brushes/previews/soft-lead.png',
+    intro: '筆鋒更順、抖動更小的鉛筆，間距緊湊所以線條連續，壓力決定粗細與深淺。',
+    best: '乾淨線稿、產品草圖、需要穩定線條的描邊。' },
+  { id: 'chalk-pastel', name: '粉彩筆', english: 'Pastel Chalk', category: '鉛筆素描', format: '.brush', keywords: ['粉彩', '色鉛筆', '顆粒', '粗糙', 'chalk', 'pastel'], art: 'chalk', url: 'brushes/chalk-pastel.brush', preview: 'brushes/previews/chalk-pastel.png',
+    intro: '邊緣破碎、內部有孔隙的粉狀筆觸，只在紙的凸點附著，留下明顯的飛白。',
+    best: '粉彩插畫、粗糙質感上色、速寫與色塊堆疊。' },
+  { id: 'crayon-doodle', name: '蠟筆塗鴉', english: 'Crayon Doodle', category: '鉛筆素描', format: '.brush', keywords: ['蠟筆', '塗鴉', '童趣', '紙紋', 'crayon'], art: 'chalk', url: 'brushes/crayon-doodle.brush', preview: 'brushes/previews/crayon-doodle.png',
+    intro: '高對比顆粒的蠟筆，用力越重附著越多，反覆塗抹會逐漸把紙紋填滿。',
+    best: '兒童風插畫、手帳塗鴉、筆記標註與溫暖質感。' },
+  { id: 'charcoal-smudge', name: '炭筆抹擦', english: 'Charcoal Smudge', category: '鉛筆素描', format: '.brush', keywords: ['炭筆', '抹擦', '柔', '陰影', 'charcoal'], art: 'chalk', url: 'brushes/charcoal-smudge.brush', preview: 'brushes/previews/charcoal-smudge.png',
+    intro: '沿筆觸方向拉長的柔霧筆尖，像用手指抹開炭粉，適合做大面積的柔和陰影。',
+    best: '素描抹擦、陰影過渡、氛圍感背景與柔焦效果。' },
+
+  // ── 漫畫網點 ──────────────────────────────────────────
   { id: 'halftone', name: '復古漫畫網點', english: 'Retro Halftone', category: '漫畫網點', format: '.brush', keywords: ['漫畫', '點陣', '印刷', '復古', '灰階', 'comic', 'dots'], art: 'dots', url: 'brushes/halftone.brush', preview: 'brushes/previews/halftone.png',
     intro: '一格一格的清晰圓點，間距固定、不隨壓力變形，重疊塗抹會自然加深濃度。',
     best: '漫畫印刷質感、復古海報、灰階漸層與網底效果。' },
+  { id: 'halftone-fine', name: '細密網點', english: 'Fine Halftone', category: '漫畫網點', format: '.brush', keywords: ['網點', '細', '灰階', '印刷', 'halftone'], art: 'dots', url: 'brushes/halftone-fine.brush', preview: 'brushes/previews/halftone-fine.png',
+    intro: '同一套網點但點更小、排得更緊，遠看像均勻的灰，近看才看得見顆粒。',
+    best: '細膩灰階、膚色網點、印刷感底紋與漸層過渡。' },
+  { id: 'star-sparkle', name: '星芒高光', english: 'Star Sparkle', category: '漫畫網點', format: '.brush', keywords: ['星芒', '高光', '閃耀', '裝飾', 'sparkle'], art: 'star', url: 'brushes/star-sparkle.brush', preview: 'brushes/previews/star-sparkle.png',
+    intro: '四道光芒的星形印章，輕點一下就放一顆高光，散布讓大小與位置不會整齊排列。',
+    best: '眼神高光、魔法效果、閃亮裝飾與夢幻氛圍。' },
+  { id: 'spray-mist', name: '噴濺霧點', english: 'Spray Mist', category: '漫畫網點', format: '.brush', keywords: ['噴漆', '霧點', '噴濺', '街頭', 'spray'], art: 'star', url: 'brushes/spray-mist.brush', preview: 'brushes/previews/spray-mist.png',
+    intro: '中心密集、外圍散開的隨機點群，還帶一層淡霧，像壓罐噴漆的氣勢。',
+    best: '街頭塗鴉、噴漆質感、斑駁老舊效果與空氣顆粒。' },
+  { id: 'ink-splatter', name: '墨點飛濺', english: 'Ink Splatter', category: '漫畫網點', format: '.brush', keywords: ['墨點', '飛濺', 'splatter', '隨機', '裝飾'], art: 'star', url: 'brushes/ink-splatter.brush', preview: 'brushes/previews/ink-splatter.png',
+    intro: '大小不一的實心飛沫印章，一次蓋出一整群，比一顆顆點快而且更自然。',
+    best: '水墨飛濺、血跡與污漬、張力構圖與背景破格。' },
+
+  // ── 植物印章 ──────────────────────────────────────────
   { id: 'fern', name: '林間蕨葉', english: 'Woodland Fern', category: '植物印章', format: '.brush', keywords: ['葉子', '植栽', '植物', '蕨類', '印章', 'botanical', 'stamp'], art: 'fern', url: 'brushes/fern.brush', preview: 'brushes/previews/fern.png',
     intro: '印章型筆刷，輕點一下就蓋出一片蕨葉剪影，隨機旋轉與散佈讓排列不像制圖。',
     best: '植物插畫、圖框裝飾、森林場景與手帳拼貼。' },
-  { id: 'peach-bloom', name: '蜜桃暈染', english: 'Peach Bloom', category: '水彩', format: '.brush', keywords: ['暖色', '橘色', '暈染', '腮紅', '光暈', 'watercolor', 'watercolour'], art: 'peach', url: 'brushes/peach-bloom.brush', preview: 'brushes/previews/peach-bloom.png',
-    intro: '比晨霧更柔順的圓形暈開，壓力控制大小與濃淡，邊緣沒有沉澱，過渡非常平滑。',
-    best: '腮紅暈染、暖色系背景、花瓣與夢幻光暈。' },
+  { id: 'fern-sprig', name: '細葉枝影', english: 'Fern Sprig', category: '植物印章', format: '.brush', keywords: ['細葉', '枝條', '植物', '小枝', 'botanical'], art: 'fern', url: 'brushes/fern-sprig.brush', preview: 'brushes/previews/fern-sprig.png',
+    intro: '同一片蕨葉但尺寸小、散布更亂，適合一次鋪出一整叢而不會每片都一樣大。',
+    best: '草叢、邊框點綴、碎花紋樣與背景植被。' },
+  { id: 'blossom-stamp', name: '五瓣花印', english: 'Blossom Stamp', category: '植物印章', format: '.brush', keywords: ['花', '花瓣', '印章', '春天', 'floral'], art: 'blossom', url: 'brushes/blossom-stamp.brush', preview: 'brushes/previews/blossom-stamp.png',
+    intro: '五瓣小花剪影，中心略深，隨機散佈與大小變化讓整片花看起來是自然掉落的。',
+    best: '碎花圖案、春季插畫、包裝底紋與可愛風裝飾。' },
+  { id: 'leaf-stamp', name: '葉片印', english: 'Leaf Stamp', category: '植物印章', format: '.brush', keywords: ['葉子', '葉脈', '植物', '印章', 'leaf'], art: 'leaf', url: 'brushes/leaf-stamp.brush', preview: 'brushes/previews/leaf-stamp.png',
+    intro: '水滴形葉片帶中肋與側脈，葉脈會透出底下的紙色，蓋出來不會是一坨死黑。',
+    best: '樹葉飄落、植物圖鑑風格、季節插畫與賀卡。' },
+  { id: 'moss-dots', name: '苔蘚點印', english: 'Moss Dots', category: '植物印章', format: '.brush', keywords: ['苔蘚', '斑點', '苔痕', '綠', 'texture'], art: 'blossom', url: 'brushes/moss-dots.brush', preview: 'brushes/previews/moss-dots.png',
+    intro: '細小顆粒以極大散布鋪開，一點一點堆出苔痕與地衣那種毛茸茸的表面。',
+    best: '苔石、老牆斑駁、地面質感與自然風化效果。' },
+
+  // ── 其他 ──────────────────────────────────────────────
   { id: 'paper-grain', name: '柔光紙紋', english: 'Soft Paper Grain', category: '其他', format: '.brush', keywords: ['紙張', '紋理', '顆粒', '底紋', '質感', 'texture', 'paper'], art: 'grain', url: 'brushes/paper-grain.brush', preview: 'brushes/previews/paper-grain.png',
     intro: '細緻顆粒的面狀筆刷，以散佈方式鋪出紙張紋理，反覆疊加也不會結塊。',
     best: '紙張底紋、顆粒質感、插畫上色前的打底。' },
+  { id: 'round-pen', name: '圓頭筆', english: 'Round Pen', category: '其他', format: '.brush', keywords: ['圓頭', '線條', '中鋒', '描線', 'pen'], art: 'stroke', url: 'brushes/round-pen.brush', preview: 'brushes/previews/round-pen.png',
+    intro: '邊緣乾淨的實心圓筆尖，壓力只影響粗細不影響透明度，畫出來是穩定飽和的線。',
+    best: '描線、俐落線稿、插畫勾邊與需要乾淨邊緣的形狀。' },
+  { id: 'marker-bold', name: '粗頭馬克筆', english: 'Bold Marker', category: '其他', format: '.brush', keywords: ['馬克筆', '粗', '標題', '手寫', 'marker'], art: 'stroke', url: 'brushes/marker-bold.brush', preview: 'brushes/previews/marker-bold.png',
+    intro: '幾乎不受壓力影響的粗圓頭，一筆就是飽和色塊，收尾也不會變淡。',
+    best: '標題字、重點標註、色塊平塗與海報字體。' },
+  { id: 'flat-brush', name: '扁平刷', english: 'Flat Brush', category: '其他', format: '.brush', keywords: ['扁刷', '刷毛', '筆觸', '油畫', 'flat brush'], art: 'stroke', url: 'brushes/flat-brush.brush', preview: 'brushes/previews/flat-brush.png',
+    intro: '橫向寬刷帶縱向刷毛條紋，筆鋒末端會分叉，畫過去留下一條條刷痕。',
+    best: '厚塗上色、筆觸感背景、書法感橫掃與顏料堆疊。' },
+  { id: 'acrylic-knife', name: '壓克力刮刀', english: 'Acrylic Knife', category: '其他', format: '.brush', keywords: ['壓克力', '刮刀', '厚塗', '顏料', 'palette knife'], art: 'stroke', url: 'brushes/acrylic-knife.brush', preview: 'brushes/previews/acrylic-knife.png',
+    intro: '斜向刮刀痕的厚塗筆尖，邊緣會堆料變深，一次蓋出有立體感的顏料塊。',
+    best: '厚塗風景、顏料質感、抽象筆觸與強烈的表面起伏。' },
+  { id: 'spiral-doodle', name: '渦旋塗鴉', english: 'Spiral Doodle', category: '其他', format: '.brush', keywords: ['渦旋', '螺旋', '塗鴉', '裝飾', 'doodle'], art: 'spiral', url: 'brushes/spiral-doodle.brush', preview: 'brushes/previews/spiral-doodle.png',
+    intro: '筆尖本身就是一條螺旋線，輕點就出現一組渦旋，隨機散布像手繪的塗鴉記號。',
+    best: '手帳裝飾、夢境與漩渦意象、童趣圖紋與留白點綴。' },
+  { id: 'grid-paper', name: '方格紙', english: 'Grid Paper', category: '其他', format: '.brush', keywords: ['方格', '格線', '筆記', '紙', 'grid'], art: 'grid', url: 'brushes/grid-paper.brush', preview: 'brushes/previews/grid-paper.png',
+    intro: '整片方格線的片狀筆刷，一筆就鋪出方格底，格線粗細與間距固定不隨壓力改變。',
+    best: '筆記底紙、建築草圖、UI 網格與設計稿背景。' },
+  { id: 'washi-tape', name: '和紙纖維', english: 'Washi Fibers', category: '其他', format: '.brush', keywords: ['和紙', '纖維', '膠帶', '拼貼', 'washi'], art: 'grain', url: 'brushes/washi-tape.brush', preview: 'brushes/previews/washi-tape.png',
+    intro: '交織的纖維線加上一層紙面霧底，蓋出來像撕開的和紙膠帶斷面。',
+    best: '手帳拼貼、包裝質感、邊界裝飾與溫潤的紙感背景。' },
+  { id: 'lace-scallop', name: '蕾絲花邊', english: 'Lace Scallop', category: '其他', format: '.brush', keywords: ['蕾絲', '花邊', '扇貝', '邊飾', 'lace'], art: 'grid', url: 'brushes/lace-scallop.brush', preview: 'brushes/previews/lace-scallop.png',
+    intro: '上緣為波浪的扇貝邊印章，沿著一條線蓋過去就是一整排花邊。',
+    best: '卡片邊飾、服飾蕾絲、可愛風分隔線與甜美裝飾。' },
+];
+
+// 合輯（.brushset）— 與 tools/make_brushes.py 產生的檔案對應
+const brushsets = [
+  { file: 'brushroom-collection.brushset', slug: 'all', name: '全集合輯', count: 30, note: '30 支一次帶走' },
+  { file: 'brushroom-watercolor.brushset', slug: 'watercolor', name: '水彩', count: 6, note: '渲染與薄霧' },
+  { file: 'brushroom-pencil.brushset', slug: 'pencil', name: '鉛筆素描', count: 5, note: '鉛筆、粉彩與炭筆' },
+  { file: 'brushroom-halftone.brushset', slug: 'halftone', name: '漫畫網點', count: 5, note: '網點、星芒與飛濺' },
+  { file: 'brushroom-botanical.brushset', slug: 'botanical', name: '植物印章', count: 5, note: '蕨葉、花與葉片' },
+  { file: 'brushroom-misc.brushset', slug: 'misc', name: '其他', count: 9, note: '筆、厚塗與紋樣' },
 ];
 
 const palettes = {
   wash: ['#eae0f2', '#644586', '#efe4f6'],
-  graphite: ['#e9e5de', '#514d49', '#eeeae3'],
-  dots: ['#f1dfe8', '#893c62', '#f7e3ed'],
-  fern: ['#e1e9db', '#3e6247', '#e8f0e1'],
   peach: ['#f4e2d5', '#914d36', '#f8e9df'],
+  ink: ['#e6e2ee', '#2c2740', '#efeaf6'],
+  wave: ['#dfeef0', '#2f6b74', '#eaf5f6'],
+  graphite: ['#e9e5de', '#514d49', '#eeeae3'],
+  chalk: ['#f4e7e0', '#9a5f47', '#faefe9'],
+  dots: ['#f1dfe8', '#893c62', '#f7e3ed'],
+  star: ['#f6edd6', '#a4761d', '#fbf5e6'],
+  fern: ['#e1e9db', '#3e6247', '#e8f0e1'],
+  blossom: ['#f7e3ea', '#a4405f', '#fdeef3'],
+  leaf: ['#e2eee2', '#356b46', '#ecf5ec'],
   grain: ['#e8e1f1', '#5f4f82', '#efe9f7'],
+  stroke: ['#e2e9f4', '#2f4f86', '#ecf1f9'],
+  grid: ['#e6e8f2', '#4a5580', '#eff1f8'],
+  spiral: ['#ece4f6', '#6a45a3', '#f4eefb'],
 };
 
 const ellipse = (x,y,rx,ry,opacity) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" opacity="${opacity}"/>`;
 const leaf = (x,y,angle,scale) => `<path transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})" d="M0 0C9-16 26-20 41-11 31 0 16 5 0 0Z"/>`;
+const spark = (x,y,s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0-15C1-5 5-1 15 0 5 1 1 5 0 15-1 5-5 1-15 0-5-1-1-5 0-15Z"/>`;
+const flower = (x,y,s,r) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${Array.from({length:5},(_,i)=>`<ellipse cx="0" cy="-14" rx="7.5" ry="14" transform="rotate(${i*72})"/>`).join('')}<circle r="5.5" fill="#fff" opacity=".6"/></g>`;
+
 function artwork(art, n) {
   const rough = `rough-${n}`, dot = `dot-${n}`;
   const wash = `<g transform="rotate(-14 180 83)" filter="url(#${rough})">${[[166,88,95,29,.27],[201,70,68,27,.27],[175,90,74,34,.26],[212,87,57,27,.22],[150,85,64,17,.37],[190,69,78,13,.22],[164,103,67,9,.18]].map(args => ellipse(...args)).join('')}</g>`;
@@ -44,7 +147,21 @@ function artwork(art, n) {
   const fern = `<g transform="rotate(18 180 85)"><path d="M145 152Q168 80 216 20M181 135q28-35 65-45" stroke="currentColor" fill="none" stroke-width="1.7"/>${Array.from({length:8},(_,i) => leaf(151+i*7,137-i*14,-20-i*3,1.14-i*.105)+leaf(151+i*7,135-i*14,197+i*3,1.02-i*.092)).join('')}${leaf(207,31,-46,.45)}${leaf(201,113,-26,.61)}${leaf(209,107,220,.53)}${leaf(224,99,-25,.50)}${leaf(232,96,219,.37)}</g>`;
   const peach = `<g filter="url(#${rough})">${[[150,82,48,36,.23],[190,85,61,42,.25],[212,78,52,33,.22],[172,63,50,21,.18],[199,91,40,25,.31],[158,97,31,24,.16],[228,59,28,17,.2]].map(args => ellipse(...args)).join('')}</g><g opacity=".36">${ellipse(107,70,2,2,1)}${ellipse(267,106,3,3,1)}${ellipse(277,96,1.5,1.5,1)}${ellipse(91,100,2,2,1)}</g>`;
   const grain = `<g transform="rotate(-12 180 81)" filter="url(#${rough})"><path d="M90 45q88-17 185 0v78q-91 18-185-2Z" opacity=".25"/><path d="M96 42q88-13 178 1v77q-93 15-178-3Z" fill="url(#${dot})"/><path d="M112 58q72-14 143-9m-150 51q79 12 157-6m-148 16q82 7 147-7" stroke="currentColor" opacity=".35" fill="none"/></g>`;
-  return `<svg viewBox="0 0 360 164" aria-hidden="true"><defs><filter id="${rough}" x="-20%" y="-30%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".12 .24" numOctaves="3" seed="7" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="${art === 'graphite' ? 3 : 11}"/></filter><pattern id="${dot}" width="${art === 'grain' ? 4 : 9}" height="${art === 'grain' ? 5 : 9}" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="${art === 'grain' ? .6 : 2.5}" fill="currentColor" opacity=".65"/></pattern></defs><g fill="currentColor">${({wash,graphite:pencil,dots,fern,peach,grain})[art] || wash}</g></svg>`;
+  const ink = `<g filter="url(#${rough})"><path d="M56 120q58-72 130-60t122-48" stroke="currentColor" fill="none" stroke-width="27" stroke-linecap="round" opacity=".88"/><path d="M74 142q72-44 154-30" stroke="currentColor" fill="none" stroke-width="9" stroke-linecap="round" opacity=".5"/><ellipse cx="250" cy="134" rx="17" ry="12" opacity=".72"/><ellipse cx="288" cy="120" rx="6" ry="5" opacity=".5"/><ellipse cx="112" cy="52" rx="7" ry="6" opacity=".45"/></g>`;
+  const waveArt = `<g fill="none" stroke="currentColor" stroke-linecap="round"><ellipse cx="180" cy="80" rx="33" ry="15" stroke-width="3.4" opacity=".85"/><ellipse cx="180" cy="80" rx="65" ry="30" stroke-width="2.6" opacity=".6"/><ellipse cx="180" cy="80" rx="99" ry="46" stroke-width="2" opacity=".4"/><ellipse cx="180" cy="80" rx="133" ry="62" stroke-width="1.4" opacity=".22"/><path d="M44 134q38-14 76 0t76 0 76 0" stroke-width="2.2" opacity=".38"/></g>`;
+  const chalk = `<g filter="url(#${rough})"><rect x="66" y="48" width="228" height="66" rx="16" fill="url(#${dot})" opacity=".85"/><rect x="78" y="58" width="204" height="46" rx="13" fill="currentColor" opacity=".18"/><path d="M88 76h186M96 96h170" stroke="currentColor" stroke-width="7" stroke-linecap="round" opacity=".42"/></g><g opacity=".55">${ellipse(98,134,4,2.5,1)}${ellipse(144,143,2.5,2,1)}${ellipse(248,136,4.5,2.5,1)}${ellipse(290,127,2,2,1)}${ellipse(74,124,3,2,1)}</g>`;
+  const starArt = `<g>${spark(118,72,1.55)}${spark(212,50,.95)}${spark(256,106,1.25)}${spark(158,120,.7)}${spark(294,60,.6)}${spark(74,110,.55)}</g>`;
+  const blossom = `<g>${[[112,66,1.05,-12],[184,52,.8,22],[244,84,1.2,-30],[146,116,.9,14],[214,128,.72,-8],[292,120,.6,30]].map(([x,y,s,r])=>flower(x,y,s,r)).join('')}</g>`;
+  const leafArt = `<g>${[[104,64,-28,1.15],[158,102,18,1.35],[214,54,-42,.95],[258,112,26,1.05],[128,124,42,.8],[300,88,-14,.75]].map(([x,y,a,s])=>leaf(x,y,a,s)).join('')}</g>`;
+  const strokeArt = `<g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M54 116q70-54 148-48t106-44" stroke-width="23" opacity=".92"/><path d="M62 141q86-31 178-17" stroke-width="7" opacity=".55"/><path d="M94 60q60-25 122-15" stroke-width="3.5" opacity=".4"/></g>`;
+  const gridArt = `<g stroke="currentColor" fill="none" stroke-width="1.3" opacity=".72">${Array.from({length:7},(_,i)=>`<path d="M${74+i*32} 32v100"/>`).join('')}${Array.from({length:4},(_,i)=>`<path d="M74 ${32+i*33}h192"/>`).join('')}<path d="M74 132 266 32" stroke-width="4.5" opacity=".5"/></g>`;
+  const spiralArt = `<g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M180 82a9 9 0 1 1-9 9a18 18 0 1 1 18-18a27 27 0 1 1-27 27a36 36 0 1 1 36-36a45 45 0 1 1-45 45" stroke-width="4.2" opacity=".9"/><path d="M92 130a6 6 0 1 1-6 6a12 12 0 1 1 12-12a18 18 0 1 1-18 18" stroke-width="2.6" opacity=".5"/></g>`;
+  const artMap = { wash, ink, wave: waveArt, chalk, star: starArt, blossom, leaf: leafArt,
+                   stroke: strokeArt, grid: gridArt, spiral: spiralArt,
+                   graphite: pencil, dots, fern, peach, grain };
+  const dotSize = art === 'grain' ? 4 : 9;
+  const dotR = art === 'grain' ? .6 : 2.5;
+  return `<svg viewBox="0 0 360 164" aria-hidden="true"><defs><filter id="${rough}" x="-20%" y="-30%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".12 .24" numOctaves="3" seed="7" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="${art === 'graphite' ? 3 : 11}"/></filter><pattern id="${dot}" width="${dotSize}" height="${dotSize}" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="${dotR}" fill="currentColor" opacity=".65"/></pattern></defs><g fill="currentColor">${artMap[art] || wash}</g></svg>`;
 }
 
 // 依 id 找筆刷（詳情頁用）

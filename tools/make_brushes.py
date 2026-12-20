@@ -6,7 +6,7 @@
 
 作法：以 tools/Seed.brush（CSP2PC 專案提供的真實 Procreate 範本，MIT 授權）為模板，
 替換 Shape.png 筆刷尖端、QuickLook 縮圖，並修改 Brush.archive 內的名稱與參數，
-最後重新打包成 .brush；6 支合併成一個 .brushset。
+最後重新打包成 .brush；並依分類各打包一個 .brushset，另有一個全集。
 
 輸出到 brushes/ 目錄。
 """
@@ -19,6 +19,7 @@ import random
 import time
 import uuid
 import zipfile
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -63,6 +64,21 @@ def radial_grid(size: int):
     r = np.sqrt((xx - c) ** 2 + (yy - c) ** 2) / c
     ang = np.arctan2(yy - c, xx - c)
     return r, ang
+
+
+def _ss(t) -> np.ndarray:
+    """smoothstep：把 0..1 的過渡變得柔順。"""
+    t = np.clip(t, 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def noise_along(coords: np.ndarray, lo: float, hi: float,
+                cells: int, seed: int) -> np.ndarray:
+    """沿單一座標軸變化的一維平滑雜訊，用來做刷毛／刀痕條紋。"""
+    rng = np.random.default_rng(seed)
+    v = rng.random(max(2, cells)).astype(np.float32)
+    xp = np.linspace(lo, hi, max(2, cells))
+    return np.interp(coords, xp, v).astype(np.float32)
 
 
 def shape_watercolor(size: int, seed: int) -> Image.Image:
@@ -182,13 +198,346 @@ def shape_grain(size: int, seed: int) -> Image.Image:
     return to_mask(alpha)
 
 
+def shape_round(size: int, seed: int) -> Image.Image:
+    """圓頭筆：邊緣乾淨的實心圓，中鋒用筆的基礎。"""
+    r, _ = radial_grid(size)
+    edge = smooth_noise(size, size, 180, seed)
+    r_eff = r + (edge - 0.5) * 0.012
+    alpha = _ss((0.94 - r_eff) / 0.05)
+    return to_mask(alpha)
+
+
+def shape_brush_fiber(size: int, seed: int) -> Image.Image:
+    """扁平刷：橫向寬刷，帶縱向刷毛條紋與不規則筆鋒。"""
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    nx = (xx / (size - 1) - 0.5) * 2.0
+    ny = (yy / (size - 1) - 0.5) * 2.0
+    # 刷毛方向要垂直於筆觸（沿 y 變化），否則沿 x 蓋印時會被平均掉；
+    # 用少一點的條數＋高對比，縮小後才看得見刷痕
+    fibers = noise_along(np.linspace(-1.0, 1.0, size), -1.0, 1.0, 15, seed)
+    fibers = np.clip((fibers - 0.46) * 2.6 + 0.5, 0, 1)
+    fibers = np.repeat(fibers[:, None], size, axis=1)
+    # 主體：縱向較寬（垂直於水平筆觸），橫向略窄
+    body = _ss((0.97 - np.sqrt((nx / 0.62) ** 2 + (ny / 0.92) ** 2)) / 0.10)
+    # 刷毛：條紋削掉部分濃度，越靠筆鋒（下方）越明顯
+    bristle = 0.15 + 0.85 * fibers
+    tip = np.clip((ny + 0.15) / 1.1, 0, 1)          # 0 上方 → 1 下方
+    bristle = 1.0 - (1.0 - bristle) * (0.30 + 0.70 * tip)
+    # 筆鋒邊緣：刷毛末端會分叉，讓輪廓不是光滑一條
+    split = np.clip((ny - 0.30) / 0.7, 0, 1)
+    bristle = np.clip(bristle - split * (1.0 - fibers) * 0.55, 0, 1)
+    edge = smooth_noise(size, size, 90, seed + 1)
+    alpha = np.clip(body * bristle + (edge - 0.62) * 0.5 * body, 0, 1)
+    return to_mask(alpha)
+
+
+def shape_chalk(size: int, seed: int) -> Image.Image:
+    """粉彩：粗糙顆粒塊，邊緣破碎、內部有孔隙。"""
+    r, _ = radial_grid(size)
+    warp = smooth_noise(size, size, 7, seed) - 0.5
+    r_eff = np.clip(r + warp * 0.13, 0, 2)
+    body = _ss((0.92 - r_eff) / 0.14)
+    coarse = fine_noise(size, size, seed + 1)
+    clump = smooth_noise(size, size, 40, seed + 2)
+    # 顆粒感：粗雜訊決定是否附著，形成粉狀破洞
+    alpha = body * np.clip((coarse * 0.75 + clump * 0.55) * 1.5 - 0.42, 0, 1)
+    alpha = np.clip(alpha * 1.55, 0, 1)
+    return to_mask(alpha)
+
+
+def shape_star(size: int, seed: int) -> Image.Image:
+    """星芒印章：四道光芒 + 核心。"""
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    c = (size - 1) / 2.0
+    dx = (xx - c) / c
+    dy = (yy - c) / c
+    r = np.sqrt(dx * dx + dy * dy)
+    # 沿座標軸的光芒：横向、縱向各一道
+    horiz = np.exp(-np.abs(dy) * 30.0) * np.exp(-np.abs(dx) * 3.0)
+    vert = np.exp(-np.abs(dx) * 30.0) * np.exp(-np.abs(dy) * 3.0)
+    # 斜向副光芒（較短）
+    u = (dx + dy) * 0.7071
+    v = (dy - dx) * 0.7071
+    diag = (np.exp(-np.abs(v) * 34.0) * np.exp(-np.abs(u) * 6.0)
+            + np.exp(-np.abs(u) * 34.0) * np.exp(-np.abs(v) * 6.0)) * 0.6
+    core = np.exp(-(r * 7.0) ** 2)
+    glow = np.exp(-(r * 2.8) ** 2) * 0.26
+    alpha = np.clip(horiz + vert + diag + core * 1.15 + glow, 0, 1)
+    return to_mask(alpha)
+
+
+def shape_blossom(size: int, seed: int) -> Image.Image:
+    """花瓣印章：五瓣花剪影。"""
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    c = (size - 1) / 2.0
+    dx = (xx - c) / c
+    dy = (yy - c) / c
+    r = np.sqrt(dx * dx + dy * dy)
+    ang = np.arctan2(dy, dx)
+    # 五瓣：極座標下的波峰
+    lobe = 0.58 + 0.34 * np.cos(5 * ang + 0.4)
+    warp = smooth_noise(size, size, 9, seed) - 0.5
+    alpha = _ss((lobe - r + warp * 0.07) / 0.10)
+    # 中心花蕊略深
+    alpha = np.clip(alpha + np.exp(-(r * 7.5) ** 2) * 0.35, 0, 1)
+    return to_mask(alpha)
+
+
+def shape_leaf(size: int, seed: int) -> Image.Image:
+    """葉片印章：水滴形葉子 + 中肋與葉脈。"""
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    c = (size - 1) / 2.0
+    dx = (xx - c) / c
+    dy = (yy - c) / c
+    # 旋轉 45 度，讓葉子斜放
+    u = (dx + dy) * 0.7071
+    v = (dy - dx) * 0.7071
+    # 水滴形：u 為長軸，寬度先漲後收
+    half_w = 0.46 * np.sqrt(np.clip(1 - ((u - 0.05) / 0.92) ** 2, 0, 1)) \
+        * (1.0 - 0.35 * np.clip(u, 0, 1))
+    alpha = _ss((half_w - np.abs(v)) / 0.06)
+    alpha *= _ss((0.95 - np.abs(u)) / 0.10)
+    # 中肋 + 側脈：挖淡，讓葉脈在蓋印時透出紙色
+    midrib = np.exp(-(v * 40.0) ** 2) * 0.85
+    phase = np.abs(((u * 6.5 + np.abs(v) * 7.5) % 1.0) - 0.5)
+    secondary = np.clip((0.5 - phase) / 0.5, 0, 1) ** 3 * 0.5
+    veins = np.clip(midrib + secondary, 0, 1) * np.clip(alpha * 1.5, 0, 1)
+    alpha = np.clip(alpha * (1.0 - veins * 0.7), 0, 1)
+    return to_mask(alpha)
+
+
+def shape_spray(size: int, seed: int) -> Image.Image:
+    """噴濺：中心密集、外圍散開的隨機點群。"""
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    c = (size - 1) / 2.0
+    dx = (xx - c) / c
+    dy = (yy - c) / c
+    r = np.sqrt(dx * dx + dy * dy)
+    density = np.exp(-(r * 1.9) ** 2)          # 越靠中心越密
+    rnd = fine_noise(size, size, seed)
+    rnd2 = fine_noise(size, size, seed + 7)
+    # 兩種大小的點
+    dots = (rnd > 1.0 - 0.055 * density * 1.0).astype(np.float32)
+    dots2 = (rnd2 > 1.0 - 0.020 * density).astype(np.float32) * 0.8
+    alpha = np.clip(dots + dots2, 0, 1)
+    alpha = np.asarray(Image.fromarray((alpha * 255).astype(np.uint8), "L")
+                       .filter(ImageFilter.GaussianBlur(0.7)), np.float32) / 255.0
+    # 中心再加一團淡霧，讓它有噴漆感
+    alpha = np.clip(alpha + np.exp(-(r * 3.2) ** 2) * 0.34, 0, 1)
+    return to_mask(alpha)
+
+
+def shape_ink(size: int, seed: int) -> Image.Image:
+    """墨水：濃實中心 + 飛白破口 + 邊緣毛細滲出。"""
+    r, _ = radial_grid(size)
+    warp = smooth_noise(size, size, 6, seed) - 0.5
+    warp2 = smooth_noise(size, size, 14, seed + 3) - 0.5
+    r_eff = np.clip(r + warp * 0.30 + warp2 * 0.12, 0, 2)
+    body = _ss((0.86 - r_eff) / 0.24)
+    # 飛白：沿筆觸方向的乾擦破口（紋理沿 y 變化）
+    streak = noise_along(np.linspace(-1.0, 1.0, size), -1.0, 1.0, 40, seed + 5)
+    streak = np.repeat(streak[:, None], size, axis=1)
+    dry = np.clip((streak - 0.34) * 2.4, 0, 1) * 0.55 + 0.45
+    # 毛細滲出：輪廓外圈的細碎突起
+    wick = (fine_noise(size, size, seed + 2) > 0.986).astype(np.float32)
+    wick = np.asarray(Image.fromarray((wick * 255).astype(np.uint8), "L")
+                      .filter(ImageFilter.GaussianBlur(1.4)), np.float32) / 255.0
+    halo = np.clip((0.99 - r_eff) / 0.16, 0, 1) * wick * 0.9
+    alpha = np.clip(body * dry + halo, 0, 1)
+    alpha = np.clip(alpha * 1.2, 0, 1)
+    return to_mask(alpha)
+
+
+def shape_ripple(size: int, seed: int) -> Image.Image:
+    """漣漪：同心圓波紋，水紋筆刷。"""
+    r, _ = radial_grid(size)
+    warp = smooth_noise(size, size, 8, seed) - 0.5
+    r_eff = np.clip(r + warp * 0.09, 0, 2)
+    waves = 0.5 + 0.5 * np.cos(r_eff * math.pi * 7.0)
+    waves = waves ** 2.2
+    falloff = _ss((1.0 - r_eff) / 0.55)
+    alpha = np.clip(waves * falloff * 1.15, 0, 1)
+    alpha *= 0.85 + 0.2 * smooth_noise(size, size, 40, seed + 1)
+    return to_mask(alpha)
+
+
+def shape_spiral(size: int, seed: int) -> Image.Image:
+    """渦旋：單線螺旋。"""
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    c = (size - 1) / 2.0
+    dx = (xx - c) / c
+    dy = (yy - c) / c
+    r = np.sqrt(dx * dx + dy * dy)
+    ang = np.arctan2(dy, dx)
+    t = r * 3.0 + ang / (2 * math.pi)          # 螺旋相位
+    band = np.abs((t % 1.0) - 0.5)             # 距離線心
+    line = _ss((0.16 - band) / 0.10)
+    line *= _ss((0.94 - r) / 0.14)             # 外圈淡出
+    line *= _ss((r - 0.06) / 0.10)             # 內圈淡入
+    line = np.clip(line * 1.15, 0, 1)
+    return to_mask(line)
+
+
+def shape_crayon(size: int, seed: int) -> Image.Image:
+    """蠟筆：粗糙顆粒 + 明顯紙紋跳筆。"""
+    r, _ = radial_grid(size)
+    warp = smooth_noise(size, size, 10, seed) - 0.5
+    r_eff = np.clip(r + warp * 0.11, 0, 2)
+    body = _ss((0.93 - r_eff) / 0.12)
+    coarse = fine_noise(size, size, seed + 1)
+    tooth = smooth_noise(size, size, 120, seed + 2)   # 紙紋
+    # 蠟筆只在紙的凸點附著 → 高對比顆粒
+    alpha = body * np.clip((coarse * 0.6 + tooth * 0.8) * 1.7 - 0.68, 0, 1)
+    alpha = np.clip(alpha * 2.0, 0, 1)
+    return to_mask(alpha)
+
+
+def shape_splatter(size: int, seed: int) -> Image.Image:
+    """墨點飛濺：大小不一的實心飛沫。"""
+    rng = np.random.default_rng(seed)
+    img = Image.new("L", (size, size), 0)
+    d = ImageDraw.Draw(img)
+    c = size / 2
+    # 主墨團
+    for _ in range(160):
+        ang = rng.uniform(0, 2 * math.pi)
+        dist = abs(rng.normal(0, 0.30)) * size * 0.55
+        x = c + math.cos(ang) * dist
+        y = c + math.sin(ang) * dist
+        rad = max(1.2, rng.normal(5.5, 4.0) * (1.0 - dist / (size * 0.6)))
+        if rad <= 1.0:
+            continue
+        d.ellipse([x - rad, y - rad, x + rad, y + rad], fill=255)
+    # 小飛沫
+    for _ in range(320):
+        ang = rng.uniform(0, 2 * math.pi)
+        dist = rng.uniform(0.1, 0.5) * size
+        x = c + math.cos(ang) * dist
+        y = c + math.sin(ang) * dist
+        rad = rng.uniform(0.8, 2.4)
+        d.ellipse([x - rad, y - rad, x + rad, y + rad], fill=255)
+    img = img.filter(ImageFilter.GaussianBlur(0.5))
+    return img
+
+
+def shape_acrylic(size: int, seed: int) -> Image.Image:
+    """壓克力：厚塗塊 + 刮刀痕。"""
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    nx = (xx / (size - 1) - 0.5) * 2.0
+    ny = (yy / (size - 1) - 0.5) * 2.0
+    warp = smooth_noise(size, size, 7, seed) - 0.5
+    body = _ss((0.96 - np.sqrt((nx / 0.95) ** 2 + (ny / 0.72) ** 2) + warp * 0.10) / 0.12)
+    # 刮刀：垂直於筆觸方向的條狀濃淡（沿 y 變化才不會被疊加平均掉）
+    ridge = 0.5 + 0.5 * np.cos(ny * 22.0 + smooth_noise(size, size, 6, seed + 1) * 6.0)
+    texture = 0.62 + 0.48 * ridge
+    # 厚塗邊緣會堆料 → 輪廓略深
+    edge = np.clip(4.0 * body * (1.0 - body), 0, 1)
+    alpha = np.clip(body * texture + edge * 0.35, 0, 1)
+    return to_mask(alpha)
+
+
+def shape_airbrush(size: int, seed: int) -> Image.Image:
+    """噴槍：非常柔的高斯暈開。"""
+    r, _ = radial_grid(size)
+    warp = smooth_noise(size, size, 6, seed) - 0.5
+    r_eff = np.clip(r + warp * 0.05, 0, 2)
+    alpha = np.exp(-(r_eff * 1.75) ** 2)
+    alpha = np.clip(alpha * 1.05, 0, 1)
+    return to_mask(alpha)
+
+
+def shape_smudge(size: int, seed: int) -> Image.Image:
+    """抹擦：方向性的柔霧，帶拖尾。"""
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    nx = (xx / (size - 1) - 0.5) * 2.0
+    ny = (yy / (size - 1) - 0.5) * 2.0
+    # 沿 x 拉長（拖尾方向），紋理沿 y 變化才不會被疊加平均掉
+    body = np.exp(-((nx / 0.86) ** 2 + (ny / 0.36) ** 2))
+    grain1d = noise_along(np.linspace(-1.0, 1.0, size), -1.0, 1.0, 26, seed)
+    grain = np.repeat(grain1d[:, None], size, axis=1)
+    alpha = np.clip(body * (0.78 + 0.34 * grain) * 1.3, 0, 1)
+    return to_mask(alpha)
+
+
+def shape_scallop(size: int, seed: int) -> Image.Image:
+    """扇貝邊：半圓波浪印章（蕾絲／花邊）。"""
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    nx = (xx / (size - 1) - 0.5) * 2.0
+    ny = (yy / (size - 1) - 0.5) * 2.0
+    # 下方一條帶，上緣為波浪
+    wave_top = -0.18 + 0.34 * np.abs(np.cos(nx * math.pi * 3.0))
+    band = _ss((ny - wave_top) / 0.07) * _ss((0.88 - ny) / 0.10)
+    band *= _ss((0.95 - np.abs(nx)) / 0.10)
+    return to_mask(np.clip(band, 0, 1))
+
+
+def shape_grid(size: int, seed: int) -> Image.Image:
+    """方格紙：細線格紋。"""
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    cells = 6
+    fx = np.abs(((xx / size * cells) % 1.0) - 0.5)
+    fy = np.abs(((yy / size * cells) % 1.0) - 0.5)
+    line = np.maximum(_ss((0.5 - fx) / 0.5 * 0.06), _ss((0.5 - fy) / 0.5 * 0.06))
+    # 上式產生細線：fx 接近 0.5 即格線
+    line = np.maximum(
+        np.clip((fx - 0.46) / 0.04, 0, 1),
+        np.clip((fy - 0.46) / 0.04, 0, 1),
+    )
+    alpha = line * 0.92
+    return to_mask(alpha)
+
+
+def shape_washi(size: int, seed: int) -> Image.Image:
+    """和紙：交織纖維。"""
+    rng = np.random.default_rng(seed)
+    img = Image.new("L", (size, size), 0)
+    d = ImageDraw.Draw(img)
+    for _ in range(340):
+        x0 = rng.uniform(0, size)
+        y0 = rng.uniform(0, size)
+        ang = rng.uniform(0, math.pi)
+        ln = rng.uniform(size * 0.06, size * 0.34)
+        w = rng.uniform(0.8, 2.6)
+        x1 = x0 + math.cos(ang) * ln
+        y1 = y0 + math.sin(ang) * ln
+        d.line([x0, y0, x1, y1], fill=int(rng.integers(120, 256)),
+               width=int(max(1, w)))
+    img = img.filter(ImageFilter.GaussianBlur(0.6))
+    base = np.asarray(img, np.float32) / 255.0
+    # 加一層淡的紙面底
+    r, _ = radial_grid(size)
+    fog = np.clip(0.30 + 0.30 * fine_noise(size, size, seed + 1), 0, 1)
+    alpha = np.clip(base + fog * 0.55 * np.clip((1.05 - r) / 0.3, 0, 1), 0, 1)
+    return to_mask(alpha)
+
+
 SHAPES = {
+    # 原有
     "watercolor": shape_watercolor,
     "pencil": shape_pencil,
     "halftone": shape_halftone,
     "fern": shape_fern,
     "peach": shape_peach,
     "grain": shape_grain,
+    # 新增
+    "round": shape_round,
+    "fiber": shape_brush_fiber,
+    "chalk": shape_chalk,
+    "star": shape_star,
+    "blossom": shape_blossom,
+    "leaf": shape_leaf,
+    "spray": shape_spray,
+    "ink": shape_ink,
+    "ripple": shape_ripple,
+    "spiral": shape_spiral,
+    "crayon": shape_crayon,
+    "splatter": shape_splatter,
+    "acrylic": shape_acrylic,
+    "airbrush": shape_airbrush,
+    "smudge": shape_smudge,
+    "scallop": shape_scallop,
+    "grid": shape_grid,
+    "washi": shape_washi,
 }
 
 
@@ -274,7 +623,351 @@ BRUSHES = [
             "plotSmoothing": 0.10, "paintSize": 0.70,
         },
     },
+
+    # ------------------------------------------------------------------
+    # 水彩（+4）
+    # ------------------------------------------------------------------
+    {
+        "id": "tidal-wash",
+        "name": "潮汐渲染",
+        "shape": "watercolor",
+        "params": {
+            "plotSpacing": 0.038, "plotJitter": 0.14,
+            "dynamicsPressureSize": 0.70, "dynamicsPressureOpacity": 0.35,
+            "dynamicsGlazedFlow": 1.0, "dynamicsMix": 0.0,
+            "dynamicsLoad": 0.0, "maxOpacity": 1.0, "minOpacity": 0.18,
+            "wetEdgesAmount": 0.88,
+            "shapeRandomise": True, "shapeScatter": 0.55,
+            "plotSmoothing": 0.20, "paintSize": 0.85,
+        },
+    },
+    {
+        "id": "ink-bloom",
+        "name": "墨韻渲染",
+        "shape": "ink",
+        "params": {
+            "plotSpacing": 0.05, "plotJitter": 0.16,
+            "dynamicsPressureSize": 0.75, "dynamicsPressureOpacity": 0.40,
+            "dynamicsGlazedFlow": 1.0, "dynamicsMix": 0.0,
+            "dynamicsLoad": 0.0, "maxOpacity": 1.0, "minOpacity": 0.16,
+            "wetEdgesAmount": 0.70,
+            "shapeRandomise": True, "shapeScatter": 0.45,
+            "plotSmoothing": 0.30, "paintSize": 0.80,
+        },
+    },
+    {
+        "id": "pond-ripple",
+        "name": "池塘漣漪",
+        "shape": "ripple",
+        "params": {
+            "plotSpacing": 0.07, "plotJitter": 0.05,
+            "dynamicsPressureSize": 0.60, "dynamicsPressureOpacity": 0.25,
+            "dynamicsGlazedFlow": 1.0, "dynamicsMix": 0.0,
+            "dynamicsLoad": 0.0, "maxOpacity": 1.0, "minOpacity": 0.25,
+            "wetEdgesAmount": 0.30,
+            "shapeRandomise": True, "shapeScatter": 0.20,
+            "plotSmoothing": 0.40, "paintSize": 0.75,
+        },
+    },
+    {
+        "id": "dawn-mist",
+        "name": "破曉薄霧",
+        "shape": "airbrush",
+        "params": {
+            "plotSpacing": 0.03, "plotJitter": 0.10,
+            "dynamicsPressureSize": 0.65, "dynamicsPressureOpacity": 0.55,
+            "dynamicsGlazedFlow": 0.92, "dynamicsMix": 0.0,
+            "dynamicsLoad": 0.0, "maxOpacity": 0.92, "minOpacity": 0.10,
+            "wetEdgesAmount": 0.15,
+            "shapeRandomise": True, "shapeScatter": 0.30,
+            "plotSmoothing": 0.50, "paintSize": 0.95,
+        },
+    },
+
+    # ------------------------------------------------------------------
+    # 鉛筆素描（+4）
+    # ------------------------------------------------------------------
+    {
+        "id": "chalk-pastel",
+        "name": "粉彩筆",
+        "shape": "chalk",
+        "params": {
+            "plotSpacing": 0.055, "plotJitter": 0.35,
+            "dynamicsPressureSize": 0.55, "dynamicsPressureOpacity": 0.45,
+            "dynamicsGlazedFlow": 0.95, "maxOpacity": 1.0, "minOpacity": 0.20,
+            "shapeRandomise": True, "shapeScatter": 0.75,
+            "plotSmoothing": 0.15, "paintSize": 0.75,
+            "dynamicsJitterSize": 0.20, "dynamicsJitterOpacity": 0.18,
+        },
+    },
+    {
+        "id": "crayon-doodle",
+        "name": "蠟筆塗鴉",
+        "shape": "crayon",
+        "params": {
+            "plotSpacing": 0.05, "plotJitter": 0.40,
+            "dynamicsPressureSize": 0.45, "dynamicsPressureOpacity": 0.40,
+            "dynamicsGlazedFlow": 1.0, "maxOpacity": 1.0, "minOpacity": 0.25,
+            "shapeRandomise": True, "shapeScatter": 0.70,
+            "plotSmoothing": 0.10, "paintSize": 0.70,
+            "dynamicsJitterSize": 0.25,
+        },
+    },
+    {
+        "id": "charcoal-smudge",
+        "name": "炭筆抹擦",
+        "shape": "smudge",
+        "params": {
+            "plotSpacing": 0.035, "plotJitter": 0.20,
+            "dynamicsPressureSize": 0.70, "dynamicsPressureOpacity": 0.50,
+            "dynamicsGlazedFlow": 0.90, "maxOpacity": 0.98, "minOpacity": 0.12,
+            "shapeRandomise": True, "shapeScatter": 0.45,
+            "plotSmoothing": 0.35, "paintSize": 0.85,
+        },
+    },
+    {
+        "id": "soft-lead",
+        "name": "柔芯鉛筆",
+        "shape": "pencil",
+        "params": {
+            "plotSpacing": 0.022, "plotJitter": 0.16,
+            "dynamicsPressureSize": 0.90, "dynamicsPressureOpacity": 0.50,
+            "dynamicsGlazedFlow": 0.88, "maxOpacity": 1.0, "minOpacity": 0.14,
+            "shapeRandomise": True, "shapeScatter": 0.45,
+            "plotSmoothing": 0.55, "paintSize": 0.45,
+            "dynamicsJitterSize": 0.12, "dynamicsJitterOpacity": 0.12,
+        },
+    },
+
+    # ------------------------------------------------------------------
+    # 漫畫網點（+4）
+    # ------------------------------------------------------------------
+    {
+        "id": "star-sparkle",
+        "name": "星芒高光",
+        "shape": "star",
+        "params": {
+            "plotSpacing": 1.4, "plotJitter": 0.25,
+            "dynamicsPressureSize": 0.55, "dynamicsPressureOpacity": 0.0,
+            "dynamicsGlazedFlow": 1.0, "maxOpacity": 1.0, "minOpacity": 1.0,
+            "shapeRandomise": True, "shapeScatter": 0.60,
+            "plotSmoothing": 0.30, "paintSize": 0.55,
+        },
+    },
+    {
+        "id": "spray-mist",
+        "name": "噴濺霧點",
+        "shape": "spray",
+        "params": {
+            "plotSpacing": 0.45, "plotJitter": 0.55,
+            "dynamicsPressureSize": 0.40, "dynamicsPressureOpacity": 0.30,
+            "dynamicsGlazedFlow": 1.0, "maxOpacity": 1.0, "minOpacity": 0.30,
+            "shapeRandomise": True, "shapeScatter": 0.95,
+            "plotSmoothing": 0.10, "paintSize": 0.90,
+        },
+    },
+    {
+        "id": "ink-splatter",
+        "name": "墨點飛濺",
+        "shape": "splatter",
+        "params": {
+            "plotSpacing": 1.1, "plotJitter": 0.70,
+            "dynamicsPressureSize": 0.65, "dynamicsPressureOpacity": 0.0,
+            "dynamicsGlazedFlow": 1.0, "maxOpacity": 1.0, "minOpacity": 1.0,
+            "shapeRandomise": True, "shapeScatter": 0.85,
+            "plotSmoothing": 0.20, "paintSize": 0.70,
+        },
+    },
+    {
+        "id": "halftone-fine",
+        "name": "細密網點",
+        "shape": "halftone",
+        "params": {
+            "plotSpacing": 0.62, "plotJitter": 0.0,
+            "dynamicsPressureSize": 0.0, "dynamicsPressureOpacity": 0.0,
+            "dynamicsGlazedFlow": 1.0, "maxOpacity": 1.0,
+            "shapeRandomise": False, "shapeScatter": 0.0,
+            "plotSmoothing": 0.15, "paintSize": 0.22,
+        },
+    },
+
+    # ------------------------------------------------------------------
+    # 植物印章（+4）
+    # ------------------------------------------------------------------
+    {
+        "id": "blossom-stamp",
+        "name": "五瓣花印",
+        "shape": "blossom",
+        "params": {
+            "plotSpacing": 1.25, "plotJitter": 0.30,
+            "dynamicsPressureSize": 0.50, "dynamicsPressureOpacity": 0.15,
+            "dynamicsGlazedFlow": 1.0, "maxOpacity": 1.0, "minOpacity": 0.45,
+            "shapeRandomise": True, "shapeScatter": 0.55,
+            "plotSmoothing": 0.35, "paintSize": 0.60,
+        },
+    },
+    {
+        "id": "leaf-stamp",
+        "name": "葉片印",
+        "shape": "leaf",
+        "params": {
+            "plotSpacing": 1.5, "plotJitter": 0.28,
+            "dynamicsPressureSize": 0.45, "dynamicsPressureOpacity": 0.15,
+            "dynamicsGlazedFlow": 1.0, "maxOpacity": 1.0, "minOpacity": 0.45,
+            "shapeRandomise": True, "shapeScatter": 0.65,
+            "plotSmoothing": 0.35, "paintSize": 0.80,
+        },
+    },
+    {
+        "id": "fern-sprig",
+        "name": "細葉枝影",
+        "shape": "fern",
+        "params": {
+            "plotSpacing": 1.05, "plotJitter": 0.35,
+            "dynamicsPressureSize": 0.40, "dynamicsPressureOpacity": 0.25,
+            "dynamicsGlazedFlow": 1.0, "maxOpacity": 1.0, "minOpacity": 0.35,
+            "shapeRandomise": True, "shapeScatter": 0.70,
+            "plotSmoothing": 0.30, "paintSize": 0.42,
+        },
+    },
+    {
+        "id": "moss-dots",
+        "name": "苔蘚點印",
+        "shape": "grain",
+        "params": {
+            "plotSpacing": 0.42, "plotJitter": 0.85,
+            "dynamicsPressureSize": 0.50, "dynamicsPressureOpacity": 0.35,
+            "dynamicsGlazedFlow": 1.0, "maxOpacity": 1.0, "minOpacity": 0.30,
+            "shapeRandomise": True, "shapeScatter": 1.10,
+            "plotSmoothing": 0.10, "paintSize": 0.55,
+        },
+    },
+
+    # ------------------------------------------------------------------
+    # 其他（+8）
+    # ------------------------------------------------------------------
+    {
+        "id": "round-pen",
+        "name": "圓頭筆",
+        "shape": "round",
+        "params": {
+            "plotSpacing": 0.045, "plotJitter": 0.02,
+            "dynamicsPressureSize": 0.85, "dynamicsPressureOpacity": 0.35,
+            "dynamicsGlazedFlow": 1.0, "maxOpacity": 1.0, "minOpacity": 0.35,
+            "shapeRandomise": False, "shapeScatter": 0.0,
+            "plotSmoothing": 0.55, "paintSize": 0.45,
+        },
+    },
+    {
+        "id": "flat-brush",
+        "name": "扁平刷",
+        "shape": "fiber",
+        "params": {
+            "plotSpacing": 0.06, "plotJitter": 0.06,
+            "dynamicsPressureSize": 0.75, "dynamicsPressureOpacity": 0.30,
+            "dynamicsGlazedFlow": 1.0, "maxOpacity": 1.0, "minOpacity": 0.30,
+            "shapeRandomise": False, "shapeScatter": 0.10,
+            "plotSmoothing": 0.45, "paintSize": 0.80,
+        },
+    },
+    {
+        "id": "acrylic-knife",
+        "name": "壓克力刮刀",
+        "shape": "acrylic",
+        "params": {
+            "plotSpacing": 0.11, "plotJitter": 0.18,
+            "dynamicsPressureSize": 0.65, "dynamicsPressureOpacity": 0.25,
+            "dynamicsGlazedFlow": 1.0, "maxOpacity": 1.0, "minOpacity": 0.45,
+            "shapeRandomise": True, "shapeScatter": 0.35,
+            "plotSmoothing": 0.30, "paintSize": 0.90,
+        },
+    },
+    {
+        "id": "spiral-doodle",
+        "name": "渦旋塗鴉",
+        "shape": "spiral",
+        "params": {
+            "plotSpacing": 0.55, "plotJitter": 0.25,
+            "dynamicsPressureSize": 0.50, "dynamicsPressureOpacity": 0.20,
+            "dynamicsGlazedFlow": 1.0, "maxOpacity": 1.0, "minOpacity": 0.45,
+            "shapeRandomise": True, "shapeScatter": 0.60,
+            "plotSmoothing": 0.35, "paintSize": 0.70,
+        },
+    },
+    {
+        "id": "grid-paper",
+        "name": "方格紙",
+        "shape": "grid",
+        "params": {
+            "plotSpacing": 0.92, "plotJitter": 0.0,
+            "dynamicsPressureSize": 0.0, "dynamicsPressureOpacity": 0.0,
+            "dynamicsGlazedFlow": 1.0, "maxOpacity": 1.0,
+            "shapeRandomise": False, "shapeScatter": 0.0,
+            "plotSmoothing": 0.10, "paintSize": 0.95,
+        },
+    },
+    {
+        "id": "washi-tape",
+        "name": "和紙纖維",
+        "shape": "washi",
+        "params": {
+            "plotSpacing": 0.30, "plotJitter": 0.60,
+            "dynamicsPressureSize": 0.35, "dynamicsPressureOpacity": 0.25,
+            "dynamicsGlazedFlow": 1.0, "maxOpacity": 1.0, "minOpacity": 0.35,
+            "shapeRandomise": True, "shapeScatter": 1.00,
+            "plotSmoothing": 0.15, "paintSize": 0.95,
+        },
+    },
+    {
+        "id": "lace-scallop",
+        "name": "蕾絲花邊",
+        "shape": "scallop",
+        "params": {
+            "plotSpacing": 0.75, "plotJitter": 0.04,
+            "dynamicsPressureSize": 0.25, "dynamicsPressureOpacity": 0.0,
+            "dynamicsGlazedFlow": 1.0, "maxOpacity": 1.0, "minOpacity": 1.0,
+            "shapeRandomise": False, "shapeScatter": 0.05,
+            "plotSmoothing": 0.40, "paintSize": 0.85,
+        },
+    },
+    {
+        "id": "marker-bold",
+        "name": "粗頭馬克筆",
+        "shape": "round",
+        "params": {
+            "plotSpacing": 0.10, "plotJitter": 0.03,
+            "dynamicsPressureSize": 0.35, "dynamicsPressureOpacity": 0.15,
+            "dynamicsGlazedFlow": 1.0, "maxOpacity": 1.0, "minOpacity": 0.75,
+            "shapeRandomise": False, "shapeScatter": 0.0,
+            "plotSmoothing": 0.60, "paintSize": 0.95,
+        },
+    },
 ]
+
+
+# 分類（與網站 brushes.js 的 category 一致）
+CATS = {
+    "morning-wash": "水彩", "peach-bloom": "水彩",
+    "tidal-wash": "水彩", "ink-bloom": "水彩",
+    "pond-ripple": "水彩", "dawn-mist": "水彩",
+
+    "graphite": "鉛筆素描",
+    "chalk-pastel": "鉛筆素描", "crayon-doodle": "鉛筆素描",
+    "charcoal-smudge": "鉛筆素描", "soft-lead": "鉛筆素描",
+
+    "halftone": "漫畫網點",
+    "star-sparkle": "漫畫網點", "spray-mist": "漫畫網點",
+    "ink-splatter": "漫畫網點", "halftone-fine": "漫畫網點",
+
+    "fern": "植物印章",
+    "blossom-stamp": "植物印章", "leaf-stamp": "植物印章",
+    "fern-sprig": "植物印章", "moss-dots": "植物印章",
+
+    "paper-grain": "其他",
+    "round-pen": "其他", "flat-brush": "其他", "acrylic-knife": "其他",
+    "spiral-doodle": "其他", "grid-paper": "其他", "washi-tape": "其他",
+    "lace-scallop": "其他", "marker-bold": "其他",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -376,7 +1069,8 @@ def main() -> None:
     built: list[tuple[str, bytes]] = []
 
     for spec in BRUSHES:
-        seed = abs(hash(spec["id"])) % 100000
+        # 用穩定雜湊（hash() 每次執行都會變，會導致重跑產生不同筆尖）
+        seed = zlib.crc32(spec["id"].encode("utf-8")) % 100000
         tip = SHAPES[spec["shape"]](SHAPE, seed)
         spacing = float(spec["params"].get("plotSpacing", 0.1))
         thumb = build_thumbnail(tip, min(0.5, max(0.08, spacing)), seed)
@@ -387,26 +1081,47 @@ def main() -> None:
         built.append((spec["id"], data))
         print(f"✓ {path.name}  {len(data):,} bytes")
 
-    # 合輯：6 支裝成一個 .brushset
-    set_name = "筆刷小室精選六款"
-    folders = []
-    entries = []
-    for brush_id, data in built:
-        folder = str(uuid.uuid4()).upper()
-        folders.append(folder)
-        with zipfile.ZipFile(io.BytesIO(data)) as z:
-            for info in z.infolist():
-                entries.append((f"{folder}/{info.filename}", z.read(info.filename)))
-    plist = plistlib.dumps({"name": set_name, "brushes": folders}, fmt=plistlib.FMT_BINARY)
-    entries.insert(0, ("brushset.plist", plist))
+    # 清掉已不在定義中的舊筆刷，避免殘留
+    known = {f"{s['id']}.brush" for s in BRUSHES}
+    for old in OUT.glob("*.brush"):
+        if old.name not in known:
+            old.unlink()
+            print(f"– 已移除過期 {old.name}")
 
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        for name, payload in entries:
-            z.writestr(name, payload)
-    set_path = OUT / "brushroom-collection.brushset"
-    set_path.write_bytes(buf.getvalue())
-    print(f"✓ {set_path.name}  {len(buf.getvalue()):,} bytes  （{len(built)} 支）")
+    # 打包 .brushset：全集 + 每個分類各一包
+    groups: list[tuple[str, str, list[str]]] = [
+        (f"brushroom-collection.brushset",
+         f"筆刷小室全集（{len(built)} 支）",
+         [b for b, _ in built]),
+    ]
+    order = ["水彩", "鉛筆素描", "漫畫網點", "植物印章", "其他"]
+    slug = {"水彩": "watercolor", "鉛筆素描": "pencil", "漫畫網點": "halftone",
+            "植物印章": "botanical", "其他": "misc"}
+    for cat in order:
+        ids = [b for b, _ in built if CATS.get(b) == cat]
+        if ids:
+            groups.append((f"brushroom-{slug[cat]}.brushset",
+                           f"筆刷小室・{cat}（{len(ids)} 支）", ids))
+
+    data_of = dict(built)
+    for filename, set_name, ids in groups:
+        folders, entries = [], []
+        for brush_id in ids:
+            folder = str(uuid.uuid4()).upper()
+            folders.append(folder)
+            with zipfile.ZipFile(io.BytesIO(data_of[brush_id])) as z:
+                for info in z.infolist():
+                    entries.append((f"{folder}/{info.filename}", z.read(info.filename)))
+        plist = plistlib.dumps({"name": set_name, "brushes": folders},
+                               fmt=plistlib.FMT_BINARY)
+        entries.insert(0, ("brushset.plist", plist))
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+            for name, payload in entries:
+                z.writestr(name, payload)
+        out_path = OUT / filename
+        out_path.write_bytes(buf.getvalue())
+        print(f"✓ {out_path.name}  {len(buf.getvalue()):,} bytes  （{len(ids)} 支）{set_name}")
 
 
 if __name__ == "__main__":

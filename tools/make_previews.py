@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import io
 import math
+import plistlib
 import zipfile
 from pathlib import Path
 
@@ -29,11 +30,29 @@ def load_tip(brush_path: Path) -> Image.Image:
         return Image.open(io.BytesIO(z.read("Shape.png"))).convert("L")
 
 
+def place(canvas: np.ndarray, tip: Image.Image, cx: float, cy: float,
+          size: int, gain: float = 1.0) -> None:
+    """在 (cx, cy) 蓋一個 size×size 的印記（over 疊加）。"""
+    h, w = canvas.shape
+    size = int(round(size))
+    if size < 2:
+        return
+    stamp = np.asarray(tip.resize((size, size), Image.LANCZOS), np.float32) / 255.0
+    x0, y0 = int(round(cx)) - size // 2, int(round(cy)) - size // 2
+    sx0, sy0 = max(0, -x0), max(0, -y0)
+    x0, y0 = max(0, x0), max(0, y0)
+    x1, y1 = min(w, x0 + size - sx0), min(h, y0 + size - sy0)
+    if x1 <= x0 or y1 <= y0:
+        return
+    region = canvas[y0:y1, x0:x1]
+    s = stamp[sy0:sy0 + (y1 - y0), sx0:sx0 + (x1 - x0)] * gain
+    np.clip(s + region * (1.0 - s), 0, 1, out=region)
+
+
 def stamp_stroke(canvas: np.ndarray, tip: Image.Image, path, base: float,
                  spacing: float, pressure, gain: float = 1.0) -> None:
     """沿 path（點序列）蓋印筆尖；base=最大直徑，spacing=間距比例，
     pressure(t)->0..1，gain=單次印記濃度（<1 時重疊才會像真筆刷慢慢堆疊）。"""
-    h, w = canvas.shape
     n = len(path) - 1
     acc = 0.0
     prev = None
@@ -47,18 +66,32 @@ def stamp_stroke(canvas: np.ndarray, tip: Image.Image, path, base: float,
         if i != 0 and acc < step:
             continue
         acc = 0.0
-        size = int(round(d))
-        stamp = np.asarray(tip.resize((size, size), Image.LANCZOS), np.float32) / 255.0
-        x0, y0 = int(round(x)) - size // 2, int(round(y)) - size // 2
-        sx0, sy0 = max(0, -x0), max(0, -y0)
-        x0, y0 = max(0, x0), max(0, y0)
-        x1, y1 = min(w, x0 + size - sx0), min(h, y0 + size - sy0)
-        if x1 <= x0 or y1 <= y0:
-            continue
-        region = canvas[y0:y1, x0:x1]
-        # 疊加合成（over）：新印記蓋上去，重疊處會像真實筆刷一樣慢慢堆疊變濃
-        s = stamp[sy0:sy0 + (y1 - y0), sx0:sx0 + (x1 - x0)] * gain
-        np.clip(s + region * (1.0 - s), 0, 1, out=region)
+        place(canvas, tip, x, y, d, gain)
+
+
+def layout_tile(canvas: np.ndarray, tip: Image.Image, pitch: float,
+                gain: float) -> None:
+    """規律方格排列：用來展示網格、花邊、纖維這類「片狀」筆刷。"""
+    h, w = canvas.shape
+    y = pitch * 0.5
+    while y < h:
+        x = pitch * 0.5
+        while x < w:
+            place(canvas, tip, x, y, pitch * 1.06, gain)
+            x += pitch
+        y += pitch
+
+
+def layout_scatter(canvas: np.ndarray, tip: Image.Image, seed: int,
+                   count: int, lo: float, hi: float, gain: float) -> None:
+    """散落排列：大小不一的獨立印記，用來展示印章型筆刷。"""
+    h, w = canvas.shape
+    rng = np.random.default_rng(seed)
+    for _ in range(count):
+        cx = rng.uniform(40, w - 40)
+        cy = rng.uniform(40, h - 40)
+        size = rng.uniform(lo, hi)
+        place(canvas, tip, cx, cy, size, gain)
 
 
 def wave(y0: float, amp: float, freq: float, phase: float, x0=60, x1=None, steps=420):
@@ -87,20 +120,27 @@ def smooth_noise(h: int, w: int, cells: int, seed: int) -> np.ndarray:
 
 def render(tip: Image.Image, spacing: float, paper: tuple[int, int, int],
            ink: tuple[int, int, int], mottle: float = 0.0,
-           edge: float = 0.0, seed: int = 0, gain: float = 1.0) -> Image.Image:
+           edge: float = 0.0, seed: int = 0, gain: float = 1.0,
+           mode: str = "stroke", pitch: float = 90.0,
+           count: int = 14, lo: float = 70.0, hi: float = 150.0) -> Image.Image:
     canvas = np.zeros((H, W), np.float32)
 
-    # 1) 主筆觸：粗細變化的波浪，看體積與濃淡
-    stamp_stroke(canvas, tip, wave(120, 46, 1.15, 0.3), base=96, spacing=spacing,
-                 pressure=lambda t: pressure(t, 0.30, 1.0, 0.26), gain=gain)
-    # 2) 次筆觸：細線，看細節與筆鋒
-    stamp_stroke(canvas, tip, wave(250, 30, 0.9, 2.1, x0=90, x1=W - 150), base=44,
-                 spacing=spacing, pressure=lambda t: pressure(t, 0.22, 0.85, 0.20),
-                 gain=gain)
-    # 3) 試塗：短促斜排，看密度與堆疊
-    stroke3 = [(120 + i * 5.5, 350 - i * 0.55 + math.sin(i / 8) * 6) for i in range(96)]
-    stamp_stroke(canvas, tip, stroke3, base=64, spacing=spacing,
-                 pressure=lambda t: 0.55 + 0.45 * math.sin(t * math.pi), gain=gain)
+    if mode == "tile":
+        layout_tile(canvas, tip, pitch, gain)
+    elif mode == "scatter":
+        layout_scatter(canvas, tip, seed, count, lo, hi, gain)
+    else:
+        # 1) 主筆觸：粗細變化的波浪，看體積與濃淡
+        stamp_stroke(canvas, tip, wave(120, 46, 1.15, 0.3), base=96, spacing=spacing,
+                     pressure=lambda t: pressure(t, 0.30, 1.0, 0.26), gain=gain)
+        # 2) 次筆觸：細線，看細節與筆鋒
+        stamp_stroke(canvas, tip, wave(250, 30, 0.9, 2.1, x0=90, x1=W - 150), base=44,
+                     spacing=spacing, pressure=lambda t: pressure(t, 0.22, 0.85, 0.20),
+                     gain=gain)
+        # 3) 試塗：短促斜排，看密度與堆疊
+        stroke3 = [(120 + i * 5.5, 350 - i * 0.55 + math.sin(i / 8) * 6) for i in range(96)]
+        stamp_stroke(canvas, tip, stroke3, base=64, spacing=spacing,
+                     pressure=lambda t: 0.55 + 0.45 * math.sin(t * math.pi), gain=gain)
 
     a = np.clip(canvas, 0, 1)
 
@@ -148,30 +188,74 @@ def render(tip: Image.Image, spacing: float, paper: tuple[int, int, int],
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGB")
 
 
+def load_spacing(brush_path: Path) -> float:
+    """從 .brush 讀回真實的 plotSpacing，讓試筆密度與實際筆刷一致。"""
+    with zipfile.ZipFile(brush_path) as z:
+        root = plistlib.loads(z.read("Brush.archive"))
+    return float(root["$objects"][1].get("plotSpacing", 0.1))
+
+
+# 每支筆刷的試筆設定：墨色、顆粒沉澱、邊緣沉澱、單次濃度、排列方式
+STYLE: dict[str, dict] = {
+    # 水彩
+    "morning-wash": dict(ink=(74, 58, 118), mottle=0.42, edge=0.85, gain=0.45),
+    "peach-bloom":  dict(ink=(176, 96, 78), mottle=0.34, edge=0.55, gain=0.40),
+    "tidal-wash":   dict(ink=(44, 86, 130), mottle=0.46, edge=0.95, gain=0.42),
+    "ink-bloom":    dict(ink=(40, 38, 52),  mottle=0.38, edge=0.80, gain=0.40),
+    "pond-ripple":  dict(ink=(46, 96, 110), mottle=0.30, edge=0.45, gain=0.50),
+    "dawn-mist":    dict(ink=(124, 112, 152), mottle=0.26, edge=0.20, gain=0.34),
+    # 鉛筆素描
+    "graphite":       dict(ink=(58, 55, 60), mottle=0.30, edge=0.0, gain=0.16),
+    "soft-lead":      dict(ink=(74, 72, 80), mottle=0.26, edge=0.0, gain=0.20),
+    "chalk-pastel":   dict(ink=(162, 96, 124), mottle=0.34, edge=0.10, gain=0.40),
+    "crayon-doodle":  dict(ink=(204, 104, 56), mottle=0.30, edge=0.0, gain=0.45),
+    "charcoal-smudge": dict(ink=(46, 44, 50), mottle=0.34, edge=0.0, gain=0.34),
+    # 漫畫網點
+    "halftone":      dict(ink=(137, 60, 98), mode="scatter", count=22, lo=54, hi=96, gain=0.95),
+    "halftone-fine": dict(ink=(96, 74, 128), mode="tile", pitch=44, gain=0.95),
+    "star-sparkle":  dict(ink=(198, 146, 44), mode="scatter", count=9, lo=110, hi=200, gain=1.0),
+    "spray-mist":    dict(ink=(66, 92, 146), mode="scatter", count=18, lo=110, hi=190, gain=0.85),
+    "ink-splatter":  dict(ink=(38, 34, 44),  mode="scatter", count=10, lo=100, hi=190, gain=1.0),
+    # 植物印章
+    "fern":          dict(ink=(56, 88, 66), mottle=0.10, edge=0.15, gain=0.95),
+    "fern-sprig":    dict(ink=(46, 74, 58), mode="scatter", count=11, lo=90, hi=170, gain=0.95),
+    "blossom-stamp": dict(ink=(198, 92, 122), mode="scatter", count=13, lo=80, hi=150, gain=0.95),
+    "leaf-stamp":    dict(ink=(66, 112, 70), mode="scatter", count=14, lo=90, hi=165, gain=0.95),
+    "moss-dots":     dict(ink=(98, 122, 70), mode="scatter", count=40, lo=44, hi=96, gain=0.75),
+    # 其他
+    "paper-grain":   dict(ink=(96, 86, 124), mottle=0.30, edge=0.20, gain=0.55),
+    "round-pen":     dict(ink=(44, 60, 112), gain=0.85),
+    "marker-bold":   dict(ink=(38, 66, 120), gain=0.95),
+    "flat-brush":    dict(ink=(58, 92, 124), gain=0.36),
+    "acrylic-knife": dict(ink=(196, 78, 58), mottle=0.20, edge=0.25, gain=0.44),
+    "spiral-doodle": dict(ink=(116, 72, 156), mode="scatter", count=12, lo=90, hi=170, gain=0.95),
+    "grid-paper":    dict(ink=(118, 130, 164), mode="tile", pitch=156, gain=0.9),
+    "washi-tape":    dict(ink=(124, 104, 86), mode="tile", pitch=170, gain=0.85),
+    "lace-scallop":  dict(ink=(174, 92, 132), mode="tile", pitch=112, gain=0.95),
+}
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    # 每支筆刷的試筆設定：間距、墨色、顆粒沉澱、邊緣沉澱
-    style = {
-        "morning-wash":  dict(spacing=0.05,  ink=(74, 58, 118), mottle=0.42, edge=0.85, gain=0.45),
-        "graphite":      dict(spacing=0.018, ink=(58, 55, 60),  mottle=0.30, edge=0.0,  gain=0.16),
-        "halftone":      dict(spacing=1.05,  ink=(137, 60, 98), mottle=0.0,  edge=0.0,  gain=0.9),
-        "fern":          dict(spacing=1.7,   ink=(56, 88, 66),  mottle=0.10, edge=0.15, gain=0.95),
-        "peach-bloom":   dict(spacing=0.06,  ink=(176, 96, 78), mottle=0.34, edge=0.55, gain=0.40),
-        "paper-grain":   dict(spacing=0.10,  ink=(96, 86, 124), mottle=0.30, edge=0.20, gain=0.55),
-    }
-    papers = {"morning-wash": (252, 250, 254), "graphite": (252, 251, 249),
-              "halftone": (253, 250, 251), "fern": (251, 253, 250),
-              "peach-bloom": (254, 251, 249), "paper-grain": (252, 251, 253)}
+    known: set[str] = set()
     for i, brush in enumerate(sorted(BRUSHES.glob("*.brush"))):
-        cfg = style.get(brush.stem, dict(spacing=0.1, ink=INK, mottle=0.0, edge=0.0))
+        cfg = dict(ink=INK, mottle=0.0, edge=0.0, gain=0.6, mode="stroke",
+                   pitch=90.0, count=14, lo=70.0, hi=150.0)
+        cfg.update(STYLE.get(brush.stem, {}))
         tip = load_tip(brush)
-        img = render(tip, cfg["spacing"],
-                     papers.get(brush.stem, PAPER),
-                     ink=cfg["ink"], mottle=cfg["mottle"], edge=cfg["edge"],
-                     seed=i * 17 + 3, gain=cfg["gain"])
+        spacing = load_spacing(brush)
+        img = render(tip, spacing, PAPER, ink=cfg["ink"], mottle=cfg["mottle"],
+                     edge=cfg["edge"], seed=i * 17 + 3, gain=cfg["gain"],
+                     mode=cfg["mode"], pitch=cfg["pitch"], count=cfg["count"],
+                     lo=cfg["lo"], hi=cfg["hi"])
         path = OUT / f"{brush.stem}.png"
         img.save(path, format="PNG", optimize=True)
+        known.add(path.name)
         print(f"OK {path.relative_to(ROOT)}  {path.stat().st_size:,} bytes")
+
+    for old in OUT.glob("*.png"):
+        if old.name not in known:
+            old.unlink()
+            print(f"– 已移除過期 {old.name}")
 
 
 if __name__ == "__main__":

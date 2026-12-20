@@ -1,10 +1,16 @@
-"""驗證產生的 .brush / .brushset 結構是否符合 Procreate 格式。"""
+"""驗證產生的 .brush / .brushset 結構是否符合 Procreate 格式。
+
+預期的筆刷名稱與合輯清單直接從 make_brushes.py 讀入，避免兩邊規格不同步。
+"""
 import io, plistlib, sys, zipfile
 from pathlib import Path
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from make_brushes import BRUSHES, CATS  # noqa: E402
+
 FAIL = 0
 
 
@@ -47,33 +53,60 @@ def verify_brush(data: bytes, expected_name: str, label: str):
         check(thumb.getchannel("A").getextrema()[1] > 0, "縮圖全透明")
 
 
-def main():
-    brushes = sorted((ROOT / "brushes").glob("*.brush"))
-    check(len(brushes) == 6, f"應有 6 個 .brush，實際 {len(brushes)}")
-    expected = {
-        "morning-wash": "晨霧水彩", "graphite": "石墨手稿", "halftone": "復古漫畫網點",
-        "fern": "林間蕨葉", "peach-bloom": "蜜桃暈染", "paper-grain": "柔光紙紋",
-    }
-    for p in brushes:
-        verify_brush(p.read_bytes(), expected.get(p.stem, "?"), p.name)
-
-    print("- brushroom-collection.brushset")
-    data = (ROOT / "brushes" / "brushroom-collection.brushset").read_bytes()
+def verify_brushset(path: Path, expected_names: list[str]):
+    print(f"- {path.name}")
+    data = path.read_bytes()
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         check("brushset.plist" in z.namelist(), "缺少 brushset.plist")
         pl = plistlib.loads(z.read("brushset.plist"))
-        check(pl.get("name") == "筆刷小室精選六款", f"合輯名稱 {pl.get('name')!r}")
         folders = pl.get("brushes", [])
-        check(len(folders) == 6, f"應列 6 支，實際 {len(folders)}")
-        seen_names = []
+        check(len(folders) == len(expected_names),
+              f"應列 {len(expected_names)} 支，實際 {len(folders)}")
+        check(len(set(folders)) == len(folders), "UUID 重複")
+        seen = []
         for f in folders:
             prefix = f + "/"
             check(prefix + "Brush.archive" in z.namelist(), f"{f} 缺 Brush.archive")
             root = plistlib.loads(z.read(prefix + "Brush.archive"))
             objs = root["$objects"]
-            seen_names.append(objs[objs[1]["name"].data])
-        print(f"    內含：{'、'.join(seen_names)}")
-        check(len(set(folders)) == 6, "UUID 重複")
+            seen.append(objs[objs[1]["name"].data])
+        print(f"    名稱：{pl.get('name')}")
+        print(f"    內含：{'、'.join(seen)}")
+        check(sorted(seen) == sorted(expected_names),
+              "合輯內容與預期的筆刷清單不符")
+        # 每支也要檢查 Shape 存在
+        for f in folders:
+            check(f + "/Shape.png" in z.namelist(), f"{f} 缺 Shape.png")
+
+
+def main():
+    expected = {b["id"]: b["name"] for b in BRUSHES}
+    brushes = sorted((ROOT / "brushes").glob("*.brush"))
+    check(len(brushes) == len(BRUSHES),
+          f"應有 {len(BRUSHES)} 個 .brush，實際 {len(brushes)}")
+    for p in brushes:
+        verify_brush(p.read_bytes(), expected.get(p.stem, "（未定義）"), p.name)
+
+    # 全集
+    verify_brushset(
+        ROOT / "brushes" / "brushroom-collection.brushset",
+        [b["name"] for b in BRUSHES],
+    )
+
+    # 各分類合輯
+    order = ["水彩", "鉛筆素描", "漫畫網點", "植物印章", "其他"]
+    slug = {"水彩": "watercolor", "鉛筆素描": "pencil", "漫畫網點": "halftone",
+            "植物印章": "botanical", "其他": "misc"}
+    for cat in order:
+        ids = [b["id"] for b in BRUSHES if CATS.get(b["id"]) == cat]
+        if not ids:
+            continue
+        verify_brushset(ROOT / "brushes" / f"brushroom-{slug[cat]}.brushset",
+                        [expected[i] for i in ids])
+
+    # 分類完整性：每支筆刷都要有分類
+    for b in BRUSHES:
+        check(b["id"] in CATS, f"{b['id']} 沒有分類")
 
     print()
     print("全部通過" if FAIL == 0 else f"{FAIL} 項失敗")

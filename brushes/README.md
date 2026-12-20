@@ -1,6 +1,6 @@
 # 筆刷檔
 
-本站 6 支筆刷皆為可直接匯入 iPad Procreate 的真實檔案：
+本站 30 支筆刷皆為可直接匯入 iPad Procreate 的真實檔案：
 
 | 檔案 | 筆刷名稱 | 分類 |
 | --- | --- | --- |
@@ -10,7 +10,43 @@
 | `fern.brush` | 林間蕨葉 | 植物印章 |
 | `peach-bloom.brush` | 蜜桃暈染 | 水彩 |
 | `paper-grain.brush` | 柔光紙紋 | 其他 |
-| `brushroom-collection.brushset` | 筆刷小室精選六款（6 支合輯） | — |
+| `tidal-wash.brush` | 潮汐渲染 | 水彩 |
+| `ink-bloom.brush` | 墨韻渲染 | 水彩 |
+| `pond-ripple.brush` | 池塘漣漪 | 水彩 |
+| `dawn-mist.brush` | 破曉薄霧 | 水彩 |
+| `chalk-pastel.brush` | 粉彩筆 | 鉛筆素描 |
+| `crayon-doodle.brush` | 蠟筆塗鴉 | 鉛筆素描 |
+| `charcoal-smudge.brush` | 炭筆抹擦 | 鉛筆素描 |
+| `soft-lead.brush` | 柔芯鉛筆 | 鉛筆素描 |
+| `star-sparkle.brush` | 星芒高光 | 漫畫網點 |
+| `spray-mist.brush` | 噴濺霧點 | 漫畫網點 |
+| `ink-splatter.brush` | 墨點飛濺 | 漫畫網點 |
+| `halftone-fine.brush` | 細密網點 | 漫畫網點 |
+| `blossom-stamp.brush` | 五瓣花印 | 植物印章 |
+| `leaf-stamp.brush` | 葉片印 | 植物印章 |
+| `fern-sprig.brush` | 細葉枝影 | 植物印章 |
+| `moss-dots.brush` | 苔蘚點印 | 植物印章 |
+| `round-pen.brush` | 圓頭筆 | 其他 |
+| `flat-brush.brush` | 扁平刷 | 其他 |
+| `acrylic-knife.brush` | 壓克力刮刀 | 其他 |
+| `spiral-doodle.brush` | 渦旋塗鴉 | 其他 |
+| `grid-paper.brush` | 方格紙 | 其他 |
+| `washi-tape.brush` | 和紙纖維 | 其他 |
+| `lace-scallop.brush` | 蕾絲花邊 | 其他 |
+| `marker-bold.brush` | 粗頭馬克筆 | 其他 |
+
+## 合輯（.brushset）
+
+| 檔案 | 內容 | 支數 |
+| --- | --- | --- |
+| `brushroom-collection.brushset` | 筆刷小室全集 | 30 |
+| `brushroom-watercolor.brushset` | 筆刷小室・水彩 | 6 |
+| `brushroom-pencil.brushset` | 筆刷小室・鉛筆素描 | 5 |
+| `brushroom-halftone.brushset` | 筆刷小室・漫畫網點 | 5 |
+| `brushroom-botanical.brushset` | 筆刷小室・植物印章 | 5 |
+| `brushroom-misc.brushset` | 筆刷小室・其他 | 9 |
+
+`previews/` 底下是每支筆刷「畫出來的樣子」，供網站詳情頁顯示。
 
 ## 檔案格式
 
@@ -20,12 +56,13 @@
 ## 重新產生
 
 ```bash
-python tools/make_brushes.py    # 產生 6 支 .brush + 1 個合輯 .brushset
-python tools/verify_brushes.py  # 結構驗證
+python tools/make_brushes.py     # 產生 30 支 .brush + 6 個 .brushset
+python tools/verify_brushes.py   # 結構驗證（會比對 make_brushes.py 的定義）
+python tools/make_previews.py    # 產生 brushes/previews/*.png 效果圖
 ```
 
-筆刷尖端為程序化生成（numpy + PIL），參數定義在 `tools/make_brushes.py` 的 `BRUSHES` 陣列，
-改名稱、調間距／壓力感應後重跑即可。
+筆刷尖端為程序化生成（numpy + PIL），參數定義在 `tools/make_brushes.py` 的 `BRUSHES` 陣列、
+分類在 `CATS`；新增筆刷時記得同步 `brushes.js`（網站資料）與 `tools/make_previews.py` 的 `STYLE`（試筆配色）。
 
 `tools/Seed.brush` 是修改用的真實 Procreate 範本，取自 [CSP2PC](https://github.com/Leon-Schoenbrunn/CSP2PC)
 （MIT License，© Leon Schönbrunn）。產生的筆刷沿用其 `Brush.archive` 結構。

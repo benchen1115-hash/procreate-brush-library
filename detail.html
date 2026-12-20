@@ -56,6 +56,8 @@
     .thumb .art svg{display:block;width:100%;height:100%}
     .thumb .label{display:block;padding:8px 10px 9px;font-size:12.5px;font-weight:700}
     .thumb .label small{display:block;font:11px Georgia,serif;color:var(--muted);font-weight:400}
+    .thumb .art-all{display:grid;place-items:center;text-align:center;background:var(--lavender);color:var(--purple);font-size:13px;font-weight:750;line-height:1.55}
+    .thumb-all:hover .art-all{background:#e6dcf5}
     .footer{margin-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
     .footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:70px}
     .footer a:hover{color:var(--purple)}
@@ -143,12 +145,12 @@
       kw.append(s);
     }
 
-    // 其他筆刷（排除目前這支）
+    // 其他筆刷（排除目前這支，最多顯示 10 個，避免頁面過長）
     const others = brushes.filter(b => b.id !== brush.id);
     if (others.length) {
       const box = document.querySelector('#thumbs');
       document.querySelector('.others').hidden = false;
-      others.forEach((b, i) => {
+      others.slice(0, 10).forEach((b, i) => {
         const [bg, ink] = palettes[b.art] || palettes.wash;
         const a = document.createElement('a');
         a.className = 'thumb';
@@ -158,6 +160,13 @@
         a.innerHTML = `<span class="art">${artwork(b.art, `t${i}`)}</span><span class="label">${b.name}<small>${b.english}</small></span>`;
         box.append(a);
       });
+      if (others.length > 10) {
+        const a = document.createElement('a');
+        a.className = 'thumb thumb-all';
+        a.href = 'index.html';
+        a.innerHTML = `<span class="art art-all">全部 ${brushes.length} 支<br>筆刷</span><span class="label">回到筆刷庫<small>The Brush Archive</small></span>`;
+        box.append(a);
+      }
     }
   </script>
 </body>
