@@ -63,6 +63,24 @@
     .download{margin-top:auto;display:flex;justify-content:center;align-items:center;gap:7px;text-align:center;width:100%;min-height:37px;border:1px solid #e3daee;border-radius:8px;background:#f8f4fc;color:#563785;font-size:12px;font-weight:750}
     .download .icon{width:15px;height:15px}
     .download:hover{background:#ede3f7;border-color:#cdbce4}
+    .more{margin-top:auto;display:flex;justify-content:center;align-items:center;gap:6px;width:100%;min-height:37px;border:1px solid #e3daee;border-radius:8px;background:transparent;color:#563785;font-size:12px;font-weight:750}
+    .more .icon{width:14px;height:14px;transition:transform .22s}
+    .more:hover{background:#f8f4fc;border-color:#cdbce4}
+    .card.open .more .icon{transform:rotate(90deg)}
+    .preview{border:0;padding:0;width:100%;font:inherit;cursor:pointer;text-align:left}
+    .detail{display:none;border-top:1px solid var(--line);background:#fcfaff;padding:18px 16px 20px}
+    .card.open{grid-column:1/-1;border-color:#cdbce4;box-shadow:0 7px 20px #35264d10;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr);grid-template-areas:"preview detail" "body detail";align-items:start}
+    .card.open .preview{grid-area:preview;aspect-ratio:auto;height:100%;min-height:180px}
+    .card.open .card-body{grid-area:body;padding-top:12px}
+    .card.open .detail{grid-area:detail;display:flex;flex-direction:column;gap:13px;border-top:0;border-left:1px solid var(--line);min-height:100%}
+    .detail-media{margin:0;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#fff}
+    .detail-media img{display:block;width:100%;height:auto}
+    .detail-media figcaption{padding:8px 11px 9px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+    .detail-info{display:flex;flex-direction:column;gap:11px}
+    .detail-info p{margin:0;font-size:13.5px;line-height:1.75;color:#4a4356}
+    .best{background:var(--lavender);border-radius:9px;padding:10px 12px}
+    .best b{display:block;margin-bottom:3px;color:var(--purple);font:750 10px/1.5 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+    .detail .download{margin-top:4px}
     .empty{text-align:center;padding:42px 20px;border:1px dashed #cdbce4;border-radius:14px;color:var(--muted)}
     .empty p{margin-bottom:10px}
     .empty button{color:var(--purple);background:var(--lavender);border:0;border-radius:8px;padding:7px 13px}
@@ -79,7 +97,7 @@
     .guide-note a:hover{color:#3d2660}
     .footer{margin-top:34px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
     .toast{position:fixed;z-index:2;bottom:20px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 17px;background:var(--ink);color:white;border-radius:10px;font-size:13px;box-shadow:0 6px 20px #27233930}
-    @media(max-width:850px){.hero-art{right:-5%;width:59%}.hero-text{padding-left:31px;width:57%}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps li{display:block}.step-icon{margin-bottom:8px}}
+    @media(max-width:850px){.hero-art{right:-5%;width:59%}.hero-text{padding-left:31px;width:57%}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps li{display:block}.step-icon{margin-bottom:8px}.card.open{grid-template-columns:1fr;grid-template-areas:"preview" "body" "detail"}.card.open .detail{border-left:0;border-top:1px solid var(--line)}}
     @media(max-width:560px){.wrap{width:calc(100% - 32px)}.top .wrap,.footer .wrap{min-height:58px}.hero{margin-top:17px;min-height:0;display:block;border-radius:18px}.hero-text{width:100%;padding:28px 19px 20px}.hero p:not(.eyebrow){max-width:290px}.hero-art{position:relative;display:block;inset:auto;width:100%;height:145px;margin-top:-11px}.collection{padding:32px 0}.toolbar{align-items:flex-start;flex-direction:column;gap:8px}.grid{gap:12px}.card-body{padding:10px}.card h3{font-size:16px}.guide{padding:20px 15px}.steps{grid-template-columns:1fr;margin-top:16px;gap:8px}.steps li{display:flex}.step-icon{margin:0}}
     @media(max-width:365px){.grid{grid-template-columns:1fr}.preview{aspect-ratio:2.2}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
@@ -168,15 +186,27 @@
   <script>
     const categories = ['全部', '水彩', '鉛筆素描', '漫畫網點', '植物印章', '其他'];
     // 新增筆刷：複製一筆並更新欄位。把 url 換成正式筆刷檔的網址或相對路徑。
-    // art 可沿用下方樣式；image 可選填自訂預覽圖片的網址或相對路徑。
+    // art：卡片縮圖樣式；preview：畫出來的效果圖；intro：簡短介紹；best：適合畫什麼。
     // url：指向 brushes/ 底下的真實筆刷檔（相對路徑）。留空則退回示範說明檔。
     const brushes = [
-      { id: 'morning-wash', name: '晨霧水彩', english: 'Morning Mist Wash', category: '水彩', format: '.brush', keywords: ['淡彩', '暈染', '紫色', 'watercolor', 'watercolour'], art: 'wash', url: 'brushes/morning-wash.brush' },
-      { id: 'graphite', name: '石墨手稿', english: 'Soft Graphite', category: '鉛筆素描', format: '.brush', keywords: ['鉛筆', '素描', '線稿', 'pencil', 'sketch'], art: 'graphite', url: 'brushes/graphite.brush' },
-      { id: 'halftone', name: '復古漫畫網點', english: 'Retro Halftone', category: '漫畫網點', format: '.brush', keywords: ['漫畫', '點陣', '印刷', 'comic', 'dots'], art: 'dots', url: 'brushes/halftone.brush' },
-      { id: 'fern', name: '林間蕨葉', english: 'Woodland Fern', category: '植物印章', format: '.brush', keywords: ['葉子', '植栽', '植物', 'botanical', 'stamp'], art: 'fern', url: 'brushes/fern.brush' },
-      { id: 'peach-bloom', name: '蜜桃暈染', english: 'Peach Bloom', category: '水彩', format: '.brush', keywords: ['暖色', '橘色', '暈染', 'watercolor', 'watercolour'], art: 'peach', url: 'brushes/peach-bloom.brush' },
-      { id: 'paper-grain', name: '柔光紙紋', english: 'Soft Paper Grain', category: '其他', format: '.brush', keywords: ['紙張', '紋理', '顆粒', 'texture', 'paper'], art: 'grain', url: 'brushes/paper-grain.brush' },
+      { id: 'morning-wash', name: '晨霧水彩', english: 'Morning Mist Wash', category: '水彩', format: '.brush', keywords: ['淡彩', '暈染', '紫色', '水彩', '天空', 'watercolor', 'watercolour'], art: 'wash', url: 'brushes/morning-wash.brush', preview: 'brushes/previews/morning-wash.png',
+        intro: '筆尖柔軟、邊緣會沉澱出水彩特有的深色輪廓，輕壓淡、重壓濃，疊加時帶一點濕混效果。',
+        best: '風景暈染、淡彩插畫、背景色塊，以及帶霧氣的紫色天空。' },
+      { id: 'graphite', name: '石墨手稿', english: 'Soft Graphite', category: '鉛筆素描', format: '.brush', keywords: ['鉛筆', '素描', '線稿', '速寫', '打稿', 'pencil', 'sketch'], art: 'graphite', url: 'brushes/graphite.brush', preview: 'brushes/previews/graphite.png',
+        intro: '顆粒感明顯的鉛筆筆觸，輕壓出淺灰、重壓出深色石墨，自帶隨機抖動，像真的畫在紙上。',
+        best: '人物線稿、速寫打稿、陰影排線與手繪感草圖。' },
+      { id: 'halftone', name: '復古漫畫網點', english: 'Retro Halftone', category: '漫畫網點', format: '.brush', keywords: ['漫畫', '點陣', '印刷', '復古', '灰階', 'comic', 'dots'], art: 'dots', url: 'brushes/halftone.brush', preview: 'brushes/previews/halftone.png',
+        intro: '一格一格的清晰圓點，間距固定、不隨壓力變形，重疊塗抹會自然加深濃度。',
+        best: '漫畫印刷質感、復古海報、灰階漸層與網底效果。' },
+      { id: 'fern', name: '林間蕨葉', english: 'Woodland Fern', category: '植物印章', format: '.brush', keywords: ['葉子', '植栽', '植物', '蕨類', '印章', 'botanical', 'stamp'], art: 'fern', url: 'brushes/fern.brush', preview: 'brushes/previews/fern.png',
+        intro: '印章型筆刷，輕點一下就蓋出一片蕨葉剪影，隨機旋轉與散佈讓排列不像制圖。',
+        best: '植物插畫、圖框裝飾、森林場景與手帳拼貼。' },
+      { id: 'peach-bloom', name: '蜜桃暈染', english: 'Peach Bloom', category: '水彩', format: '.brush', keywords: ['暖色', '橘色', '暈染', '腮紅', '光暈', 'watercolor', 'watercolour'], art: 'peach', url: 'brushes/peach-bloom.brush', preview: 'brushes/previews/peach-bloom.png',
+        intro: '比晨霧更柔順的圓形暈開，壓力控制大小與濃淡，邊緣沒有沉澱，過渡非常平滑。',
+        best: '腮紅暈染、暖色系背景、花瓣與夢幻光暈。' },
+      { id: 'paper-grain', name: '柔光紙紋', english: 'Soft Paper Grain', category: '其他', format: '.brush', keywords: ['紙張', '紋理', '顆粒', '底紋', '質感', 'texture', 'paper'], art: 'grain', url: 'brushes/paper-grain.brush', preview: 'brushes/previews/paper-grain.png',
+        intro: '細緻顆粒的面狀筆刷，以散佈方式鋪出紙張紋理，反覆疊加也不會結塊。',
+        best: '紙張底紋、顆粒質感、插畫上色前的打底。' },
     ];
 
     const palettes = {
@@ -226,7 +256,13 @@
       card.style.setProperty('--preview', bg);
       card.style.setProperty('--art', ink);
       card.style.setProperty('--badge', badge);
-      const preview = element('div','preview');
+
+      const detailId = `detail-${brush.id}`;
+      const preview = element('button','preview');
+      preview.type = 'button';
+      preview.setAttribute('aria-expanded','false');
+      preview.setAttribute('aria-controls', detailId);
+      preview.setAttribute('aria-label', `查看${brush.name}的效果與介紹`);
       if (brush.image) {
         const image = element('img');
         image.src = brush.image;
@@ -239,11 +275,33 @@
       const number = element('span','preview-index',String(index + 1).padStart(2,'0'));
       number.setAttribute('aria-hidden','true');
       preview.append(number);
+
       const body = element('div','card-body');
       const meta = element('div','meta');
       meta.append(element('span','tag',brush.category),element('span','format',brush.format));
+      const more = element('button','more');
+      more.type = 'button';
+      more.innerHTML = `${icon('arrow')} 看效果與介紹`;
+      more.setAttribute('aria-expanded','false');
+      more.setAttribute('aria-controls', detailId);
+      body.append(meta,element('h3','',brush.name),element('p','subtitle',brush.english),more);
+
+      // 詳情面板：實際筆觸效果圖 + 簡短介紹 + 適合畫什麼 + 下載
+      const detail = element('div','detail');
+      detail.id = detailId;
+      const media = element('figure','detail-media');
+      const shot = element('img');
+      shot.src = brush.preview;
+      shot.alt = `${brush.name}畫出來的效果`;
+      shot.loading = 'lazy';
+      media.append(shot, element('figcaption','',`${brush.name} · 實際筆觸效果示意（粗細變化與疊加濃淡）`));
+      const info = element('div','detail-info');
+      info.append(element('p','',brush.intro));
+      const best = element('p','best');
+      best.append(element('b','','適合畫'), document.createTextNode(brush.best));
+      info.append(best);
       const download = element('a','download');
-      download.innerHTML = `${icon('download')} 下載筆刷`;
+      download.innerHTML = `${icon('download')} 下載 ${brush.format} 筆刷檔`;
       download.setAttribute('aria-label',`下載筆刷：${brush.name}${brush.url ? '' : '（示範說明檔）'}`);
       if (brush.url) {
         download.href = brush.url;
@@ -258,8 +316,36 @@
           toastTimeout = window.setTimeout(() => { toast.hidden = true; }, 4800);
         });
       }
-      body.append(meta,element('h3','',brush.name),element('p','subtitle',brush.english),download);
-      card.append(preview,body);
+      info.append(download);
+      detail.append(media, info);
+
+      const setOpen = open => {
+        card.classList.toggle('open', open);
+        preview.setAttribute('aria-expanded', String(open));
+        more.setAttribute('aria-expanded', String(open));
+        more.innerHTML = `${icon('arrow')} ${open ? '收合' : '看效果與介紹'}`;
+      };
+      // 展開時收起其他卡片，維持版面整齊
+      const collapseOthers = () => {
+        for (const other of cards) {
+          if (other !== card && other.classList.contains('open')) {
+            other.classList.remove('open');
+            other.querySelector('.preview').setAttribute('aria-expanded','false');
+            const b = other.querySelector('.more');
+            b.setAttribute('aria-expanded','false');
+            b.innerHTML = `${icon('arrow')} 看效果與介紹`;
+          }
+        }
+      };
+      const onToggle = () => {
+        const next = !card.classList.contains('open');
+        if (next) collapseOthers();
+        setOpen(next);
+      };
+      preview.addEventListener('click', onToggle);
+      more.addEventListener('click', onToggle);
+
+      card.append(preview,body,detail);
       return card;
     }
 
@@ -276,7 +362,7 @@
       const terms = normalize(search.value).split(/\s+/).filter(Boolean);
       let matches = 0;
       brushes.forEach((brush, index) => {
-        const haystack = normalize([brush.name,brush.english,brush.category,brush.format,...brush.keywords].join(' '));
+        const haystack = normalize([brush.name,brush.english,brush.category,brush.format,brush.intro,brush.best,...brush.keywords].join(' '));
         const visible = (category === '全部' || brush.category === category) && terms.every(term => haystack.includes(term));
         cards[index].hidden = !visible;
         if (visible) matches++;
