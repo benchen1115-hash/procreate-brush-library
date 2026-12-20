@@ -146,6 +146,12 @@ STUDIES = {
     "pine-sprig": "paired", "eucalyptus-stamp": "hero",
     "dry-brush-rake": "slash", "denim-weave": "pattern",
     "postmark-stamp": "paired", "cobble-pattern": "pattern",
+    "blotted-watercolor": "bloom", "water-bead-stamp": "constellation", "ricepaper-wash": "tide",
+    "broken-pencil": "pencil", "fine-pen-hatch": "band", "broad-chalk": "swatches",
+    "speech-balloon": "solo", "impact-frame": "solo", "line-screentone": "pattern",
+    "ginkgo-stamp": "paired", "reed-stamp": "hero", "camellia-stamp": "constellation",
+    "calligraphy-chisel": "scribble", "square-marker": "arc", "rough-burlap": "pattern",
+    "checkerboard": "pattern", "bamboo-basketry": "pattern", "hand-stitches": "band",
 }
 
 
@@ -358,6 +364,24 @@ STYLE: dict[str, dict] = {
     "denim-weave": dict(ink=(54, 79, 132), mode="tile", pitch=170, gain=.90),
     "postmark-stamp": dict(ink=(150, 53, 57), mode="scatter", count=7, lo=130, hi=200, gain=.92),
     "cobble-pattern": dict(ink=(90, 91, 105), mode="tile", pitch=208, gain=.81),
+    "blotted-watercolor": dict(ink=(151,76,48), mottle=.58,edge=.55,gain=.43),
+    "water-bead-stamp": dict(ink=(57,116,149),mode="scatter",count=13,lo=84,hi=155,edge=.36,gain=.85),
+    "ricepaper-wash": dict(ink=(56,108,102),mottle=.46,edge=.38,gain=.41),
+    "broken-pencil": dict(ink=(66,56,57),mottle=.24,gain=.65),
+    "fine-pen-hatch": dict(ink=(82,56,51),mode="tile",pitch=150,gain=.87),
+    "broad-chalk": dict(ink=(170,99,123),mottle=.27,gain=.50),
+    "speech-balloon": dict(ink=(67,76,112),mode="scatter",count=5,lo=155,hi=245,gain=1),
+    "impact-frame": dict(ink=(187,83,47),mode="scatter",count=5,lo=145,hi=229,gain=1),
+    "line-screentone": dict(ink=(104,71,145),mode="tile",pitch=165,gain=.88),
+    "ginkgo-stamp": dict(ink=(153,110,48),mode="scatter",count=10,lo=90,hi=190,gain=.99),
+    "reed-stamp": dict(ink=(103,105,66),mode="scatter",count=8,lo=140,hi=230,gain=.98),
+    "camellia-stamp": dict(ink=(168,75,107),mode="scatter",count=11,lo=100,hi=172,gain=.97),
+    "calligraphy-chisel": dict(ink=(68,50,95),gain=.84),
+    "square-marker": dict(ink=(39,99,132),gain=.91),
+    "rough-burlap": dict(ink=(142,104,69),mode="tile",pitch=199,gain=.92),
+    "checkerboard": dict(ink=(87,91,134),mode="tile",pitch=144,gain=.97),
+    "bamboo-basketry": dict(ink=(133,103,55),mode="tile",pitch=188,gain=.88),
+    "hand-stitches": dict(ink=(123,73,87),mode="tile",pitch=165,gain=.97),
 }
 
 def make_web_assets(missing_only: bool = False) -> None:

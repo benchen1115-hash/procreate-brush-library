@@ -862,7 +862,165 @@ def shape_cobble(size, seed):
     return to_mask(seams*mask*(.7+.3*smooth_noise(size,size,28,seed)))
 
 
+def shape_blotted_wash(size, seed):
+    r, theta = radial_grid(size)
+    rng = np.random.default_rng(seed)
+    distortion = .10*np.sin(7*theta) + .05*np.cos(13*theta)
+    body = _ss((.82-r+distortion)/.20)
+    pixels = np.asarray(shape_watercolor(size, seed), np.float32)/255
+    mottled = .55 + .32*smooth_noise(size,size,28,seed) + .13*rng.random((size,size))
+    return to_mask(np.maximum(body*.53,pixels*.62)*mottled)
+
+
+def shape_water_drops(size, seed):
+    r, _ = radial_grid(size)
+    core = np.clip((.77-r)/.77,0,1)*.52
+    ring = .59*np.exp(-((r-.75)/.052)**2)
+    yy,xx = np.mgrid[0:size,0:size]/(size-1)*2-1
+    glint = np.exp(-(((xx+.27)/.32)**2+((yy+.27)/.13)**2))
+    return to_mask(np.clip((core+ring)*(1-.88*glint),0,1))
+
+
+def shape_ricepaper(size, seed):
+    r, theta = radial_grid(size)
+    wrinkles = smooth_noise(size,size,53,seed)
+    wash = _ss((.90-r+.05*np.sin(theta*15)+.22*(wrinkles-.5))/.21)
+    fibers = np.clip(smooth_noise(size,size,90,seed+5)*1.45-.17,0,1)
+    return to_mask(wash*(.30+.63*fibers))
+
+
+def shape_broken_lead(size, seed):
+    rng = np.random.default_rng(seed)
+    strokes = []
+    for y in np.linspace(26,75,14):
+        for x in np.arange(17,83,14):
+            if rng.uniform() > .35:
+                end = min(93, x+rng.uniform(5,12))
+                strokes.append(([(x,y),(end,y-rng.uniform(0,3))], rng.uniform(.65,2.4)))
+    return draw_stamp(size, strokes)
+
+
+def shape_pen_hatch(size, seed):
+    return draw_stamp(size, [
+        ([(x,77),(x+24,23)], .75+(i%4)*.22)
+        for i,x in enumerate(range(13,68,5))
+    ])
+
+
+def shape_chalk_block(size, seed):
+    y,x = np.mgrid[0:size,0:size]/(size-1)*2-1
+    wobble = smooth_noise(size,size,55,seed)-.5
+    dist = (abs(x/.83)**5+abs(y/.49)**5)**.2
+    block = _ss((1-dist+.23*wobble)/.13)
+    tooth = np.clip(.17+1.2*fine_noise(size,size,seed+1)+.82*wobble,0,1)
+    return to_mask(block*tooth)
+
+
+def shape_speech_balloon(size, seed):
+    outline = [(50+39*math.cos(t),45+30*math.sin(t))
+               for t in np.linspace(2.59,2.20+math.tau,160)]
+    return draw_stamp(size, [(outline+[(21,89),outline[0]],2.4)])
+
+
+def shape_impact_frame(size, seed):
+    rng = np.random.default_rng(seed)
+    outline = []
+    for i in range(24):
+        a = i*math.tau/24
+        r = rng.uniform(41,48) if i%2==0 else rng.uniform(27,34)
+        outline.append((50+r*math.cos(a),50+r*math.sin(a)))
+    return draw_stamp(size, [(outline+[outline[0]],2.5)])
+
+
+def shape_tone_stripe(size, seed):
+    yy,xx = np.mgrid[0:size,0:size]/(size-1)
+    t = np.clip((xx+.08)*1.10,0,1)
+    bar = abs(((xx+yy)*14)%1-.5)
+    return to_mask(_ss((bar-.44+.32*t)/.035)*_ss((.49-np.maximum(abs(xx-.5),abs(yy-.5)))/.06))
+
+
+def shape_ginkgo(size, seed):
+    rim = []
+    for i,t in enumerate(np.linspace(-1.20,1.20,87)):
+        r = 42 + math.cos(i*.78)*.62 - 6*math.exp(-(t/.095)**2)
+        rim.append((50+r*math.sin(t),60-r*math.cos(t)))
+    base = (50,64)
+    img = draw_stamp(size, [([base,(47,81),(42,94)],1.4)], [[base,*rim]])
+    d = ImageDraw.Draw(img)
+    for x,y in rim[4:-4:7]:
+        d.line((50*size/100,60*size/100,x*size/100,y*size/100),
+               fill=80,width=max(1,int(size*.004)))
+    return img
+
+
+def shape_reed(size, seed):
+    line = [([(37,94),(44,67),(49,40),(55,19)],1.3),
+            ([(40,78),(31,67),(13,56)],1.1), ([(44,65),(53,53),(69,47)],1.2),
+            ([(39,86),(50,78),(73,72),(83,65)],1.0)]
+    head = [(57+5*math.cos(t)+4*math.sin(t),22+17*math.sin(t))
+            for t in np.linspace(0,math.tau,55)]
+    return draw_stamp(size,line,[head])
+
+
+def shape_camellia(size, seed):
+    r, theta = radial_grid(size)
+    edge = .73 + .065*np.cos(5*theta) + .023*np.sin(10*theta)
+    body = _ss((edge-r)/.07)
+    curves = np.maximum.reduce([
+        np.exp(-((r-(rr+.055*np.cos(5*theta+phase)))/.014)**2)
+        for rr,phase in ((.25,0),(.43,1.2),(.59,2.2))
+    ])
+    center = .70*np.exp(-(r/.12)**2)
+    return to_mask(np.clip(body*(.88-.55*curves)+center,0,1))
+
+
+def shape_chisel(size, seed):
+    return draw_stamp(size, [], [[(19,62),(64,25),(80,40),(35,78)]])
+
+
+def shape_squaretip(size, seed):
+    yy,xx = np.mgrid[0:size,0:size]/(size-1)*2-1
+    d = (abs(xx/.68)**12+abs(yy/.68)**12)**(1/12)
+    return to_mask(_ss((1-d)/.045))
+
+
+def shape_burlap(size, seed):
+    yy,xx = np.mgrid[0:size,0:size]/(size-1)
+    warp = _ss((np.cos(xx*math.tau*10+.78*np.sin(yy*19))-.13)/.72)
+    weft = _ss((np.cos(yy*math.tau*10+.68*np.sin(xx*23))-.15)/.70)
+    alternating = (np.floor(xx*20)+np.floor(yy*20))%2
+    mask = _ss((.48-np.maximum(abs(xx-.5),abs(yy-.5)))/.05)
+    return to_mask(np.maximum(warp*(.55+.32*alternating),weft*(.87-.32*alternating))*mask)
+
+
+def shape_checker(size, seed):
+    yy,xx = np.mgrid[0:size,0:size]/(size-1)
+    checks = (np.floor((xx-.06)/.11)+np.floor((yy-.06)/.11))%2 == 0
+    return to_mask(checks*_ss((.44-np.maximum(abs(xx-.5),abs(yy-.5)))/.018))
+
+
+def shape_basketry(size, seed):
+    yy,xx = np.mgrid[0:size,0:size]/(size-1)
+    u,v = (xx*.98+yy*.26)*5, (yy*.98-xx*.26)*5
+    h = (np.floor(u)+np.floor(v))%2
+    stripe = .27+.73*_ss(np.cos(np.where(h==0,u,v)*math.tau*4)/.83)
+    cross = _ss((.48-abs(np.where(h==0,v,u)%1-.5))/.10)
+    return to_mask(stripe*cross*_ss((.49-np.maximum(abs(xx-.5),abs(yy-.5)))/.09))
+
+
+def shape_stitches(size, seed):
+    return draw_stamp(size, [
+        ([(x,48),(x+11,52)],2.2) for x in (12,34,56,78)
+    ])
+
+
 SHAPES = {
+    "blotted-wash": shape_blotted_wash, "water-drops": shape_water_drops, "ricepaper": shape_ricepaper,
+    "broken-lead": shape_broken_lead, "pen-hatch": shape_pen_hatch, "chalk-block": shape_chalk_block,
+    "speech-balloon": shape_speech_balloon, "impact-frame": shape_impact_frame, "tone-stripe": shape_tone_stripe,
+    "ginkgo": shape_ginkgo, "reed": shape_reed, "camellia": shape_camellia,
+    "chisel": shape_chisel, "squaretip": shape_squaretip, "burlap": shape_burlap,
+    "checker": shape_checker, "basketry": shape_basketry, "stitches": shape_stitches,
     "backrun": shape_backrun, "gouache": shape_gouache,
     "needletip": shape_needletip, "stipple": shape_stipple,
     "lightning": shape_lightning, "focusburst": shape_focusburst,
@@ -1483,7 +1641,29 @@ NEW_BRUSHES = [
     ("cobble-pattern", "卵石拼紋", "其他", "cobble", .83, .27, .15, 0),
 ]
 
-for brush_id, name, cat, shape, spacing, size_pressure, opacity_pressure, wet in NEW_BRUSHES:
+STUDIO_BRUSHES = [
+    ("blotted-watercolor","吸水紙暈染","水彩","blotted-wash",.075,.58,.36,.43),
+    ("water-bead-stamp","水珠點染","水彩","water-drops",1.02,.52,.37,.49),
+    ("ricepaper-wash","宣紙淡染","水彩","ricepaper",.10,.63,.49,.35),
+    ("broken-pencil","斷續草稿","鉛筆素描","broken-lead",.29,.46,.46,0),
+    ("fine-pen-hatch","鋼筆細排","鉛筆素描","pen-hatch",.85,.32,.16,0),
+    ("broad-chalk","寬面粉筆","鉛筆素描","chalk-block",.12,.59,.45,0),
+    ("speech-balloon","對話泡泡印","漫畫網點","speech-balloon",1.35,.28,.10,0),
+    ("impact-frame","驚訝爆框印","漫畫網點","impact-frame",1.35,.28,.10,0),
+    ("line-screentone","半色調斜線","漫畫網點","tone-stripe",.93,.25,.12,0),
+    ("ginkgo-stamp","銀杏葉印","植物印章","ginkgo",1.25,.44,.17,0),
+    ("reed-stamp","蘆葦枝印","植物印章","reed",1.26,.43,.14,0),
+    ("camellia-stamp","山茶花印","植物印章","camellia",1.30,.42,.20,0),
+    ("calligraphy-chisel","斜尖書法筆","其他","chisel",.064,.70,.08,0),
+    ("square-marker","實心方頭筆","其他","squaretip",.054,.42,.10,0),
+    ("rough-burlap","粗麻布紋","其他","burlap",.85,.27,.17,0),
+    ("checkerboard","棋盤格印","其他","checker",1.05,.20,.10,0),
+    ("bamboo-basketry","竹編斜紋","其他","basketry",.92,.26,.16,0),
+    ("hand-stitches","手縫虛線","其他","stitches",.88,.34,.13,0),
+]
+STUDIO = [row[0] for row in STUDIO_BRUSHES]
+
+for brush_id, name, cat, shape, spacing, size_pressure, opacity_pressure, wet in NEW_BRUSHES + STUDIO_BRUSHES:
     BRUSHES.append({
         "id": brush_id, "name": name, "shape": shape,
         "params": {
@@ -1534,7 +1714,7 @@ CATS = {
     "clover-stamp": "植物印章", "petal-fall": "植物印章",
     "marble-vein": "其他", "rain-streak": "其他",
     "chevron-weave": "其他", "torn-paper": "其他",
-    **{row[0]: row[2] for row in NEW_BRUSHES},
+    **{row[0]: row[2] for row in NEW_BRUSHES + STUDIO_BRUSHES},
 }
 
 
@@ -1687,11 +1867,12 @@ def main(keep_existing: bool = False) -> None:
     all_ids = [b for b, _ in built]
     groups: list[tuple[str, str, list[str]]] = [
         ("brushroom-collection.brushset",
-         f"筆刷小室全集（{len(built)} 支）",
+         f"Nib 筆刷全集（{len(built)} 支）",
          all_ids),
         ("brushroom-starter.brushset",
          "筆刷小室・入門十支",
          [b for b in STARTER if b in all_ids]),
+        ("nib-studio.brushset", f"Nib・新作合輯（{len(STUDIO)} 支）", STUDIO),
     ]
     order = ["水彩", "鉛筆素描", "漫畫網點", "植物印章", "其他"]
     slug = {"水彩": "watercolor", "鉛筆素描": "pencil", "漫畫網點": "halftone",
@@ -1700,7 +1881,7 @@ def main(keep_existing: bool = False) -> None:
         cat_ids = [b for b in all_ids if CATS.get(b) == cat]
         if cat_ids:
             groups.append((f"brushroom-{slug[cat]}.brushset",
-                           f"筆刷小室・{cat}（{len(cat_ids)} 支）", cat_ids))
+                           f"Nib・{cat}（{len(cat_ids)} 支）", cat_ids))
 
     known_sets = {g[0] for g in groups}
     for old in OUT.glob("*.brushset"):

@@ -11,6 +11,26 @@ button.control,select.control{cursor:pointer}
 .control[aria-pressed=true]{background:var(--lavender)}
 .card-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
 .card-tools .control{min-height:34px}
+.control:disabled{opacity:.5;cursor:not-allowed}
+.new-tag{padding:2px 5px;border-radius:4px;color:var(--purple);background:var(--lavender);font-size:10px;font-weight:750;white-space:nowrap}
+.compare-bar{position:sticky;top:8px;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:14px;padding:8px 10px;border:1px solid var(--purple);border-radius:12px;background:var(--card)}
+.compare-bar p{flex:1;margin:0;color:var(--muted);font-size:13px}
+.compare-dialog{width:min(94vw,920px)}
+.compare-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.compare-header h2{margin:0;font-size:24px}
+.compare-grid{display:grid;grid-template-columns:repeat(var(--compare-columns,3),minmax(0,1fr));gap:12px}
+.compare-column{display:flex;flex-direction:column;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px}
+.compare-column h3,.compare-column h4{margin:0 0 4px}
+.compare-column h4{font-size:12px;color:var(--muted)}
+.compare-column img{width:100%;height:auto;aspect-ratio:15/7;object-fit:contain;margin:0 0 10px;border-radius:5px}
+.compare-column a{margin-top:auto}
+.compare-params{margin:0 0 10px;font-size:13px}
+.compare-params div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.compare-params dd{margin:0;font-variant-numeric:tabular-nums}
+@media(max-width:600px){
+  .compare-grid{grid-template-columns:repeat(var(--compare-columns,3),minmax(200px,1fr));overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px}
+  .compare-column{scroll-snap-align:start}
+}
 .preview img,.thumb .art img{width:100%;height:100%;object-fit:cover;display:block}
 .thumb .art img{position:absolute;inset:0}
 .card .preview-index{background:var(--paper);color:var(--ink);border-color:var(--line);opacity:.95}

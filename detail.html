@@ -9,7 +9,7 @@
   <meta property="og:site_name" content="Nib">
   <meta property="og:title" content="筆刷詳情｜Nib">
   <meta property="og:description" content="預覽筆觸、查看筆刷設定，下載單支 Procreate 筆刷。">
-  <meta property="og:image" content="https://benchen1115-hash.github.io/procreate-brush-library/brushes/share.jpg">
+  <meta property="og:image" content="https://nib-brushes.pages.dev/brushes/share.jpg">
   <title>筆刷詳情｜Nib</title>
   <style>
     :root{color-scheme:light;--paper:#f9f8f3;--card:#fffefb;--ink:#272339;--muted:#625d6b;--purple:#64469c;--lavender:#efe8f8;--line:#e8e3e0}
@@ -139,7 +139,7 @@
     const id = params.get('brush');
     const brush = findBrush(id);
     const browse = new URLSearchParams();
-    for (const key of ['cat','q','sort','saved']) {
+    for (const key of ['cat','q','sort','saved','edition']) {
       if (params.has(key)) browse.set(key, params.get(key));
     }
     const home = `index.html${browse.size ? '?' + browse : ''}`;

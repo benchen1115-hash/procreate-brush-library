@@ -1,6 +1,6 @@
 # 筆刷檔
 
-Nib 提供 54 支 Procreate `.brush` 筆刷與 7 個 `.brushset` 合輯。檔案通過結構驗證，筆觸預覽為程式依筆尖模擬的示意圖。
+Nib 提供 72 支 Procreate `.brush` 筆刷與 8 個 `.brushset` 合輯。檔案通過結構驗證，筆觸預覽為程式依筆尖模擬的示意圖。
 
 | 檔案 | 筆刷名稱 | 分類 |
 | --- | --- | --- |
@@ -58,18 +58,37 @@ Nib 提供 54 支 Procreate `.brush` 筆刷與 7 個 `.brushset` 合輯。檔案
 | `denim-weave.brush` | 丹寧織紋 | 其他 |
 | `postmark-stamp.brush` | 復古郵戳 | 其他 |
 | `cobble-pattern.brush` | 卵石拼紋 | 其他 |
+| `blotted-watercolor.brush` | 吸水紙暈染 | 水彩 |
+| `water-bead-stamp.brush` | 水珠點染 | 水彩 |
+| `ricepaper-wash.brush` | 宣紙淡染 | 水彩 |
+| `broken-pencil.brush` | 斷續草稿 | 鉛筆素描 |
+| `fine-pen-hatch.brush` | 鋼筆細排 | 鉛筆素描 |
+| `broad-chalk.brush` | 寬面粉筆 | 鉛筆素描 |
+| `speech-balloon.brush` | 對話泡泡印 | 漫畫網點 |
+| `impact-frame.brush` | 驚訝爆框印 | 漫畫網點 |
+| `line-screentone.brush` | 半色調斜線 | 漫畫網點 |
+| `ginkgo-stamp.brush` | 銀杏葉印 | 植物印章 |
+| `reed-stamp.brush` | 蘆葦枝印 | 植物印章 |
+| `camellia-stamp.brush` | 山茶花印 | 植物印章 |
+| `calligraphy-chisel.brush` | 斜尖書法筆 | 其他 |
+| `square-marker.brush` | 實心方頭筆 | 其他 |
+| `rough-burlap.brush` | 粗麻布紋 | 其他 |
+| `checkerboard.brush` | 棋盤格印 | 其他 |
+| `bamboo-basketry.brush` | 竹編斜紋 | 其他 |
+| `hand-stitches.brush` | 手縫虛線 | 其他 |
 
 ## 合輯（.brushset）
 
 | 檔案 | 內容 | 支數 |
 | --- | --- | --- |
-| `brushroom-collection.brushset` | 筆刷小室全集 | 54 |
+| `brushroom-collection.brushset` | Nib 筆刷全集 | 72 |
 | `brushroom-starter.brushset` | 筆刷小室・入門十支 | 10 |
-| `brushroom-watercolor.brushset` | 筆刷小室・水彩 | 10 |
-| `brushroom-pencil.brushset` | 筆刷小室・鉛筆素描 | 9 |
-| `brushroom-halftone.brushset` | 筆刷小室・漫畫網點 | 9 |
-| `brushroom-botanical.brushset` | 筆刷小室・植物印章 | 9 |
-| `brushroom-misc.brushset` | 筆刷小室・其他 | 17 |
+| `nib-studio.brushset` | Nib 新作合輯 | 18 |
+| `brushroom-watercolor.brushset` | Nib・水彩 | 13 |
+| `brushroom-pencil.brushset` | Nib・鉛筆素描 | 12 |
+| `brushroom-halftone.brushset` | Nib・漫畫網點 | 12 |
+| `brushroom-botanical.brushset` | Nib・植物印章 | 12 |
+| `brushroom-misc.brushset` | Nib・其他 | 23 |
 
 `previews/` 是詳情頁的全尺寸 PNG，`thumbs/` 是首頁獨立構圖的試筆 WebP，`tips/` 是各支筆刷的單枚筆尖圖，`share.jpg` 是社群分享圖。`params.js` 由筆刷檔內的參數產生，讓本機直接開啟詳情頁也能查看。
 
@@ -81,7 +100,7 @@ Nib 提供 54 支 Procreate `.brush` 筆刷與 7 個 `.brushset` 合輯。檔案
 ## 重新產生
 
 ```bash
-python tools/make_brushes.py     # 產生 54 支 .brush、7 個 .brushset 與參數
+python tools/make_brushes.py     # 產生 72 支 .brush、8 個 .brushset 與參數
 python tools/verify_brushes.py   # 結構驗證（會比對 make_brushes.py 的定義）
 python tools/make_previews.py    # 產生 PNG、WebP 縮圖與分享圖
 ```

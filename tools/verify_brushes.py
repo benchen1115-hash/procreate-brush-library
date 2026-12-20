@@ -9,7 +9,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from make_brushes import BRUSHES, CATS, STARTER  # noqa: E402
+from make_brushes import BRUSHES, CATS, STARTER, STUDIO  # noqa: E402
 
 FAIL = 0
 
@@ -98,6 +98,8 @@ def main():
         ROOT / "brushes" / "brushroom-starter.brushset",
         [expected[i] for i in STARTER if i in expected],
     )
+    verify_brushset(ROOT / "brushes" / "nib-studio.brushset",
+                    [expected[i] for i in STUDIO])
 
     # 各分類合輯
     order = ["水彩", "鉛筆素描", "漫畫網點", "植物印章", "其他"]
@@ -115,7 +117,7 @@ def main():
         check(b["id"] in CATS, f"{b['id']} 沒有分類")
 
     # 不應殘留多餘的合輯
-    expected_sets = {"brushroom-collection.brushset", "brushroom-starter.brushset"}
+    expected_sets = {"brushroom-collection.brushset", "brushroom-starter.brushset", "nib-studio.brushset"}
     order = ["水彩", "鉛筆素描", "漫畫網點", "植物印章", "其他"]
     slug = {"水彩": "watercolor", "鉛筆素描": "pencil", "漫畫網點": "halftone",
             "植物印章": "botanical", "其他": "misc"}

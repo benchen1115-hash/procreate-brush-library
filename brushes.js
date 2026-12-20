@@ -183,10 +183,36 @@ for (const [id,name,english,category,art,words,intro,best] of [
     url:`brushes/${id}.brush`,preview:`brushes/previews/${id}.png`});
 }
 
+const studioBrushes = [
+  ['blotted-watercolor','吸水紙暈染','Blotted Watercolor','水彩','wash','吸水 紙紋 水彩 watercolor','紙面吸水後的斑駁暈染，中心濃淡不均、外緣較柔。','岩壁、秋葉和帶乾濕變化的水彩色塊。'],
+  ['water-bead-stamp','水珠點染','Water Beads','水彩','wave','水珠 水滴 點染 水彩 drop','以不規則濃邊、淡中心和留白高光表現圓潤水珠。','露珠、玻璃水痕、雨後葉片。'],
+  ['ricepaper-wash','宣紙淡染','Rice Paper Wash','水彩','wash','宣紙 淡墨 墨染 紙齒 rice paper','渲染面保留纖維狀斑點，邊緣有輕微滲開。','淡墨遠山、背景鋪色與紙上暈墨。'],
+  ['broken-pencil','斷續草稿','Broken Pencil','鉛筆素描','graphite','鉛筆 草稿 斷線 飛白 sketch','短線之間留下細小斷點，拖曳時可疊出手繪線跡。','快速草圖、素描陰影和舊紙上的線稿。'],
+  ['fine-pen-hatch','鋼筆細排','Fine Pen Hatching','鉛筆素描','hatch','鋼筆 排線 細線 hatch','整齊的斜向平行線，線寬稍有差異。','漫畫陰影、線刻畫和物件暗面。'],
+  ['broad-chalk','寬面粉筆','Broad Chalk','鉛筆素描','chalk','粉筆 黑板 粉彩 塗抹 chalk','用寬闊筆面鋪色，留下密集粉粒和缺口。','黑板字底色、大面積素描鋪調和乾粉肌理。'],
+  ['speech-balloon','對話泡泡印','Speech Balloon','漫畫網點','stroke','對話框 文字框 漫畫 氣泡 speech','空心橢圓框帶一條小尾巴，保留空白供自行加字。','對話框、手帳註記及漫畫人物台詞。'],
+  ['impact-frame','驚訝爆框印','Impact Frame','漫畫網點','star','爆框 驚訝 對話 漫畫 impact','空心鋸齒框，大小不一的尖角讓輪廓更有動感。','擬聲詞、重點標題和漫畫驚訝場面。'],
+  ['line-screentone','半色調斜線','Line Screentone','漫畫網點','hatch','網紋 斜線 漫畫 印刷 screentone','斜線由細到粗過渡，提供不像圓點網底的層次。','印刷網紋、漫畫暗面和復古底紋。'],
+  ['ginkgo-stamp','銀杏葉印','Ginkgo Leaf','植物印章','leaf','銀杏 葉脈 秋天 葉子 ginkgo','扇形葉緣中央有一道缺口，細葉脈由葉柄向外延伸。','秋季插畫、信紙和植物圖鑑。'],
+  ['reed-stamp','蘆葦枝印','Reed Stem','植物印章','fern','蘆葦 草 濕地 植物 reed','細長枝條連著狹長枝葉和飽滿穗頭。','水邊風景、野地剪影和手帳印章。'],
+  ['camellia-stamp','山茶花印','Camellia Stamp','植物印章','blossom','山茶 花朵 花瓣 植物 camellia','同心瓣紋圍繞花心，和原有的五瓣小花不同。','花卉插畫、賀卡和植物拼貼。'],
+  ['calligraphy-chisel','斜尖書法筆','Chisel Calligraphy','其他','stroke','書法 扁尖 筆尖 字體 calligraphy','斜切平頭筆尖隨筆畫方向拉出不同寬度。','英文字母、標題手寫和斜尖練字。'],
+  ['square-marker','實心方頭筆','Square Marker','其他','stroke','方頭 麥克筆 實心 色塊 marker','偏方的實心筆尖，線段末端保留較平的收尾。','圖示、色塊、大字和粗輪廓。'],
+  ['rough-burlap','粗麻布紋','Rough Burlap','其他','grid','粗麻 交織 纖維 布料 burlap','粗細紗線交織，孔隙比丹寧織紋更醒目。','麻袋、畫布和粗布材質。'],
+  ['checkerboard','棋盤格印','Checkerboard','其他','grid','棋盤 方格 黑白 幾何 checker','方格以交錯實色排列，可直接蓋出一張小棋盤。','格紋貼紙、幾何圖案和圖示底板。'],
+  ['bamboo-basketry','竹編斜紋','Bamboo Basketry','其他','grid','竹編 編織 竹籃 basketry','斜向交錯的條帶，保留竹篾的平行細紋。','竹籃、席面和手作圖案。'],
+  ['hand-stitches','手縫虛線','Hand Stitches','其他','stroke','針腳 虛線 手縫 布料 stitch','段段短線角度略偏，像手縫時留下的針腳。','手帳邊框、布料拼貼和服裝草圖。'],
+];
+for (const [id,name,english,category,art,words,intro,best] of studioBrushes) {
+  brushes.push({id,name,english,category,art,keywords:words.split(' '),intro,best,format:'.brush',release:'studio',
+    url:`brushes/${id}.brush`,preview:`brushes/previews/${id}.png`});
+}
+
 // 合輯（.brushset）— 與 tools/make_brushes.py 產生的檔案對應
 const brushsets = [
   { file: 'brushroom-collection.brushset', slug: 'all', name: '全集合輯', count: brushes.length, note: '一次收齊所有筆刷', featured: true },
   { file: 'brushroom-starter.brushset', slug: 'starter', name: '入門十支', count: 10, note: '第一次試畫，從這組開始', featured: true },
+  { file: 'nib-studio.brushset', slug: 'studio', name: 'Nib 新作合輯', count: studioBrushes.length, note: '一次收齊這次新增的筆刷', featured: true },
   { file: 'brushroom-watercolor.brushset', slug: 'watercolor', name: '水彩', note: '渲染、水痕與水粉' },
   { file: 'brushroom-pencil.brushset', slug: 'pencil', name: '鉛筆素描', note: '細線、粉彩與點描' },
   { file: 'brushroom-halftone.brushset', slug: 'halftone', name: '漫畫網點', note: '網點、閃電與集中線' },
