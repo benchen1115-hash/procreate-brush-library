@@ -66,18 +66,21 @@ def radial_grid(size: int):
 
 
 def shape_watercolor(size: int, seed: int) -> Image.Image:
-    """水彩：不規則柔邊色塊 + 邊緣沉澱 + 內部顆粒。"""
+    """水彩：濃實色塊 + 明顯的邊緣沉澱（wet edge）+ 顆粒紋理。"""
     r, _ = radial_grid(size)
-    warp = smooth_noise(size, size, 6, seed) - 0.5
-    r_eff = np.clip(r + warp * 0.34, 0, 2)
-    body = np.clip((0.86 - r_eff) / 0.42, 0, 1)
+    warp = smooth_noise(size, size, 5, seed) - 0.5
+    warp2 = smooth_noise(size, size, 11, seed + 5) - 0.5
+    r_eff = np.clip(r + warp * 0.40 + warp2 * 0.16, 0, 2)
+    body = np.clip((0.84 - r_eff) / 0.34, 0, 1)
     body = body * body * (3 - 2 * body)  # smoothstep
-    # 邊緣沉澱：靠近輪廓處變濃
-    rim = np.exp(-((r_eff - 0.80) ** 2) / 0.012) * 0.45
-    granul = 0.72 + 0.4 * smooth_noise(size, size, 48, seed + 1)
-    speck = 1.0 - 0.35 * (fine_noise(size, size, seed + 2) > 0.985)
-    alpha = np.clip((body + rim) * granul * speck, 0, 1)
-    return to_mask(alpha).filter(ImageFilter.GaussianBlur(1.2))
+    # 邊緣沉澱：靠近輪廓一圈加深，這是水彩最好認的特徵
+    rim = np.exp(-((r_eff - 0.78) ** 2) / 0.010) * 0.95
+    # 顆粒沉澱：中頻紋理讓色塊內部有深淺變化
+    granul = 0.84 + 0.32 * smooth_noise(size, size, 42, seed + 1)
+    speck = 1.0 - 0.30 * (fine_noise(size, size, seed + 2) > 0.990)
+    alpha = np.clip((body * 0.78 + rim) * granul * speck, 0, 1)
+    alpha = np.clip(alpha * 1.12, 0, 1)  # 整體濃度再拉高
+    return to_mask(alpha).filter(ImageFilter.GaussianBlur(1.0))
 
 
 def shape_pencil(size: int, seed: int) -> Image.Image:
@@ -149,14 +152,23 @@ def shape_fern(size: int, seed: int) -> Image.Image:
 
 
 def shape_peach(size: int, seed: int) -> Image.Image:
-    """蜜桃暈染：柔順圓形暈開。"""
+    """蜜桃暈染：濃實核心 + 柔順暈開 + 細顆粒，边缘一圈淡沉澱。"""
     r, _ = radial_grid(size)
     warp = smooth_noise(size, size, 5, seed) - 0.5
-    r_eff = np.clip(r + warp * 0.14, 0, 2)
-    alpha = np.clip((0.92 - r_eff) / 0.72, 0, 1)
-    alpha = alpha ** 1.35
-    alpha *= 0.88 + 0.18 * smooth_noise(size, size, 24, seed + 1)
-    return to_mask(alpha).filter(ImageFilter.GaussianBlur(2.0))
+    warp2 = smooth_noise(size, size, 9, seed + 4) - 0.5
+    r_eff = np.clip(r + warp * 0.18 + warp2 * 0.07, 0, 2)
+    # 核心：前 60% 半徑幾乎全濃，之後才開始暈開
+    core = np.clip((0.62 - r_eff) / 0.20, 0, 1)
+    core = core * core * (3 - 2 * core)
+    # 外圍暈染：平緩衰減但保持一定濃度，不是一碰就透明
+    halo = np.clip((0.95 - r_eff) / 0.55, 0, 1) ** 0.75
+    alpha = np.clip(core + halo * 0.62, 0, 1)
+    # 淡沉澱邊 + 細顆粒讓它有水彩感而不是純噴槍
+    rim = np.exp(-((r_eff - 0.90) ** 2) / 0.014) * 0.22
+    grain = 0.90 + 0.16 * smooth_noise(size, size, 36, seed + 1)
+    speck = 1.0 - 0.22 * (fine_noise(size, size, seed + 2) > 0.992)
+    alpha = np.clip((alpha + rim) * grain * speck, 0, 1)
+    return to_mask(alpha).filter(ImageFilter.GaussianBlur(1.4))
 
 
 def shape_grain(size: int, seed: int) -> Image.Image:
@@ -164,9 +176,9 @@ def shape_grain(size: int, seed: int) -> Image.Image:
     r, _ = radial_grid(size)
     base = fine_noise(size, size, seed)
     clump = smooth_noise(size, size, 96, seed + 1)
-    alpha = np.clip(0.42 + 0.5 * base * (0.6 + 0.7 * clump), 0, 1)
+    alpha = np.clip(0.58 + 0.5 * base * (0.7 + 0.7 * clump), 0, 1)
     falloff = np.clip((1.06 - r) / 0.42, 0, 1)
-    alpha *= falloff ** 0.7
+    alpha *= falloff ** 0.55
     return to_mask(alpha)
 
 
@@ -190,12 +202,13 @@ BRUSHES = [
         "name": "晨霧水彩",
         "shape": "watercolor",
         "params": {
-            "plotSpacing": 0.055, "plotJitter": 0.08,
-            "dynamicsPressureSize": 0.55, "dynamicsPressureOpacity": 0.45,
-            "dynamicsGlazedFlow": 0.85, "dynamicsMix": 0.30,
-            "dynamicsLoad": 0.35, "maxOpacity": 0.95,
+            "plotSpacing": 0.05, "plotJitter": 0.08,
+            "dynamicsPressureSize": 0.55, "dynamicsPressureOpacity": 0.30,
+            "dynamicsGlazedFlow": 1.0, "dynamicsMix": 0.0,
+            "dynamicsLoad": 0.0, "maxOpacity": 1.0, "minOpacity": 0.15,
+            "wetEdgesAmount": 0.65,
             "shapeRandomise": True, "shapeScatter": 0.35,
-            "plotSmoothing": 0.25, "paintSize": 0.6,
+            "plotSmoothing": 0.25, "paintSize": 0.7,
         },
     },
     {
@@ -240,12 +253,13 @@ BRUSHES = [
         "name": "蜜桃暈染",
         "shape": "peach",
         "params": {
-            "plotSpacing": 0.07, "plotJitter": 0.10,
-            "dynamicsPressureSize": 0.50, "dynamicsPressureOpacity": 0.55,
-            "dynamicsGlazedFlow": 0.80, "dynamicsMix": 0.22,
-            "dynamicsLoad": 0.30, "maxOpacity": 0.92,
+            "plotSpacing": 0.06, "plotJitter": 0.10,
+            "dynamicsPressureSize": 0.50, "dynamicsPressureOpacity": 0.35,
+            "dynamicsGlazedFlow": 1.0, "dynamicsMix": 0.0,
+            "dynamicsLoad": 0.0, "maxOpacity": 1.0, "minOpacity": 0.2,
+            "wetEdgesAmount": 0.35,
             "shapeRandomise": True, "shapeScatter": 0.40,
-            "plotSmoothing": 0.35, "paintSize": 0.55,
+            "plotSmoothing": 0.35, "paintSize": 0.6,
         },
     },
     {
@@ -254,8 +268,8 @@ BRUSHES = [
         "shape": "grain",
         "params": {
             "plotSpacing": 0.10, "plotJitter": 0.45,
-            "dynamicsPressureSize": 0.30, "dynamicsPressureOpacity": 0.35,
-            "dynamicsGlazedFlow": 0.70, "maxOpacity": 0.90,
+            "dynamicsPressureSize": 0.30, "dynamicsPressureOpacity": 0.30,
+            "dynamicsGlazedFlow": 1.0, "maxOpacity": 1.0, "minOpacity": 0.35,
             "shapeRandomise": True, "shapeScatter": 0.85,
             "plotSmoothing": 0.10, "paintSize": 0.70,
         },
@@ -319,7 +333,8 @@ def build_thumbnail(tip: Image.Image, spacing: float, seed: int) -> Image.Image:
             x += max(6.0, size * spacing)
             continue
         region = canvas[y0:y1, x0:x1]
-        np.maximum(region, stamp[sy0:sy0 + (y1 - y0), sx0:sx0 + (x1 - x0)], out=region)
+        s = stamp[sy0:sy0 + (y1 - y0), sx0:sx0 + (x1 - x0)]
+        np.clip(s + region * (1.0 - s), 0, 1, out=region)
         x += max(6.0, size * spacing)
 
     rgba = np.zeros((h, w, 4), np.uint8)
