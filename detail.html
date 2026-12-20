@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f8f3">
+  <title>筆刷詳情｜筆刷小室</title>
+  <style>
+    :root{color-scheme:light;--paper:#f9f8f3;--card:#fffefb;--ink:#272339;--muted:#625d6b;--purple:#64469c;--lavender:#efe8f8;--line:#e8e3e0}
+    *,*::before,*::after{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+    button,input,a{-webkit-tap-highlight-color:transparent}
+    button,input{font:inherit}
+    a{color:inherit;text-decoration:none}
+    :focus-visible{outline:2px solid var(--purple);outline-offset:4px}
+    [hidden]{display:none!important}
+    .wrap{width:min(1120px,calc(100% - 64px));margin-inline:auto}
+    .icon{width:18px;height:18px;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+    .top{border-bottom:1px solid var(--line)}
+    .top .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:70px}
+    .brand{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:750;letter-spacing:.08em}
+    .brand-mark{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:var(--ink);color:white}
+    .back{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;font-weight:650;white-space:nowrap;border:1px solid var(--line);border-radius:40px;padding:7px 15px;background:var(--card)}
+    .back:hover{color:var(--purple);border-color:#cdbce4;background:var(--lavender)}
+    .back .icon{width:15px;height:15px;transform:rotate(180deg)}
+    main{padding:34px 0 46px}
+    .crumb{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-bottom:16px}
+    .crumb a{color:var(--purple);font-weight:700}
+    .crumb a:hover{text-decoration:underline;text-underline-offset:3px}
+    .panel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;background:var(--card);border:1px solid var(--line);border-radius:21px;padding:24px;align-items:start}
+    .shot{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+    .shot img{display:block;width:100%;height:auto}
+    .shot figcaption{padding:9px 13px 10px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px}
+    .meta{display:flex;align-items:center;gap:8px;margin-bottom:9px;color:var(--muted);font-size:11px}
+    .tag{border-radius:5px;padding:2px 8px;font-weight:750;background:var(--lavender);color:var(--purple)}
+    .format{font:11px ui-monospace,monospace}
+    h1{margin:0;font-size:clamp(27px,3.4vw,38px);line-height:1.2;letter-spacing:-.04em}
+    .latin{display:block;font:italic 500 .52em/1.3 Georgia,serif;color:#4e3278;letter-spacing:-.02em;margin-bottom:5px}
+    .intro{margin:15px 0 0;font-size:14.5px;line-height:1.85;color:#4a4356}
+    .best{margin:15px 0 0;background:var(--lavender);border-radius:11px;padding:13px 15px;font-size:13.5px;line-height:1.75;color:#4a4356}
+    .best b{display:block;margin-bottom:4px;color:var(--purple);font:750 10px/1.5 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+    .actions{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+    .download{display:flex;justify-content:center;align-items:center;gap:7px;text-align:center;width:100%;min-height:44px;border:1px solid #cdbce4;border-radius:10px;background:#513582;color:#fff;font-size:13.5px;font-weight:750}
+    .download .icon{width:16px;height:16px}
+    .download:hover{background:#452c6f}
+    .home{display:flex;justify-content:center;align-items:center;gap:7px;width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:#563785;font-size:13px;font-weight:750}
+    .home:hover{background:var(--lavender);border-color:#cdbce4}
+    .kw{margin-top:16px;color:var(--muted);font-size:12px}
+    .kw span{display:inline-block;background:#f1edf6;border-radius:5px;padding:2px 8px;margin:3px 4px 0 0}
+    .others{margin-top:30px}
+    .others h2{margin:0 0 14px;font-size:17px;letter-spacing:-.02em}
+    .thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+    .thumb{display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);transition:border-color .2s,box-shadow .2s}
+    .thumb:hover{border-color:#cdbce4;box-shadow:0 7px 20px #35264d0b}
+    .thumb .art{aspect-ratio:2.08;position:relative;overflow:hidden;background:var(--preview);color:var(--art)}
+    .thumb .art svg{display:block;width:100%;height:100%}
+    .thumb .label{display:block;padding:8px 10px 9px;font-size:12.5px;font-weight:700}
+    .thumb .label small{display:block;font:11px Georgia,serif;color:var(--muted);font-weight:400}
+    .footer{margin-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+    .footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:70px}
+    .footer a:hover{color:var(--purple)}
+    @media(max-width:850px){.panel{grid-template-columns:1fr}.thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:560px){.wrap{width:calc(100% - 32px)}.top .wrap,.footer .wrap{min-height:58px}.panel{padding:15px;border-radius:17px;gap:18px}.thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:24px 0 34px}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="m14 6 4 4M4 20l4.5-1 11-11a1.4 1.4 0 0 0 0-2L18 4.5a1.4 1.4 0 0 0-2 0l-11 11L4 20Z"/><path d="M14 20h6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1Z"/></symbol>
+  </svg>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="index.html"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg></span>筆刷小室</a>
+      <a class="back" href="index.html"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>返回主頁</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="crumb" aria-label="麵包屑"><a href="index.html">筆刷資源庫</a><span aria-hidden="true">/</span><span id="crumb-name"></span></nav>
+
+    <section class="panel" aria-labelledby="brush-title">
+      <figure class="shot">
+        <img id="shot" src="" alt="">
+        <figcaption id="caption"></figcaption>
+      </figure>
+      <div class="info">
+        <div class="meta"><span class="tag" id="tag"></span><span class="format" id="format"></span></div>
+        <h1 id="brush-title"><span class="latin" id="latin"></span><span id="name"></span></h1>
+        <p class="intro" id="intro"></p>
+        <p class="best"><b>適合畫</b><span id="best"></span></p>
+        <div class="actions">
+          <a class="download" id="download" href="#"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span id="dl-text">下載筆刷</span></a>
+          <a class="home" href="index.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>返回主頁</a>
+        </div>
+        <p class="kw" id="kw"></p>
+      </div>
+    </section>
+
+    <section class="others" aria-labelledby="others-title" hidden>
+      <h2 id="others-title">其他筆刷</h2>
+      <div class="thumbs" id="thumbs"></div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="wrap"><span>筆刷小室 · The Brush Archive</span><a href="index.html">返回主頁 ↑</a></div></footer>
+
+  <script src="brushes.js"></script>
+  <script>
+    const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+    const params = new URLSearchParams(location.search);
+    const id = params.get('brush');
+    const brush = findBrush(id) || brushes[0];
+
+    document.title = `${brush.name}｜筆刷小室`;
+    document.querySelector('#crumb-name').textContent = brush.name;
+    document.querySelector('#name').textContent = brush.name;
+    document.querySelector('#latin').textContent = brush.english;
+    document.querySelector('#tag').textContent = brush.category;
+    document.querySelector('#format').textContent = brush.format;
+    document.querySelector('#intro').textContent = brush.intro;
+    document.querySelector('#best').textContent = brush.best;
+
+    const shot = document.querySelector('#shot');
+    shot.src = brush.preview;
+    shot.alt = `${brush.name}畫出來的效果`;
+    document.querySelector('#caption').textContent = `${brush.name} · 實際筆觸效果示意（粗細變化與疊加濃淡）`;
+
+    const dl = document.querySelector('#download');
+    dl.href = brush.url;
+    dl.download = `${brush.id}${brush.format}`;
+    dl.setAttribute('aria-label', `下載筆刷：${brush.name}`);
+    document.querySelector('#dl-text').textContent = `下載 ${brush.format} 筆刷檔`;
+
+    const kw = document.querySelector('#kw');
+    kw.append('關鍵字：');
+    for (const k of brush.keywords) {
+      const s = document.createElement('span');
+      s.textContent = k;
+      kw.append(s);
+    }
+
+    // 其他筆刷（排除目前這支）
+    const others = brushes.filter(b => b.id !== brush.id);
+    if (others.length) {
+      const box = document.querySelector('#thumbs');
+      document.querySelector('.others').hidden = false;
+      others.forEach((b, i) => {
+        const [bg, ink] = palettes[b.art] || palettes.wash;
+        const a = document.createElement('a');
+        a.className = 'thumb';
+        a.href = `detail.html?brush=${b.id}`;
+        a.style.setProperty('--preview', bg);
+        a.style.setProperty('--art', ink);
+        a.innerHTML = `<span class="art">${artwork(b.art, `t${i}`)}</span><span class="label">${b.name}<small>${b.english}</small></span>`;
+        box.append(a);
+      });
+    }
+  </script>
+</body>
+</html>

@@ -66,21 +66,7 @@
     .more{margin-top:auto;display:flex;justify-content:center;align-items:center;gap:6px;width:100%;min-height:37px;border:1px solid #e3daee;border-radius:8px;background:transparent;color:#563785;font-size:12px;font-weight:750}
     .more .icon{width:14px;height:14px;transition:transform .22s}
     .more:hover{background:#f8f4fc;border-color:#cdbce4}
-    .card.open .more .icon{transform:rotate(90deg)}
-    .preview{border:0;padding:0;width:100%;font:inherit;cursor:pointer;text-align:left}
-    .detail{display:none;border-top:1px solid var(--line);background:#fcfaff;padding:18px 16px 20px}
-    .card.open{grid-column:1/-1;border-color:#cdbce4;box-shadow:0 7px 20px #35264d10;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr);grid-template-areas:"preview detail" "body detail";align-items:start}
-    .card.open .preview{grid-area:preview;aspect-ratio:auto;height:100%;min-height:180px}
-    .card.open .card-body{grid-area:body;padding-top:12px}
-    .card.open .detail{grid-area:detail;display:flex;flex-direction:column;gap:13px;border-top:0;border-left:1px solid var(--line);min-height:100%}
-    .detail-media{margin:0;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#fff}
-    .detail-media img{display:block;width:100%;height:auto}
-    .detail-media figcaption{padding:8px 11px 9px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
-    .detail-info{display:flex;flex-direction:column;gap:11px}
-    .detail-info p{margin:0;font-size:13.5px;line-height:1.75;color:#4a4356}
-    .best{background:var(--lavender);border-radius:9px;padding:10px 12px}
-    .best b{display:block;margin-bottom:3px;color:var(--purple);font:750 10px/1.5 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase}
-    .detail .download{margin-top:4px}
+    .preview{display:block;border:0;padding:0;width:100%;font:inherit;cursor:pointer;text-align:left}
     .empty{text-align:center;padding:42px 20px;border:1px dashed #cdbce4;border-radius:14px;color:var(--muted)}
     .empty p{margin-bottom:10px}
     .empty button{color:var(--purple);background:var(--lavender);border:0;border-radius:8px;padding:7px 13px}
@@ -97,7 +83,7 @@
     .guide-note a:hover{color:#3d2660}
     .footer{margin-top:34px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
     .toast{position:fixed;z-index:2;bottom:20px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 17px;background:var(--ink);color:white;border-radius:10px;font-size:13px;box-shadow:0 6px 20px #27233930}
-    @media(max-width:850px){.hero-art{right:-5%;width:59%}.hero-text{padding-left:31px;width:57%}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps li{display:block}.step-icon{margin-bottom:8px}.card.open{grid-template-columns:1fr;grid-template-areas:"preview" "body" "detail"}.card.open .detail{border-left:0;border-top:1px solid var(--line)}}
+    @media(max-width:850px){.hero-art{right:-5%;width:59%}.hero-text{padding-left:31px;width:57%}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps li{display:block}.step-icon{margin-bottom:8px}}
     @media(max-width:560px){.wrap{width:calc(100% - 32px)}.top .wrap,.footer .wrap{min-height:58px}.hero{margin-top:17px;min-height:0;display:block;border-radius:18px}.hero-text{width:100%;padding:28px 19px 20px}.hero p:not(.eyebrow){max-width:290px}.hero-art{position:relative;display:block;inset:auto;width:100%;height:145px;margin-top:-11px}.collection{padding:32px 0}.toolbar{align-items:flex-start;flex-direction:column;gap:8px}.grid{gap:12px}.card-body{padding:10px}.card h3{font-size:16px}.guide{padding:20px 15px}.steps{grid-template-columns:1fr;margin-top:16px;gap:8px}.steps li{display:flex}.step-icon{margin:0}}
     @media(max-width:365px){.grid{grid-template-columns:1fr}.preview{aspect-ratio:2.2}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
@@ -183,53 +169,8 @@
   <footer class="footer"><div class="wrap"><span>筆刷小室 · The Brush Archive</span><a href="#top">回到頂部 ↑</a></div></footer>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <script src="brushes.js"></script>
   <script>
-    const categories = ['全部', '水彩', '鉛筆素描', '漫畫網點', '植物印章', '其他'];
-    // 新增筆刷：複製一筆並更新欄位。把 url 換成正式筆刷檔的網址或相對路徑。
-    // art：卡片縮圖樣式；preview：畫出來的效果圖；intro：簡短介紹；best：適合畫什麼。
-    // url：指向 brushes/ 底下的真實筆刷檔（相對路徑）。留空則退回示範說明檔。
-    const brushes = [
-      { id: 'morning-wash', name: '晨霧水彩', english: 'Morning Mist Wash', category: '水彩', format: '.brush', keywords: ['淡彩', '暈染', '紫色', '水彩', '天空', 'watercolor', 'watercolour'], art: 'wash', url: 'brushes/morning-wash.brush', preview: 'brushes/previews/morning-wash.png',
-        intro: '筆尖柔軟、邊緣會沉澱出水彩特有的深色輪廓，輕壓淡、重壓濃，疊加時帶一點濕混效果。',
-        best: '風景暈染、淡彩插畫、背景色塊，以及帶霧氣的紫色天空。' },
-      { id: 'graphite', name: '石墨手稿', english: 'Soft Graphite', category: '鉛筆素描', format: '.brush', keywords: ['鉛筆', '素描', '線稿', '速寫', '打稿', 'pencil', 'sketch'], art: 'graphite', url: 'brushes/graphite.brush', preview: 'brushes/previews/graphite.png',
-        intro: '顆粒感明顯的鉛筆筆觸，輕壓出淺灰、重壓出深色石墨，自帶隨機抖動，像真的畫在紙上。',
-        best: '人物線稿、速寫打稿、陰影排線與手繪感草圖。' },
-      { id: 'halftone', name: '復古漫畫網點', english: 'Retro Halftone', category: '漫畫網點', format: '.brush', keywords: ['漫畫', '點陣', '印刷', '復古', '灰階', 'comic', 'dots'], art: 'dots', url: 'brushes/halftone.brush', preview: 'brushes/previews/halftone.png',
-        intro: '一格一格的清晰圓點，間距固定、不隨壓力變形，重疊塗抹會自然加深濃度。',
-        best: '漫畫印刷質感、復古海報、灰階漸層與網底效果。' },
-      { id: 'fern', name: '林間蕨葉', english: 'Woodland Fern', category: '植物印章', format: '.brush', keywords: ['葉子', '植栽', '植物', '蕨類', '印章', 'botanical', 'stamp'], art: 'fern', url: 'brushes/fern.brush', preview: 'brushes/previews/fern.png',
-        intro: '印章型筆刷，輕點一下就蓋出一片蕨葉剪影，隨機旋轉與散佈讓排列不像制圖。',
-        best: '植物插畫、圖框裝飾、森林場景與手帳拼貼。' },
-      { id: 'peach-bloom', name: '蜜桃暈染', english: 'Peach Bloom', category: '水彩', format: '.brush', keywords: ['暖色', '橘色', '暈染', '腮紅', '光暈', 'watercolor', 'watercolour'], art: 'peach', url: 'brushes/peach-bloom.brush', preview: 'brushes/previews/peach-bloom.png',
-        intro: '比晨霧更柔順的圓形暈開，壓力控制大小與濃淡，邊緣沒有沉澱，過渡非常平滑。',
-        best: '腮紅暈染、暖色系背景、花瓣與夢幻光暈。' },
-      { id: 'paper-grain', name: '柔光紙紋', english: 'Soft Paper Grain', category: '其他', format: '.brush', keywords: ['紙張', '紋理', '顆粒', '底紋', '質感', 'texture', 'paper'], art: 'grain', url: 'brushes/paper-grain.brush', preview: 'brushes/previews/paper-grain.png',
-        intro: '細緻顆粒的面狀筆刷，以散佈方式鋪出紙張紋理，反覆疊加也不會結塊。',
-        best: '紙張底紋、顆粒質感、插畫上色前的打底。' },
-    ];
-
-    const palettes = {
-      wash: ['#eae0f2', '#644586', '#efe4f6'],
-      graphite: ['#e9e5de', '#514d49', '#eeeae3'],
-      dots: ['#f1dfe8', '#893c62', '#f7e3ed'],
-      fern: ['#e1e9db', '#3e6247', '#e8f0e1'],
-      peach: ['#f4e2d5', '#914d36', '#f8e9df'],
-      grain: ['#e8e1f1', '#5f4f82', '#efe9f7'],
-    };
-    const ellipse = (x,y,rx,ry,opacity) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" opacity="${opacity}"/>`;
-    const leaf = (x,y,angle,scale) => `<path transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})" d="M0 0C9-16 26-20 41-11 31 0 16 5 0 0Z"/>`;
-    function artwork(art, n) {
-      const rough = `rough-${n}`, dot = `dot-${n}`;
-      const wash = `<g transform="rotate(-14 180 83)" filter="url(#${rough})">${[[166,88,95,29,.27],[201,70,68,27,.27],[175,90,74,34,.26],[212,87,57,27,.22],[150,85,64,17,.37],[190,69,78,13,.22],[164,103,67,9,.18]].map(args => ellipse(...args)).join('')}</g>`;
-      const pencil = `<g stroke="currentColor" fill="none" stroke-linecap="round" filter="url(#${rough})">${Array.from({length:26},(_,i) => `<path d="M${91+i*4} ${125-Math.sin(i*.2)*10} q${13-i*.6} ${-26-i%4*3} ${40+i%5*3} ${-76+i*.85}" opacity="${.24+i%5*.12}" stroke-width="${.55+i%4*.31}"/>`).join('')}<path d="M107 112q40-24 160-55M130 121q51-28 105-36M112 96q64-23 139-40" opacity=".44"/></g>`;
-      const dots = `<g transform="rotate(-13 180 80)"><rect x="82" y="36" width="207" height="90" rx="45" fill="url(#${dot})"/><ellipse cx="193" cy="81" rx="87" ry="41" fill="none" stroke="currentColor" stroke-dasharray="1 5" opacity=".6"/><path d="M99 66h155M112 106h160" stroke="currentColor" stroke-width=".6" opacity=".22"/></g>`;
-      const fern = `<g transform="rotate(18 180 85)"><path d="M145 152Q168 80 216 20M181 135q28-35 65-45" stroke="currentColor" fill="none" stroke-width="1.7"/>${Array.from({length:8},(_,i) => leaf(151+i*7,137-i*14,-20-i*3,1.14-i*.105)+leaf(151+i*7,135-i*14,197+i*3,1.02-i*.092)).join('')}${leaf(207,31,-46,.45)}${leaf(201,113,-26,.61)}${leaf(209,107,220,.53)}${leaf(224,99,-25,.50)}${leaf(232,96,219,.37)}</g>`;
-      const peach = `<g filter="url(#${rough})">${[[150,82,48,36,.23],[190,85,61,42,.25],[212,78,52,33,.22],[172,63,50,21,.18],[199,91,40,25,.31],[158,97,31,24,.16],[228,59,28,17,.2]].map(args => ellipse(...args)).join('')}</g><g opacity=".36">${ellipse(107,70,2,2,1)}${ellipse(267,106,3,3,1)}${ellipse(277,96,1.5,1.5,1)}${ellipse(91,100,2,2,1)}</g>`;
-      const grain = `<g transform="rotate(-12 180 81)" filter="url(#${rough})"><path d="M90 45q88-17 185 0v78q-91 18-185-2Z" opacity=".25"/><path d="M96 42q88-13 178 1v77q-93 15-178-3Z" fill="url(#${dot})"/><path d="M112 58q72-14 143-9m-150 51q79 12 157-6m-148 16q82 7 147-7" stroke="currentColor" opacity=".35" fill="none"/></g>`;
-      return `<svg viewBox="0 0 360 164" aria-hidden="true"><defs><filter id="${rough}" x="-20%" y="-30%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".12 .24" numOctaves="3" seed="7" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="${art === 'graphite' ? 3 : 11}"/></filter><pattern id="${dot}" width="${art === 'grain' ? 4 : 9}" height="${art === 'grain' ? 5 : 9}" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="${art === 'grain' ? .6 : 2.5}" fill="currentColor" opacity=".65"/></pattern></defs><g fill="currentColor">${({wash,graphite:pencil,dots,fern,peach,grain})[art] || wash}</g></svg>`;
-    }
-
     const search = document.querySelector('#search');
     const filters = document.querySelector('#filters');
     const grid = document.querySelector('#grid');
@@ -257,11 +198,9 @@
       card.style.setProperty('--art', ink);
       card.style.setProperty('--badge', badge);
 
-      const detailId = `detail-${brush.id}`;
-      const preview = element('button','preview');
-      preview.type = 'button';
-      preview.setAttribute('aria-expanded','false');
-      preview.setAttribute('aria-controls', detailId);
+      const href = `detail.html?brush=${brush.id}`;
+      const preview = element('a','preview');
+      preview.href = href;
       preview.setAttribute('aria-label', `查看${brush.name}的效果與介紹`);
       if (brush.image) {
         const image = element('img');
@@ -279,73 +218,12 @@
       const body = element('div','card-body');
       const meta = element('div','meta');
       meta.append(element('span','tag',brush.category),element('span','format',brush.format));
-      const more = element('button','more');
-      more.type = 'button';
+      const more = element('a','more');
+      more.href = href;
       more.innerHTML = `${icon('arrow')} 看效果與介紹`;
-      more.setAttribute('aria-expanded','false');
-      more.setAttribute('aria-controls', detailId);
       body.append(meta,element('h3','',brush.name),element('p','subtitle',brush.english),more);
 
-      // 詳情面板：實際筆觸效果圖 + 簡短介紹 + 適合畫什麼 + 下載
-      const detail = element('div','detail');
-      detail.id = detailId;
-      const media = element('figure','detail-media');
-      const shot = element('img');
-      shot.src = brush.preview;
-      shot.alt = `${brush.name}畫出來的效果`;
-      shot.loading = 'lazy';
-      media.append(shot, element('figcaption','',`${brush.name} · 實際筆觸效果示意（粗細變化與疊加濃淡）`));
-      const info = element('div','detail-info');
-      info.append(element('p','',brush.intro));
-      const best = element('p','best');
-      best.append(element('b','','適合畫'), document.createTextNode(brush.best));
-      info.append(best);
-      const download = element('a','download');
-      download.innerHTML = `${icon('download')} 下載 ${brush.format} 筆刷檔`;
-      download.setAttribute('aria-label',`下載筆刷：${brush.name}${brush.url ? '' : '（示範說明檔）'}`);
-      if (brush.url) {
-        download.href = brush.url;
-        download.download = `${brush.id}${brush.format}`;
-      } else {
-        download.href = `data:text/plain;charset=utf-8,${encodeURIComponent(`筆刷小室｜${brush.name}\n分類：${brush.category}\n正式筆刷格式：${brush.format}\n\n這是示範用的說明檔，不是可匯入 Procreate 的筆刷。\n`)}`;
-        download.download = `${brush.id}-demo.txt`;
-        download.addEventListener('click', () => {
-          window.clearTimeout(toastTimeout);
-          toast.hidden = false;
-          toast.textContent = '這是示範下載：.txt 說明檔無法匯入 Procreate。';
-          toastTimeout = window.setTimeout(() => { toast.hidden = true; }, 4800);
-        });
-      }
-      info.append(download);
-      detail.append(media, info);
-
-      const setOpen = open => {
-        card.classList.toggle('open', open);
-        preview.setAttribute('aria-expanded', String(open));
-        more.setAttribute('aria-expanded', String(open));
-        more.innerHTML = `${icon('arrow')} ${open ? '收合' : '看效果與介紹'}`;
-      };
-      // 展開時收起其他卡片，維持版面整齊
-      const collapseOthers = () => {
-        for (const other of cards) {
-          if (other !== card && other.classList.contains('open')) {
-            other.classList.remove('open');
-            other.querySelector('.preview').setAttribute('aria-expanded','false');
-            const b = other.querySelector('.more');
-            b.setAttribute('aria-expanded','false');
-            b.innerHTML = `${icon('arrow')} 看效果與介紹`;
-          }
-        }
-      };
-      const onToggle = () => {
-        const next = !card.classList.contains('open');
-        if (next) collapseOthers();
-        setOpen(next);
-      };
-      preview.addEventListener('click', onToggle);
-      more.addEventListener('click', onToggle);
-
-      card.append(preview,body,detail);
+      card.append(preview,body);
       return card;
     }
 
