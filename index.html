@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f8f3">
+  <title>Procreate 筆刷資源庫｜筆刷小室</title>
+  <style>
+    :root{color-scheme:light;--paper:#f9f8f3;--card:#fffefb;--ink:#272339;--muted:#625d6b;--purple:#64469c;--lavender:#efe8f8;--line:#e8e3e0}
+    *,*::before,*::after{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+    button,input,a{-webkit-tap-highlight-color:transparent}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    a{color:inherit;text-decoration:none}
+    :focus-visible{outline:2px solid var(--purple);outline-offset:4px}
+    [hidden]{display:none!important}
+    .wrap{width:min(1120px,calc(100% - 64px));margin-inline:auto}
+    .icon{width:18px;height:18px;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+    .top{border-bottom:1px solid var(--line)}
+    .top .wrap,.footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:70px}
+    .brand{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:750;letter-spacing:.08em}
+    .brand-mark{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:var(--ink);color:white}
+    .top-link{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;font-weight:650;white-space:nowrap}
+    .top-link:hover,.footer a:hover{color:var(--purple)}
+    .hero{position:relative;isolation:isolate;overflow:hidden;margin-top:32px;min-height:336px;display:flex;align-items:center;background:#ede6f6;border:1px solid #e8dff2;border-radius:25px}
+    .hero-text{position:relative;z-index:1;padding:44px 0 45px 52px;width:54%}
+    .eyebrow{margin:0;color:var(--purple);font:750 10px/1.5 system-ui,sans-serif;letter-spacing:.23em;text-transform:uppercase}
+    .hero .eyebrow{display:flex;align-items:center;gap:8px}
+    .hero .eyebrow .icon{width:14px;height:14px}
+    h1,h2,h3,p{margin-top:0}
+    h1{margin:15px 0 12px;font-size:clamp(36px,4.4vw,62px);line-height:1.12;letter-spacing:-.045em}
+    h1 .latin{display:block;font:italic 500 1.14em/.98 Georgia,serif;letter-spacing:-.06em;color:#4e3278;margin-bottom:7px}
+    .hero p:not(.eyebrow){margin:0 0 23px;color:#514460;font-size:14px}
+    .search{height:50px;width:min(392px,100%);background:#fffefc;border:1px solid #ded3e9;border-radius:11px;display:flex;align-items:center;gap:10px;padding:0 13px;color:var(--purple);box-shadow:0 3px 8px #38244e0a}
+    .search:focus-within{outline:2px solid var(--purple);outline-offset:2px}
+    .search input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);outline:none;font-size:14px}
+    .search input::placeholder{color:#72677c}
+    .search input::-webkit-search-cancel-button{display:none}
+    .clear{display:grid;place-items:center;border:0;border-radius:5px;background:var(--lavender);color:var(--purple);padding:3px}
+    .hero-art{position:absolute;right:0;top:0;width:53%;height:100%;pointer-events:none}
+    .collection{padding:47px 0 52px}
+    h2{margin:4px 0 0;font-size:31px;line-height:1.25;letter-spacing:-.045em}
+    .section-head{margin-bottom:20px}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px}
+    .filters{display:flex;flex-wrap:wrap;gap:8px}
+    .filter{background:transparent;border:1px solid #ded8e1;border-radius:40px;padding:6px 15px;color:#54495e;font-size:13px;font-weight:650;white-space:nowrap}
+    .filter:hover{background:var(--lavender)}
+    .filter[aria-pressed=true]{color:#fff;background:#513582;border-color:#513582}
+    .count{color:var(--muted);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+    .card{min-width:0;display:flex;flex-direction:column;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:15px;transition:border-color .2s,box-shadow .2s}
+    .card:hover{border-color:#cdbce4;box-shadow:0 7px 20px #35264d0b}
+    .preview{height:auto;aspect-ratio:2.08;position:relative;overflow:hidden;background:var(--preview);color:var(--art)}
+    .preview svg{display:block;width:100%;height:100%}
+    .preview-index{position:absolute;top:12px;left:13px;border:1px solid currentColor;border-radius:4px;padding:1px 5px;font:650 9px/1.5 ui-monospace,monospace;letter-spacing:.06em;opacity:.86}
+    .card-body{display:flex;flex-direction:column;flex:1;padding:15px 16px 16px}
+    .meta{display:flex;align-items:center;gap:8px;margin-bottom:7px;color:var(--muted);font-size:11px}
+    .tag{background:var(--badge);color:var(--art);border-radius:5px;padding:2px 6px;font-weight:750}
+    .format{font:11px ui-monospace,monospace}
+    .card h3{margin:0;font-size:18px;line-height:1.35}
+    .subtitle{margin:3px 0 13px;font:12px/1.45 Georgia,serif;color:var(--muted);letter-spacing:.025em}
+    .download{margin-top:auto;display:flex;justify-content:center;align-items:center;gap:7px;text-align:center;width:100%;min-height:37px;border:1px solid #e3daee;border-radius:8px;background:#f8f4fc;color:#563785;font-size:12px;font-weight:750}
+    .download .icon{width:15px;height:15px}
+    .download:hover{background:#ede3f7;border-color:#cdbce4}
+    .empty{text-align:center;padding:42px 20px;border:1px dashed #cdbce4;border-radius:14px;color:var(--muted)}
+    .empty p{margin-bottom:10px}
+    .empty button{color:var(--purple);background:var(--lavender);border:0;border-radius:8px;padding:7px 13px}
+    .guide{background:#f0ebf6;border:1px solid #e7deee;border-radius:21px;padding:29px 30px 27px;scroll-margin-top:20px}
+    .guide h2{font-size:26px}
+    .steps{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .steps li{background:#faf7fc;border:1px solid #e9e0ef;border-radius:11px;padding:14px;display:flex;align-items:flex-start;gap:11px}
+    .step-icon{width:33px;height:33px;display:grid;place-items:center;border-radius:9px;color:var(--purple);background:#eee6f7;flex:none}
+    .steps h3{font-size:14px;margin:0 0 3px}
+    .steps p{font-size:12px;color:var(--muted);margin:0}
+    .guide-note{margin:12px 0 0;color:var(--muted);font-size:12px}
+    .guide-note code{font:11px ui-monospace,monospace;background:#e6ddef;border-radius:4px;padding:1px 5px;color:#4e3278}
+    .guide-note a{color:var(--purple);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+    .guide-note a:hover{color:#3d2660}
+    .footer{margin-top:34px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+    .toast{position:fixed;z-index:2;bottom:20px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 17px;background:var(--ink);color:white;border-radius:10px;font-size:13px;box-shadow:0 6px 20px #27233930}
+    @media(max-width:850px){.hero-art{right:-5%;width:59%}.hero-text{padding-left:31px;width:57%}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps li{display:block}.step-icon{margin-bottom:8px}}
+    @media(max-width:560px){.wrap{width:calc(100% - 32px)}.top .wrap,.footer .wrap{min-height:58px}.hero{margin-top:17px;min-height:0;display:block;border-radius:18px}.hero-text{width:100%;padding:28px 19px 20px}.hero p:not(.eyebrow){max-width:290px}.hero-art{position:relative;display:block;inset:auto;width:100%;height:145px;margin-top:-11px}.collection{padding:32px 0}.toolbar{align-items:flex-start;flex-direction:column;gap:8px}.grid{gap:12px}.card-body{padding:10px}.card h3{font-size:16px}.guide{padding:20px 15px}.steps{grid-template-columns:1fr;margin-top:16px;gap:8px}.steps li{display:flex}.step-icon{margin:0}}
+    @media(max-width:365px){.grid{grid-template-columns:1fr}.preview{aspect-ratio:2.2}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+  </style>
+</head>
+<body id="top">
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="m14 6 4 4M4 20l4.5-1 11-11a1.4 1.4 0 0 0 0-2L18 4.5a1.4 1.4 0 0 0-2 0l-11 11L4 20Z"/><path d="M14 20h6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10Z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="i-brush" viewBox="0 0 24 24"><path d="M10 14 18 4a2 2 0 0 1 3 3l-9 9m-2-2c-3-1-5 1-5 3 0 1-1 2-2 3 3 1 8 0 9-4Z"/></symbol>
+  </svg>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="#top"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg></span>筆刷小室</a>
+      <a class="top-link" href="#import-guide">匯入教學 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-text">
+        <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg> The Brush Archive</p>
+        <h1 id="page-title"><span class="latin">Procreate</span>筆刷資源庫</h1>
+        <p>從淡彩、素描到細緻網點，為下一張畫找到合適的筆觸。</p>
+        <div class="search" role="search">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="search" type="search" aria-label="搜尋筆刷名稱或關鍵字" placeholder="搜尋筆刷名稱或關鍵字…" autocomplete="off">
+          <button class="clear" id="clear" type="button" aria-label="清除搜尋" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+      </div>
+      <svg class="hero-art" viewBox="0 0 580 330" role="img" aria-label="紫色筆觸與手繪星光">
+        <defs>
+          <pattern id="hero-dot" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="#71539e" opacity=".31"/></pattern>
+          <linearGradient id="wash" x1="0%" y1="100%" x2="100%" y2="0%"><stop stop-color="#997abf"/><stop offset=".52" stop-color="#684396"/><stop offset="1" stop-color="#9170b9"/></linearGradient>
+          <filter id="rough" x="-10%" y="-15%" width="120%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".08 .35" numOctaves="3" seed="12" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="13"/></filter>
+          <path id="stroke" d="M94 226C139 213 204 184 252 151c45-31 72-57 66-72-6-16-44-11-72 5-50 28-76 76-64 111 11 32 55 44 112 24 50-17 112-55 180-96"/>
+        </defs>
+        <path d="M96 28h437v268H96Z" fill="url(#hero-dot)" opacity=".8"/>
+        <circle cx="313" cy="164" r="126" fill="#e7dcf1" fill-opacity=".55" stroke="#ae98ca" stroke-dasharray="2 5"/>
+        <circle cx="313" cy="164" r="103" fill="none" stroke="#bca7d4" stroke-opacity=".7"/>
+        <g fill="none" stroke-linecap="round">
+          <use href="#stroke" stroke="url(#wash)" stroke-width="43" filter="url(#rough)" opacity=".68"/>
+          <use href="#stroke" stroke="url(#wash)" stroke-width="32" filter="url(#rough)" opacity=".75" transform="translate(1 3)"/>
+          <use href="#stroke" stroke="#452b72" stroke-width="15" filter="url(#rough)" opacity=".57" transform="translate(3 -1)"/>
+          <use href="#stroke" stroke="#e3caee" stroke-width="2" filter="url(#rough)" opacity=".72" transform="translate(-6 -6)"/>
+          <use href="#stroke" stroke="#cbb0e0" stroke-width="2" filter="url(#rough)" opacity=".7" transform="translate(3 10)"/>
+          <path d="M106 242c60-16 116-46 155-78m49 73c60-22 117-60 166-94M205 86c31-23 71-34 101-30" stroke="#7c59ab" stroke-width="1.3" opacity=".65"/>
+        </g>
+        <g stroke="#62458d" stroke-width="1.4" fill="#f6edf9">
+          <path d="M436 48q1 27 26 27-25 1-26 27-1-26-26-27 25 0 26-27Z"/>
+          <path d="M135 89q1 14 14 14-13 1-14 14-1-13-14-14 13 0 14-14Z"/>
+          <path d="M459 227q1 15 15 15-14 1-15 15-1-14-15-15 14 0 15-15Z"/>
+        </g>
+        <text x="344" y="284" font-family="Georgia,serif" font-style="italic" font-size="14" fill="#5f487e">Fig. 01 — A violet study</text>
+      </svg>
+    </section>
+
+    <section class="collection" aria-labelledby="collection-title">
+      <div class="section-head"><p class="eyebrow">01 / The collection</p><h2 id="collection-title">探索筆刷</h2></div>
+      <div class="toolbar">
+        <div class="filters" id="filters" role="group" aria-label="依分類篩選"></div>
+        <span class="count" id="count" role="status"></span>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty" hidden><p>沒有符合的筆刷。試試其他關鍵字或分類。</p><button type="button" id="reset">重設篩選</button></div>
+      <noscript>請啟用 JavaScript 以瀏覽及篩選筆刷。</noscript>
+    </section>
+
+    <section class="guide" id="import-guide" aria-labelledby="guide-title">
+      <p class="eyebrow">02 / Quick start</p><h2 id="guide-title">如何匯入 iPad Procreate</h2>
+      <ol class="steps">
+        <li><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></span><div><h3>01 · 下載筆刷</h3><p>用 iPad 下載正式的 .brushset 或 .brush 檔案。</p></div></li>
+        <li><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg></span><div><h3>02 · 開啟檔案</h3><p>在「檔案」App 找到下載的筆刷，點一下即可匯入 Procreate。</p></div></li>
+        <li><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-brush"/></svg></span><div><h3>03 · 開始畫畫</h3><p>開啟畫布，在筆刷庫找到新匯入的筆刷或筆刷組。</p></div></li>
+      </ol>
+      <p class="guide-note">本頁 6 支筆刷皆為可直接匯入的 <code>.brush</code> 真實檔案；也可<a id="set-download" href="brushes/brushroom-collection.brushset" download>一次下載 6 支合輯 .brushset</a>。</p>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap"><span>筆刷小室 · The Brush Archive</span><a href="#top">回到頂部 ↑</a></div></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const categories = ['全部', '水彩', '鉛筆素描', '漫畫網點', '植物印章', '其他'];
+    // 新增筆刷：複製一筆並更新欄位。把 url 換成正式筆刷檔的網址或相對路徑。
+    // art 可沿用下方樣式；image 可選填自訂預覽圖片的網址或相對路徑。
+    // url：指向 brushes/ 底下的真實筆刷檔（相對路徑）。留空則退回示範說明檔。
+    const brushes = [
+      { id: 'morning-wash', name: '晨霧水彩', english: 'Morning Mist Wash', category: '水彩', format: '.brush', keywords: ['淡彩', '暈染', '紫色', 'watercolor', 'watercolour'], art: 'wash', url: 'brushes/morning-wash.brush' },
+      { id: 'graphite', name: '石墨手稿', english: 'Soft Graphite', category: '鉛筆素描', format: '.brush', keywords: ['鉛筆', '素描', '線稿', 'pencil', 'sketch'], art: 'graphite', url: 'brushes/graphite.brush' },
+      { id: 'halftone', name: '復古漫畫網點', english: 'Retro Halftone', category: '漫畫網點', format: '.brush', keywords: ['漫畫', '點陣', '印刷', 'comic', 'dots'], art: 'dots', url: 'brushes/halftone.brush' },
+      { id: 'fern', name: '林間蕨葉', english: 'Woodland Fern', category: '植物印章', format: '.brush', keywords: ['葉子', '植栽', '植物', 'botanical', 'stamp'], art: 'fern', url: 'brushes/fern.brush' },
+      { id: 'peach-bloom', name: '蜜桃暈染', english: 'Peach Bloom', category: '水彩', format: '.brush', keywords: ['暖色', '橘色', '暈染', 'watercolor', 'watercolour'], art: 'peach', url: 'brushes/peach-bloom.brush' },
+      { id: 'paper-grain', name: '柔光紙紋', english: 'Soft Paper Grain', category: '其他', format: '.brush', keywords: ['紙張', '紋理', '顆粒', 'texture', 'paper'], art: 'grain', url: 'brushes/paper-grain.brush' },
+    ];
+
+    const palettes = {
+      wash: ['#eae0f2', '#644586', '#efe4f6'],
+      graphite: ['#e9e5de', '#514d49', '#eeeae3'],
+      dots: ['#f1dfe8', '#893c62', '#f7e3ed'],
+      fern: ['#e1e9db', '#3e6247', '#e8f0e1'],
+      peach: ['#f4e2d5', '#914d36', '#f8e9df'],
+      grain: ['#e8e1f1', '#5f4f82', '#efe9f7'],
+    };
+    const ellipse = (x,y,rx,ry,opacity) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" opacity="${opacity}"/>`;
+    const leaf = (x,y,angle,scale) => `<path transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})" d="M0 0C9-16 26-20 41-11 31 0 16 5 0 0Z"/>`;
+    function artwork(art, n) {
+      const rough = `rough-${n}`, dot = `dot-${n}`;
+      const wash = `<g transform="rotate(-14 180 83)" filter="url(#${rough})">${[[166,88,95,29,.27],[201,70,68,27,.27],[175,90,74,34,.26],[212,87,57,27,.22],[150,85,64,17,.37],[190,69,78,13,.22],[164,103,67,9,.18]].map(args => ellipse(...args)).join('')}</g>`;
+      const pencil = `<g stroke="currentColor" fill="none" stroke-linecap="round" filter="url(#${rough})">${Array.from({length:26},(_,i) => `<path d="M${91+i*4} ${125-Math.sin(i*.2)*10} q${13-i*.6} ${-26-i%4*3} ${40+i%5*3} ${-76+i*.85}" opacity="${.24+i%5*.12}" stroke-width="${.55+i%4*.31}"/>`).join('')}<path d="M107 112q40-24 160-55M130 121q51-28 105-36M112 96q64-23 139-40" opacity=".44"/></g>`;
+      const dots = `<g transform="rotate(-13 180 80)"><rect x="82" y="36" width="207" height="90" rx="45" fill="url(#${dot})"/><ellipse cx="193" cy="81" rx="87" ry="41" fill="none" stroke="currentColor" stroke-dasharray="1 5" opacity=".6"/><path d="M99 66h155M112 106h160" stroke="currentColor" stroke-width=".6" opacity=".22"/></g>`;
+      const fern = `<g transform="rotate(18 180 85)"><path d="M145 152Q168 80 216 20M181 135q28-35 65-45" stroke="currentColor" fill="none" stroke-width="1.7"/>${Array.from({length:8},(_,i) => leaf(151+i*7,137-i*14,-20-i*3,1.14-i*.105)+leaf(151+i*7,135-i*14,197+i*3,1.02-i*.092)).join('')}${leaf(207,31,-46,.45)}${leaf(201,113,-26,.61)}${leaf(209,107,220,.53)}${leaf(224,99,-25,.50)}${leaf(232,96,219,.37)}</g>`;
+      const peach = `<g filter="url(#${rough})">${[[150,82,48,36,.23],[190,85,61,42,.25],[212,78,52,33,.22],[172,63,50,21,.18],[199,91,40,25,.31],[158,97,31,24,.16],[228,59,28,17,.2]].map(args => ellipse(...args)).join('')}</g><g opacity=".36">${ellipse(107,70,2,2,1)}${ellipse(267,106,3,3,1)}${ellipse(277,96,1.5,1.5,1)}${ellipse(91,100,2,2,1)}</g>`;
+      const grain = `<g transform="rotate(-12 180 81)" filter="url(#${rough})"><path d="M90 45q88-17 185 0v78q-91 18-185-2Z" opacity=".25"/><path d="M96 42q88-13 178 1v77q-93 15-178-3Z" fill="url(#${dot})"/><path d="M112 58q72-14 143-9m-150 51q79 12 157-6m-148 16q82 7 147-7" stroke="currentColor" opacity=".35" fill="none"/></g>`;
+      return `<svg viewBox="0 0 360 164" aria-hidden="true"><defs><filter id="${rough}" x="-20%" y="-30%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".12 .24" numOctaves="3" seed="7" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="${art === 'graphite' ? 3 : 11}"/></filter><pattern id="${dot}" width="${art === 'grain' ? 4 : 9}" height="${art === 'grain' ? 5 : 9}" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="${art === 'grain' ? .6 : 2.5}" fill="currentColor" opacity=".65"/></pattern></defs><g fill="currentColor">${({wash,graphite:pencil,dots,fern,peach,grain})[art] || wash}</g></svg>`;
+    }
+
+    const search = document.querySelector('#search');
+    const filters = document.querySelector('#filters');
+    const grid = document.querySelector('#grid');
+    const count = document.querySelector('#count');
+    const empty = document.querySelector('#empty');
+    const clear = document.querySelector('#clear');
+    const toast = document.querySelector('#toast');
+    let category = '全部';
+    let toastTimeout;
+    toast.hidden = true;
+
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    }
+    const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+    const normalize = text => text.normalize('NFKC').toLowerCase().trim();
+
+    function makeCard(brush, index) {
+      const card = element('article','card');
+      const [bg, ink, badge] = palettes[brush.art] || palettes.wash;
+      card.style.setProperty('--preview', bg);
+      card.style.setProperty('--art', ink);
+      card.style.setProperty('--badge', badge);
+      const preview = element('div','preview');
+      if (brush.image) {
+        const image = element('img');
+        image.src = brush.image;
+        image.alt = `${brush.name}預覽`;
+        image.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
+        preview.append(image);
+      } else {
+        preview.innerHTML = artwork(brush.art, index);
+      }
+      const number = element('span','preview-index',String(index + 1).padStart(2,'0'));
+      number.setAttribute('aria-hidden','true');
+      preview.append(number);
+      const body = element('div','card-body');
+      const meta = element('div','meta');
+      meta.append(element('span','tag',brush.category),element('span','format',brush.format));
+      const download = element('a','download');
+      download.innerHTML = `${icon('download')} 下載筆刷`;
+      download.setAttribute('aria-label',`下載筆刷：${brush.name}${brush.url ? '' : '（示範說明檔）'}`);
+      if (brush.url) {
+        download.href = brush.url;
+        download.download = `${brush.id}${brush.format}`;
+      } else {
+        download.href = `data:text/plain;charset=utf-8,${encodeURIComponent(`筆刷小室｜${brush.name}\n分類：${brush.category}\n正式筆刷格式：${brush.format}\n\n這是示範用的說明檔，不是可匯入 Procreate 的筆刷。\n`)}`;
+        download.download = `${brush.id}-demo.txt`;
+        download.addEventListener('click', () => {
+          window.clearTimeout(toastTimeout);
+          toast.hidden = false;
+          toast.textContent = '這是示範下載：.txt 說明檔無法匯入 Procreate。';
+          toastTimeout = window.setTimeout(() => { toast.hidden = true; }, 4800);
+        });
+      }
+      body.append(meta,element('h3','',brush.name),element('p','subtitle',brush.english),download);
+      card.append(preview,body);
+      return card;
+    }
+
+    for (const name of categories) {
+      const button = element('button','filter',name);
+      button.type = 'button';
+      button.dataset.category = name;
+      button.addEventListener('click', () => { category = name; render(); });
+      filters.append(button);
+    }
+    const cards = brushes.map(makeCard);
+    grid.append(...cards);
+    function render() {
+      const terms = normalize(search.value).split(/\s+/).filter(Boolean);
+      let matches = 0;
+      brushes.forEach((brush, index) => {
+        const haystack = normalize([brush.name,brush.english,brush.category,brush.format,...brush.keywords].join(' '));
+        const visible = (category === '全部' || brush.category === category) && terms.every(term => haystack.includes(term));
+        cards[index].hidden = !visible;
+        if (visible) matches++;
+      });
+      for (const button of filters.children) button.setAttribute('aria-pressed', String(button.dataset.category === category));
+      count.textContent = `共 ${matches} 款筆刷`;
+      empty.hidden = matches !== 0;
+      grid.hidden = matches === 0;
+      clear.hidden = !search.value;
+    }
+    search.addEventListener('input',render);
+    clear.addEventListener('click',() => { search.value = ''; render(); search.focus(); });
+    document.querySelector('#reset').addEventListener('click',() => { category = '全部'; search.value = ''; render(); search.focus(); });
+    render();
+  </script>
+</body>
+</html>
