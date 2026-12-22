@@ -192,6 +192,9 @@
         <button class="control" id="compare-reset" type="button">清空</button>
       </div>
       <div class="grid" id="grid"></div>
+      <div class="results-more" id="results-more" hidden>
+        <button class="control" id="view-all" type="button" aria-controls="grid">查看全部</button>
+      </div>
       <div class="empty" id="empty" hidden><p>沒有符合的筆刷。試試其他關鍵字或分類。</p><button type="button" id="reset">重設篩選</button></div>
       <noscript>請啟用 JavaScript 以瀏覽及篩選筆刷。</noscript>
     </section>
@@ -231,6 +234,8 @@
     const search = document.querySelector('#search');
     const filters = document.querySelector('#filters');
     const grid = document.querySelector('#grid');
+    const resultsMore = document.querySelector('#results-more');
+    const viewAll = document.querySelector('#view-all');
     const count = document.querySelector('#count');
     const empty = document.querySelector('#empty');
     const clear = document.querySelector('#clear');
@@ -247,6 +252,8 @@
     const storedComparison = prefs.get('compare', []);
     const comparison = new Set(Array.isArray(storedComparison) ? storedComparison.filter(id => findBrush(id)).slice(0,3) : []);
     let category = '全部', onlySaved = false;
+    const initialResultLimit = 12;
+    let showAll = false, matchedIndices = [], browseState = '';
     let toastTimeout;
     toast.hidden = true;
 
@@ -323,7 +330,9 @@
       button.dataset.category = name;
       const total = name === '全部' ? brushes.length : brushes.filter(b => b.category === name).length;
       button.textContent = `${name} ${total}`;
-      button.addEventListener('click', () => { category = name; render(); });
+      button.addEventListener('click', () => {
+        if (category !== name) { category = name; renderLimited(); }
+      });
       filters.append(button);
     }
 
@@ -408,6 +417,7 @@
       name: brushes.map((_, i) => i).sort((a,b) => brushes[a].english.localeCompare(brushes[b].english, 'en')),
     };
     function readState() {
+      showAll = false;
       const query = new URLSearchParams(location.search);
       const cat = brushsets.find(s => s.slug === query.get('cat'))?.name ?? query.get('cat');
       category = categories.includes(cat) ? cat : '全部';
@@ -424,53 +434,72 @@
       if (sort.value !== 'default') query.set('sort', sort.value);
       if (onlySaved) query.set('saved', '1');
       if (edition.value) query.set('edition', edition.value);
-      const state = query.toString();
+      browseState = query.toString();
       if (updateUrl) {
-        try { history.replaceState(null, '', `${location.pathname}${state ? '?' + state : ''}${location.hash}`); }
+        try { history.replaceState(null, '', `${location.pathname}${browseState ? '?' + browseState : ''}${location.hash}`); }
         catch { /* Local file previews may restrict URL changes. */ }
       }
       const terms = normalize(search.value).split(/\s+/).filter(Boolean);
-      let matches = 0;
-      brushes.forEach((brush, index) => {
-        const visible = (!onlySaved || favorites.has(brush.id)) && (!edition.value || brush.release === edition.value) &&
+      matchedIndices = orders[sort.value].filter(index => {
+        const brush = brushes[index];
+        return (!onlySaved || favorites.has(brush.id)) && (!edition.value || brush.release === edition.value) &&
           (category === '全部' || brush.category === category) && terms.every(term => haystacks[index].includes(term));
+      });
+      const matches = matchedIndices.length;
+      const visibleIndices = new Set(showAll ? matchedIndices : matchedIndices.slice(0,initialResultLimit));
+      brushes.forEach((brush, index) => {
         const card = cards[index];
-        card.hidden = !visible;
-        if (!visible) return;
-        matches++;
+        card.hidden = !visibleIndices.has(index);
+        if (card.hidden) return;
         const image = card.querySelector('.card-sample');
         const folder = view.value === 'tip' ? 'tips' : 'thumbs';
         const src = `brushes/${folder}/${brush.id}.webp?v=2`;
         if (image.getAttribute('src') !== src) image.src = src;
-        const href = `detail.html?brush=${brush.id}${state ? '&' + state : ''}`;
+        const href = detailHref(brush);
         card.querySelector('.preview').href = card.querySelector('.more').href = href;
       });
       for (const button of filters.children) button.setAttribute('aria-pressed', String(button.dataset.category === category));
       saved.setAttribute('aria-pressed', String(onlySaved));
       surprise.disabled = matches === 0;
-      count.textContent = `共 ${matches} 款筆刷`;
+      resultsMore.hidden = showAll || matches <= initialResultLimit;
+      viewAll.textContent = `查看全部（${matches} 款）`;
+      count.textContent = resultsMore.hidden ? `共 ${matches} 款筆刷` : `先顯示 ${visibleIndices.size}／${matches} 款`;
       empty.querySelector('p').textContent = onlySaved && !favorites.size ? '還沒有收藏。按下筆刷卡片上的「收藏」即可加入。' : '沒有符合的筆刷。試試其他關鍵字或分類。';
       empty.hidden = matches !== 0;
       grid.hidden = matches === 0;
       clear.hidden = !search.value;
     }
+    function detailHref(brush) {
+      return `detail.html?brush=${brush.id}${browseState ? '&' + browseState : ''}`;
+    }
+    function renderLimited() {
+      showAll = false;
+      render();
+    }
     function reorder() { grid.append(...orders[sort.value].map(i => cards[i])); }
-    search.addEventListener('input',() => render());
-    clear.addEventListener('click',() => { search.value = ''; render(); search.focus(); });
-    document.querySelector('#reset').addEventListener('click',() => { category = '全部'; onlySaved = false; edition.value = ''; search.value = ''; render(); search.focus(); });
+    viewAll.addEventListener('click', () => {
+      const next = matchedIndices[initialResultLimit];
+      if (next === undefined) return;
+      showAll = true;
+      render(false);
+      cards[next].querySelector('.preview').focus();
+    });
+    search.addEventListener('input',renderLimited);
+    clear.addEventListener('click',() => { search.value = ''; renderLimited(); search.focus(); });
+    document.querySelector('#reset').addEventListener('click',() => { category = '全部'; onlySaved = false; edition.value = ''; search.value = ''; renderLimited(); search.focus(); });
     sort.addEventListener('change', () => { reorder(); render(); });
     view.addEventListener('change', () => { prefs.set('view', view.value); render(); });
-    saved.addEventListener('click', () => { onlySaved = !onlySaved; render(); });
-    edition.addEventListener('change', () => render());
+    saved.addEventListener('click', () => { onlySaved = !onlySaved; renderLimited(); });
+    edition.addEventListener('change', renderLimited);
     surprise.addEventListener('click', () => {
-      const visible = cards.filter(card => !card.hidden);
-      if (visible.length) location.href = visible[Math.floor(Math.random() * visible.length)].querySelector('.more').href;
+      const index = matchedIndices[Math.floor(Math.random() * matchedIndices.length)];
+      if (index !== undefined) location.href = detailHref(brushes[index]);
     });
     document.addEventListener('keydown', e => {
       if (e.key === '/' && !compareDialog.open && !e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input, select, textarea, [contenteditable]')) {
         e.preventDefault(); search.focus();
       } else if (e.key === 'Escape' && e.target === search) {
-        search.value = ''; render();
+        search.value = ''; renderLimited();
       }
     });
     const storedView = prefs.get('view', 'sample');

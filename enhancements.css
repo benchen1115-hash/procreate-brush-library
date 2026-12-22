@@ -5,6 +5,8 @@
 .hero #page-title .latin{font-size:1.5em}
 .top-tools{justify-content:flex-end;padding-block:8px}
 .controls{margin:0 0 14px}
+.results-more{display:flex;justify-content:center;margin-top:18px}
+.results-more .control{min-height:44px;padding:8px 18px;font-weight:750;color:var(--purple)}
 .control{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:36px;padding:4px 9px}
 button.control,select.control{cursor:pointer}
 .control:hover,.control[aria-pressed=true]{border-color:var(--purple);color:var(--purple)}
