@@ -208,11 +208,31 @@ for (const [id,name,english,category,art,words,intro,best] of studioBrushes) {
     url:`brushes/${id}.brush`,preview:`brushes/previews/${id}.png`});
 }
 
+const labBrushes = [
+  ['sponge-wash','海綿拓染','Sponge Wash','水彩','wash','海綿 渲染 孔隙 watercolor','像海綿拓印的水彩，有不規則的孔隙與斑駁塊面。','苔蘚、斑駁牆面和大面積不均勻鋪色。'],
+  ['glow-ring','逆光暈環','Backlit Halo','水彩','wave','光圈 暈環 水圈 halo','細環外有較淡的暈邊，中心留白。','逆光、肥皂泡、水面和光效插畫。'],
+  ['twin-lead','雙線素描','Twin Lead','鉛筆素描','graphite','雙線 素描 鉛筆 排線 pencil','兩個細芯上下分布，橫拉可並行，縱向則會重疊。','並行線條、速寫、排線和裝飾線。'],
+  ['graphite-rubbing','石墨拓擦','Graphite Rubbing','鉛筆素描','chalk','石墨 拓印 擦痕 顆粒 graphite','寬而柔的石墨筆面，夾雜深淺不一的紙齒。','暗部打底、鉛筆暈擦和素描紙紋。'],
+  ['exclaim-stamp','驚嘆符印','Exclamation Stamp','漫畫網點','star','驚嘆號 表情 漫畫 exclamation','簡潔粗實的驚嘆號印章，下方帶圓鈍的點。','分鏡、手帳重點和貼紙。'],
+  ['comic-puff','漫畫煙團','Comic Puff','漫畫網點','stroke','煙團 雲朵 漫畫 puff','由一串弧線組成的空心煙團，帶兩道小尾線。','漫畫煙塵、思考線框與手繪符號。'],
+  ['maple-stamp','楓葉印','Maple Leaf','植物印章','leaf','楓葉 秋天 葉脈 maple','鋸齒葉緣和由葉柄放射的主葉脈。','秋季插畫、落葉、植物標本。'],
+  ['wheat-stamp','麥穗印','Wheat Stem','植物印章','fern','麥穗 麥粒 植物 wheat','麥粒交錯排列，末端有細長的芒。','田野風景、穀物包裝及手帳裝飾。'],
+  ['split-quill','飛白羽毛筆','Split Quill','其他','stroke','羽毛筆 飛白 手寫 書法 quill','斜尖筆面留出一道淺槽，轉向時線條粗細不同。','手寫字、斜筆掃線與古典裝飾。'],
+  ['dash-dot','長短虛線','Dash and Dot','其他','hatch','點畫線 虛線 長短 邊框 dash','長線與小圓點交替，蓋印或橫向拖曳可形成裝飾帶。','版面分隔、手帳裁切線與製圖練習。'],
+  ['leather-grain','皮革細紋','Leather Grain','其他','grain','皮革 皺紋 紋理 材質 leather','聚散不一的小塊紋路，較平滑區域留有細微顆粒。','皮革包、書封及材質練習。'],
+  ['hex-tile','六角磁磚','Hex Tile','其他','grid','磁磚 六角 蜂巢 格子 hex','規整的細邊六角格，可疊印成區塊紋樣。','場景地磚、拼貼和幾何裝飾。'],
+];
+for (const [id,name,english,category,art,words,intro,best] of labBrushes) {
+  brushes.push({id,name,english,category,art,keywords:words.split(' '),intro,best,format:'.brush',release:'lab',
+    url:`brushes/${id}.brush`,preview:`brushes/previews/${id}.png`});
+}
+
 // 合輯（.brushset）— 與 tools/make_brushes.py 產生的檔案對應
 const brushsets = [
   { file: 'brushroom-collection.brushset', slug: 'all', name: '全集合輯', count: brushes.length, note: '一次收齊所有筆刷', featured: true },
   { file: 'brushroom-starter.brushset', slug: 'starter', name: '入門十支', count: 10, note: '第一次試畫，從這組開始', featured: true },
-  { file: 'nib-studio.brushset', slug: 'studio', name: 'Nib 新作合輯', count: studioBrushes.length, note: '一次收齊這次新增的筆刷', featured: true },
+  { file: 'nib-lab.brushset', slug: 'lab', name: 'Nib 試畫合輯', count: labBrushes.length, note: '海綿、楓葉、飛白等本批新作', featured: true },
+  { file: 'nib-studio.brushset', slug: 'studio', name: 'Nib 新作合輯', count: studioBrushes.length, note: '水珠、漫畫印章與竹編紋' },
   { file: 'brushroom-watercolor.brushset', slug: 'watercolor', name: '水彩', note: '渲染、水痕與水粉' },
   { file: 'brushroom-pencil.brushset', slug: 'pencil', name: '鉛筆素描', note: '細線、粉彩與點描' },
   { file: 'brushroom-halftone.brushset', slug: 'halftone', name: '漫畫網點', note: '網點、閃電與集中線' },

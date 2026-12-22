@@ -32,6 +32,20 @@ button.control,select.control{cursor:pointer}
   .compare-column{scroll-snap-align:start}
 }
 .preview img,.thumb .art img{width:100%;height:100%;object-fit:cover;display:block}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.try-brush{margin:20px 0;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;scroll-margin-top:14px}
+.try-brush summary{cursor:pointer;font-weight:750;font-size:17px}
+.try-brush[open] summary{margin-bottom:8px;color:var(--purple)}
+.try-controls,.try-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.try-controls{margin:10px 0;padding:0;border:0;min-width:0}
+.try-controls label{display:inline-flex;align-items:center;gap:5px;font-size:13px}
+.try-controls input[type=color]{padding:3px;width:38px;cursor:pointer}
+.try-controls input[type=range]{width:95px;accent-color:var(--purple)}
+.try-controls output{min-width:36px;color:var(--muted);font-variant-numeric:tabular-nums}
+.try-brush canvas{display:block;width:100%;height:auto;aspect-ratio:2/1;border-radius:9px;outline:1px solid var(--line);background:#fff;cursor:crosshair}
+.try-brush canvas[aria-disabled=false]{touch-action:none}
+.try-brush #try-status{margin:6px 0 0}
+.try-open{font-weight:750}
 .thumb .art img{position:absolute;inset:0}
 .card .preview-index{background:var(--paper);color:var(--ink);border-color:var(--line);opacity:.95}
 .card[data-family=watercolor] .preview{border-bottom:3px solid #a88ac7}

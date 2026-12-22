@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f9f8f3">
   <link rel="icon" href="nib.svg?v=2" type="image/svg+xml">
-  <meta name="description" content="免費瀏覽 72 支 Procreate 筆刷與 8 個合輯。並排比較試筆圖、筆尖形狀和筆刷參數。">
+  <meta name="description" content="免費瀏覽 84 支 Procreate 筆刷與 9 個合輯。可在線上試畫，並排比較試筆圖、筆尖和筆刷參數。">
   <link rel="canonical" href="https://nib-brushes.pages.dev/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Nib">
   <meta property="og:title" content="Nib｜Procreate 筆刷資源庫">
-  <meta property="og:description" content="72 支筆刷、8 個免費合輯，還能並排比較筆觸與筆尖。">
+  <meta property="og:description" content="84 支筆刷與 9 個免費合輯，可以先在線上試畫，再挑喜歡的筆刷。">
   <meta property="og:url" content="https://nib-brushes.pages.dev/">
   <meta property="og:image" content="https://nib-brushes.pages.dev/brushes/share.jpg">
   <meta property="og:image:alt" content="水彩、星芒和植物印章的筆觸拼圖">
@@ -139,7 +139,7 @@
       <div class="hero-text">
         <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg> The Brush Archive</p>
         <h1 id="page-title"><span class="latin">Nib</span><span class="hero-subtitle">Procreate 筆刷資源庫</span></h1>
-        <p><span id="hero-total">72</span> 支筆刷，從水珠暈染到竹編紋。<a href="?edition=studio#collection">看這次的新作</a>，或挑幾支並排比較。</p>
+        <p><span id="hero-total">84</span> 支筆刷。<a href="?edition=lab#collection">看這次的新作</a>，或打開任一支筆刷的詳情頁，直接在線上試畫。</p>
         <div class="search" role="search">
           <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
           <input id="search" type="search" aria-label="搜尋筆刷名稱或關鍵字" placeholder="搜尋筆刷名稱或關鍵字…" autocomplete="off">
@@ -183,7 +183,7 @@
         <label>排序 <select class="control" id="sort"><option value="default">預設順序</option><option value="new">最新加入</option><option value="name">名稱（英文 A–Z）</option></select></label>
         <label>預覽 <select class="control" id="view"><option value="sample">筆觸試筆</option><option value="tip">筆尖形狀</option></select></label>
         <button class="control" id="saved" type="button" aria-pressed="false">只看收藏</button>
-        <button class="control" id="studio-only" type="button" aria-pressed="false">只看新作</button>
+        <label>批次 <select class="control" id="edition"><option value="">所有筆刷</option><option value="lab">本批新作</option><option value="studio">上批新作</option></select></label>
         <button class="control" id="surprise" type="button">隨機挑一支</button>
       </div>
       <div class="compare-bar" id="compare-bar" hidden>
@@ -238,7 +238,7 @@
     const sort = document.querySelector('#sort');
     const view = document.querySelector('#view');
     const saved = document.querySelector('#saved');
-    const studioOnly = document.querySelector('#studio-only');
+    const edition = document.querySelector('#edition');
     const surprise = document.querySelector('#surprise');
     const compareBar = document.querySelector('#compare-bar');
     const compareOpen = document.querySelector('#compare-open');
@@ -246,7 +246,7 @@
     const compareGrid = document.querySelector('#compare-grid');
     const storedComparison = prefs.get('compare', []);
     const comparison = new Set(Array.isArray(storedComparison) ? storedComparison.filter(id => findBrush(id)).slice(0,3) : []);
-    let category = '全部', onlySaved = false, onlyStudio = false;
+    let category = '全部', onlySaved = false;
     let toastTimeout;
     toast.hidden = true;
 
@@ -289,7 +289,7 @@
       const body = element('div','card-body');
       const meta = element('div','meta');
       meta.append(element('span','tag',brush.category),element('span','format',brush.format));
-      if (brush.release === 'studio') meta.append(element('span','new-tag','新作'));
+      if (brush.release === 'lab') meta.append(element('span','new-tag','新作'));
       const more = element('a','more');
       more.href = href;
       more.innerHTML = `${icon('arrow')} 看效果與介紹`;
@@ -399,7 +399,7 @@
     document.querySelector('#compare-reset').addEventListener('click', () => {
       comparison.clear();
       updateComparison();
-      studioOnly.focus();
+      edition.focus();
     });
     const haystacks = brushes.map(b => normalize([b.name,b.english,b.category,b.format,b.intro,b.best,...b.keywords].join(' ')));
     const orders = {
@@ -414,7 +414,8 @@
       search.value = query.get('q') ?? '';
       sort.value = Object.hasOwn(orders, query.get('sort')) ? query.get('sort') : 'default';
       onlySaved = query.get('saved') === '1';
-      onlyStudio = query.get('edition') === 'studio';
+      const batch = query.get('edition');
+      edition.value = batch === 'lab' || batch === 'studio' ? batch : '';
     }
     function render(updateUrl = true) {
       const query = new URLSearchParams();
@@ -422,7 +423,7 @@
       if (search.value.trim()) query.set('q', search.value.trim());
       if (sort.value !== 'default') query.set('sort', sort.value);
       if (onlySaved) query.set('saved', '1');
-      if (onlyStudio) query.set('edition', 'studio');
+      if (edition.value) query.set('edition', edition.value);
       const state = query.toString();
       if (updateUrl) {
         try { history.replaceState(null, '', `${location.pathname}${state ? '?' + state : ''}${location.hash}`); }
@@ -431,7 +432,7 @@
       const terms = normalize(search.value).split(/\s+/).filter(Boolean);
       let matches = 0;
       brushes.forEach((brush, index) => {
-        const visible = (!onlySaved || favorites.has(brush.id)) && (!onlyStudio || brush.release === 'studio') &&
+        const visible = (!onlySaved || favorites.has(brush.id)) && (!edition.value || brush.release === edition.value) &&
           (category === '全部' || brush.category === category) && terms.every(term => haystacks[index].includes(term));
         const card = cards[index];
         card.hidden = !visible;
@@ -446,7 +447,6 @@
       });
       for (const button of filters.children) button.setAttribute('aria-pressed', String(button.dataset.category === category));
       saved.setAttribute('aria-pressed', String(onlySaved));
-      studioOnly.setAttribute('aria-pressed', String(onlyStudio));
       surprise.disabled = matches === 0;
       count.textContent = `共 ${matches} 款筆刷`;
       empty.querySelector('p').textContent = onlySaved && !favorites.size ? '還沒有收藏。按下筆刷卡片上的「收藏」即可加入。' : '沒有符合的筆刷。試試其他關鍵字或分類。';
@@ -457,11 +457,11 @@
     function reorder() { grid.append(...orders[sort.value].map(i => cards[i])); }
     search.addEventListener('input',() => render());
     clear.addEventListener('click',() => { search.value = ''; render(); search.focus(); });
-    document.querySelector('#reset').addEventListener('click',() => { category = '全部'; onlySaved = onlyStudio = false; search.value = ''; render(); search.focus(); });
+    document.querySelector('#reset').addEventListener('click',() => { category = '全部'; onlySaved = false; edition.value = ''; search.value = ''; render(); search.focus(); });
     sort.addEventListener('change', () => { reorder(); render(); });
     view.addEventListener('change', () => { prefs.set('view', view.value); render(); });
     saved.addEventListener('click', () => { onlySaved = !onlySaved; render(); });
-    studioOnly.addEventListener('click', () => { onlyStudio = !onlyStudio; render(); });
+    edition.addEventListener('change', () => render());
     surprise.addEventListener('click', () => {
       const visible = cards.filter(card => !card.hidden);
       if (visible.length) location.href = visible[Math.floor(Math.random() * visible.length)].querySelector('.more').href;

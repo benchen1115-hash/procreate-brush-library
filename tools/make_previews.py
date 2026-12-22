@@ -152,6 +152,10 @@ STUDIES = {
     "ginkgo-stamp": "paired", "reed-stamp": "hero", "camellia-stamp": "constellation",
     "calligraphy-chisel": "scribble", "square-marker": "arc", "rough-burlap": "pattern",
     "checkerboard": "pattern", "bamboo-basketry": "pattern", "hand-stitches": "band",
+    "sponge-wash": "bloom", "glow-ring": "paired", "twin-lead": "arc",
+    "graphite-rubbing": "smudge", "exclaim-stamp": "hero", "comic-puff": "solo",
+    "maple-stamp": "paired", "wheat-stamp": "hero", "split-quill": "scribble",
+    "dash-dot": "band", "leather-grain": "pattern", "hex-tile": "pattern",
 }
 
 
@@ -382,6 +386,18 @@ STYLE: dict[str, dict] = {
     "checkerboard": dict(ink=(87,91,134),mode="tile",pitch=144,gain=.97),
     "bamboo-basketry": dict(ink=(133,103,55),mode="tile",pitch=188,gain=.88),
     "hand-stitches": dict(ink=(123,73,87),mode="tile",pitch=165,gain=.97),
+    "sponge-wash": dict(ink=(126,80,155),mottle=.40,edge=.37,gain=.55),
+    "glow-ring": dict(ink=(52,119,154),mode="scatter",count=8,lo=112,hi=195,edge=.45,gain=.91),
+    "twin-lead": dict(ink=(67,54,79),gain=.63),
+    "graphite-rubbing": dict(ink=(68,68,79),mottle=.39,gain=.49),
+    "exclaim-stamp": dict(ink=(199,88,44),mode="scatter",count=11,lo=100,hi=185,gain=.98),
+    "comic-puff": dict(ink=(84,92,130),mode="scatter",count=5,lo=155,hi=240,gain=.98),
+    "maple-stamp": dict(ink=(160,74,49),mode="scatter",count=9,lo=105,hi=205,gain=.98),
+    "wheat-stamp": dict(ink=(144,107,46),mode="scatter",count=9,lo=106,hi=210,gain=.98),
+    "split-quill": dict(ink=(58,54,116),gain=.79),
+    "dash-dot": dict(ink=(56,115,120),mode="tile",pitch=173,gain=.96),
+    "leather-grain": dict(ink=(107,64,40),mode="tile",pitch=182,mottle=.35,gain=.84),
+    "hex-tile": dict(ink=(57,106,87),mode="tile",pitch=184,gain=.94),
 }
 
 def make_web_assets(missing_only: bool = False) -> None:
@@ -389,15 +405,25 @@ def make_web_assets(missing_only: bool = False) -> None:
     thumbs.mkdir(exist_ok=True)
     tips = BRUSHES / "tips"
     tips.mkdir(exist_ok=True)
+    masks = BRUSHES / "masks"
+    masks.mkdir(exist_ok=True)
     for brush in sorted(BRUSHES.glob("*.brush")):
         thumb_path = thumbs / f"{brush.stem}.webp"
         tip_path = tips / f"{brush.stem}.webp"
-        if missing_only and thumb_path.exists() and tip_path.exists():
+        mask_path = masks / f"{brush.stem}.webp"
+        has_previews = missing_only and thumb_path.exists() and tip_path.exists()
+        if has_previews and mask_path.exists():
+            continue
+        tip = load_tip(brush)
+        if not missing_only or not mask_path.exists():
+            dab = Image.new("RGBA", (384, 384))
+            dab.putalpha(tip.resize(dab.size, Image.Resampling.LANCZOS))
+            dab.save(mask_path, format="WEBP", lossless=True, method=6)
+        if has_previews:
             continue
         cfg = STYLE[brush.stem]
         ink = cfg["ink"]
         paper = tuple(round(254*.92 + v*.08) for v in ink)
-        tip = load_tip(brush)
         spacing = load_spacing(brush)
         seed = zlib.crc32(brush.stem.encode())
         image = render(tip, spacing, paper, ink=ink, mottle=cfg.get("mottle", 0),

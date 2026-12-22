@@ -1014,7 +1014,114 @@ def shape_stitches(size, seed):
     ])
 
 
+def shape_sponge(size, seed):
+    r, theta = radial_grid(size)
+    coarse = smooth_noise(size,size,17,seed)
+    pores = smooth_noise(size,size,60,seed+1)
+    border = _ss((.81-r+.09*np.cos(5*theta)+.21*(coarse-.5))/.12)
+    return to_mask(border*_ss((.72*coarse+.60*pores-.36)/.48))
+
+
+def shape_glow_ring(size, seed):
+    r, theta = radial_grid(size)
+    ring = .70+.047*np.sin(7*theta)+.026*np.cos(13*theta)
+    sharp = np.exp(-((r-ring)/.028)**2)
+    halo = np.exp(-((r-ring)/.12)**2)
+    return to_mask(np.clip((.66*sharp+.37*halo)*(.72+.28*np.cos(theta+.4)**2),0,1))
+
+
+def shape_twin_lead(size, seed):
+    y,x = np.mgrid[0:size,0:size]/(size-1)*2-1
+    tip = _ss((.56-np.sqrt((x/.82)**2+((abs(y)-.29)/.46)**2))/.13)
+    return to_mask(tip*(.72+.28*fine_noise(size,size,seed)))
+
+
+def shape_graphite_rub(size, seed):
+    x,y = np.mgrid[0:size,0:size]/(size-1)*2-1
+    d = np.sqrt(((x+y*.23)/.65)**2+((y-x*.28)/.90)**2)
+    rough = smooth_noise(size,size,38,seed)
+    tooth = fine_noise(size,size,seed+7)
+    return to_mask(_ss((.92-d+.14*(rough-.5))/.4)*np.clip(.14+.75*rough+.51*tooth-.20,0,1))
+
+
+def shape_exclaim(size, seed):
+    return draw_stamp(size, [([(50,75),(50,81)],9)], [[(44,16),(56,16),(54,62),(47,62)]])
+
+
+def shape_comic_puff(size, seed):
+    t = np.linspace(0,math.tau,181)
+    r = 36+5*np.cos(7*t)+2.0*np.sin(4*t)
+    p = [(48+rad*math.cos(a),49+.82*rad*math.sin(a)) for a,rad in zip(t,r)]
+    return draw_stamp(size, [(p,2.5), ([(72,78),(76,86)],2), ([(82,74),(90,78)],2)])
+
+
+def shape_maple(size, seed):
+    half = [(50,6),(56,24),(65,19),(64,38),(84,24),(80,43),(95,45),
+            (79,58),(85,64),(60,73),(50,87)]
+    leaf = [*half, *((100-x,y) for x,y in reversed(half[1:-1]))]
+    image = draw_stamp(size, [([(50,73),(47,95)],1.3)], [leaf])
+    d = ImageDraw.Draw(image)
+    for x,y in ((50,16),(25,42),(77,41),(20,58),(80,58)):
+        d.line((size*.50,size*.79,size*x/100,size*y/100),fill=96,width=max(1,int(size*.006)))
+    return image
+
+
+def shape_wheat(size, seed):
+    strokes = [([(45,93),(49,66),(53,39),(54,14)],1.3)]
+    grains = []
+    for i in range(9):
+        y = 69-i*6
+        x = 51+(1 if i%2 else -1)*(8-i*.3)
+        sign = 1 if i%2 else -1
+        coords = []
+        for t in np.linspace(0,math.tau,32):
+            u,v = 5*math.cos(t),8.4*math.sin(t)
+            coords.append((x+u+.53*sign*v,y+v))
+        grains.append(coords)
+        strokes.append(([(x,y),(x+sign*6,y-14)],.65))
+    return draw_stamp(size, strokes, grains)
+
+
+def shape_quill(size, seed):
+    image = draw_stamp(size, [], [[(12,67),(63,26),(90,40),(30,73)]])
+    d = ImageDraw.Draw(image)
+    d.line((.12*size,.67*size,.61*size,.48*size),fill=70,width=max(1,int(.015*size)))
+    return image
+
+
+def shape_dash_dot(size, seed):
+    image = draw_stamp(size, [([(15,52),(36,52)],4.1), ([(59,52),(79,52)],4.1)])
+    d = ImageDraw.Draw(image)
+    for x in (.47,.88):
+        d.ellipse(((x-.018)*size,.502*size,(x+.018)*size,.538*size), fill=255)
+    return image
+
+
+def shape_leather(size, seed):
+    base = np.asarray(shape_cobble(size,seed), np.float32)/255
+    rough = smooth_noise(size,size,67,seed+2)
+    yy,xx = np.mgrid[0:size,0:size]/(size-1)*2-1
+    crop = _ss((.94-np.maximum(abs(xx),abs(yy)))/.18)
+    return to_mask(crop*np.clip(rough*.78 + (1-base)*.46-.20,0,1))
+
+
+def shape_hex_tile(size, seed):
+    strokes = []
+    for j in range(4):
+        for i in range(5):
+            x,y = 9+i*19+j%2*9.5, 14+j*23
+            poly = [(x+10.5*math.cos(t),y+10.5*math.sin(t)) for t in np.linspace(0,math.tau,7)]
+            strokes.append((poly,.79))
+    return draw_stamp(size, strokes)
+
+
 SHAPES = {
+    "sponge": shape_sponge, "glow-ring": shape_glow_ring,
+    "twin-lead": shape_twin_lead, "graphite-rub": shape_graphite_rub,
+    "exclaim": shape_exclaim, "comic-puff": shape_comic_puff,
+    "maple": shape_maple, "wheat": shape_wheat,
+    "quill": shape_quill, "dash-dot": shape_dash_dot, "leather": shape_leather,
+    "hex-tile": shape_hex_tile,
     "blotted-wash": shape_blotted_wash, "water-drops": shape_water_drops, "ricepaper": shape_ricepaper,
     "broken-lead": shape_broken_lead, "pen-hatch": shape_pen_hatch, "chalk-block": shape_chalk_block,
     "speech-balloon": shape_speech_balloon, "impact-frame": shape_impact_frame, "tone-stripe": shape_tone_stripe,
@@ -1663,7 +1770,24 @@ STUDIO_BRUSHES = [
 ]
 STUDIO = [row[0] for row in STUDIO_BRUSHES]
 
-for brush_id, name, cat, shape, spacing, size_pressure, opacity_pressure, wet in NEW_BRUSHES + STUDIO_BRUSHES:
+LAB_BRUSHES = [
+    ("sponge-wash","海綿拓染","水彩","sponge",.36,.50,.40,.39),
+    ("glow-ring","逆光暈環","水彩","glow-ring",1.08,.54,.36,.42),
+    ("twin-lead","雙線素描","鉛筆素描","twin-lead",.075,.43,.42,0),
+    ("graphite-rubbing","石墨拓擦","鉛筆素描","graphite-rub",.135,.41,.48,0),
+    ("exclaim-stamp","驚嘆符印","漫畫網點","exclaim",1.30,.29,.10,0),
+    ("comic-puff","漫畫煙團","漫畫網點","comic-puff",1.33,.28,.12,0),
+    ("maple-stamp","楓葉印","植物印章","maple",1.33,.36,.17,0),
+    ("wheat-stamp","麥穗印","植物印章","wheat",1.28,.37,.18,0),
+    ("split-quill","飛白羽毛筆","其他","quill",.11,.61,.30,0),
+    ("dash-dot","長短虛線","其他","dash-dot",.92,.30,.13,0),
+    ("leather-grain","皮革細紋","其他","leather",.79,.35,.20,0),
+    ("hex-tile","六角磁磚","其他","hex-tile",.91,.22,.13,0),
+]
+LAB = [row[0] for row in LAB_BRUSHES]
+ADDITIONAL_BRUSHES = NEW_BRUSHES + STUDIO_BRUSHES + LAB_BRUSHES
+
+for brush_id, name, cat, shape, spacing, size_pressure, opacity_pressure, wet in ADDITIONAL_BRUSHES:
     BRUSHES.append({
         "id": brush_id, "name": name, "shape": shape,
         "params": {
@@ -1714,7 +1838,7 @@ CATS = {
     "clover-stamp": "植物印章", "petal-fall": "植物印章",
     "marble-vein": "其他", "rain-streak": "其他",
     "chevron-weave": "其他", "torn-paper": "其他",
-    **{row[0]: row[2] for row in NEW_BRUSHES + STUDIO_BRUSHES},
+    **{row[0]: row[2] for row in ADDITIONAL_BRUSHES},
 }
 
 
@@ -1873,6 +1997,7 @@ def main(keep_existing: bool = False) -> None:
          "筆刷小室・入門十支",
          [b for b in STARTER if b in all_ids]),
         ("nib-studio.brushset", f"Nib・新作合輯（{len(STUDIO)} 支）", STUDIO),
+        ("nib-lab.brushset", f"Nib・試畫合輯（{len(LAB)} 支）", LAB),
     ]
     order = ["水彩", "鉛筆素描", "漫畫網點", "植物印章", "其他"]
     slug = {"水彩": "watercolor", "鉛筆素描": "pencil", "漫畫網點": "halftone",
@@ -1891,7 +2016,7 @@ def main(keep_existing: bool = False) -> None:
 
     data_of = dict(built)
     for filename, set_name, set_ids in groups:
-        if keep_existing and filename == "brushroom-starter.brushset" and (OUT / filename).exists():
+        if keep_existing and filename in {"brushroom-starter.brushset", "nib-studio.brushset"} and (OUT / filename).exists():
             continue
         folders, entries = [], []
         for brush_id in set_ids:

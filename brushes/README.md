@@ -1,6 +1,6 @@
 # 筆刷檔
 
-Nib 提供 72 支 Procreate `.brush` 筆刷與 8 個 `.brushset` 合輯。檔案通過結構驗證，筆觸預覽為程式依筆尖模擬的示意圖。
+Nib 提供 84 支 Procreate `.brush` 筆刷與 9 個 `.brushset` 合輯。檔案通過結構驗證，筆觸預覽與線上試畫為依筆尖近似呈現，並非 Procreate 實繪。
 
 | 檔案 | 筆刷名稱 | 分類 |
 | --- | --- | --- |
@@ -76,21 +76,34 @@ Nib 提供 72 支 Procreate `.brush` 筆刷與 8 個 `.brushset` 合輯。檔案
 | `checkerboard.brush` | 棋盤格印 | 其他 |
 | `bamboo-basketry.brush` | 竹編斜紋 | 其他 |
 | `hand-stitches.brush` | 手縫虛線 | 其他 |
+| `sponge-wash.brush` | 海綿拓染 | 水彩 |
+| `glow-ring.brush` | 逆光暈環 | 水彩 |
+| `twin-lead.brush` | 雙線素描 | 鉛筆素描 |
+| `graphite-rubbing.brush` | 石墨拓擦 | 鉛筆素描 |
+| `exclaim-stamp.brush` | 驚嘆符印 | 漫畫網點 |
+| `comic-puff.brush` | 漫畫煙團 | 漫畫網點 |
+| `maple-stamp.brush` | 楓葉印 | 植物印章 |
+| `wheat-stamp.brush` | 麥穗印 | 植物印章 |
+| `split-quill.brush` | 飛白羽毛筆 | 其他 |
+| `dash-dot.brush` | 長短虛線 | 其他 |
+| `leather-grain.brush` | 皮革細紋 | 其他 |
+| `hex-tile.brush` | 六角磁磚 | 其他 |
 
 ## 合輯（.brushset）
 
 | 檔案 | 內容 | 支數 |
 | --- | --- | --- |
-| `brushroom-collection.brushset` | Nib 筆刷全集 | 72 |
+| `brushroom-collection.brushset` | Nib 筆刷全集 | 84 |
 | `brushroom-starter.brushset` | 筆刷小室・入門十支 | 10 |
 | `nib-studio.brushset` | Nib 新作合輯 | 18 |
-| `brushroom-watercolor.brushset` | Nib・水彩 | 13 |
-| `brushroom-pencil.brushset` | Nib・鉛筆素描 | 12 |
-| `brushroom-halftone.brushset` | Nib・漫畫網點 | 12 |
-| `brushroom-botanical.brushset` | Nib・植物印章 | 12 |
-| `brushroom-misc.brushset` | Nib・其他 | 23 |
+| `nib-lab.brushset` | Nib 試畫合輯 | 12 |
+| `brushroom-watercolor.brushset` | Nib・水彩 | 15 |
+| `brushroom-pencil.brushset` | Nib・鉛筆素描 | 14 |
+| `brushroom-halftone.brushset` | Nib・漫畫網點 | 14 |
+| `brushroom-botanical.brushset` | Nib・植物印章 | 14 |
+| `brushroom-misc.brushset` | Nib・其他 | 27 |
 
-`previews/` 是詳情頁的全尺寸 PNG，`thumbs/` 是首頁獨立構圖的試筆 WebP，`tips/` 是各支筆刷的單枚筆尖圖，`share.jpg` 是社群分享圖。`params.js` 由筆刷檔內的參數產生，讓本機直接開啟詳情頁也能查看。
+`previews/` 是詳情頁的全尺寸 PNG，`thumbs/` 是首頁獨立構圖的試筆 WebP，`tips/` 是各支筆刷的單枚筆尖圖，`masks/` 是試畫板使用的透明筆尖，`share.jpg` 是社群分享圖。`params.js` 由筆刷檔內的參數產生，讓本機直接開啟詳情頁也能查看。
 
 ## 檔案格式
 
@@ -100,9 +113,9 @@ Nib 提供 72 支 Procreate `.brush` 筆刷與 8 個 `.brushset` 合輯。檔案
 ## 重新產生
 
 ```bash
-python tools/make_brushes.py     # 產生 72 支 .brush、8 個 .brushset 與參數
+python tools/make_brushes.py     # 產生 84 支 .brush、9 個 .brushset 與參數
 python tools/verify_brushes.py   # 結構驗證（會比對 make_brushes.py 的定義）
-python tools/make_previews.py    # 產生 PNG、WebP 縮圖與分享圖
+python tools/make_previews.py    # 產生 PNG、WebP 縮圖、透明筆尖與分享圖
 ```
 
 只新增筆刷而沒有修改舊筆刷時，可使用 `make_brushes.py --keep-existing` 和 `make_previews.py --missing` 保留既有檔案。

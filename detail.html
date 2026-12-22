@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f9f8f3">
   <link rel="icon" href="nib.svg?v=2" type="image/svg+xml">
-  <meta name="description" content="查看 Procreate 筆刷的筆觸示意、用途與設定，下載單支 .brush 檔。">
+  <meta name="description" content="在線上試畫 Procreate 筆刷，查看筆觸、用途與設定，再下載單支 .brush 檔。">
   <meta property="og:site_name" content="Nib">
   <meta property="og:title" content="筆刷詳情｜Nib">
   <meta property="og:description" content="預覽筆觸、查看筆刷設定，下載單支 Procreate 筆刷。">
@@ -107,6 +107,7 @@
           <a class="download" id="download" href="#"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span id="dl-text">下載筆刷</span></a>
           <a class="home" href="index.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>返回主頁</a>
           <button class="control" id="favorite" type="button"></button>
+          <button class="control try-open" id="try-open" type="button" aria-controls="try-brush">線上試畫</button>
         </div>
         <p class="kw" id="kw"></p>
         <details id="settings" hidden>
@@ -116,6 +117,24 @@
         </details>
       </div>
     </section>
+    <details class="try-brush" id="try-brush" hidden>
+      <summary>線上試畫板</summary>
+      <p class="preview-note" id="try-note">使用這支筆刷的筆尖與間距近似呈現。網頁不模擬 Procreate 的濕邊、混色或完整壓感。</p>
+      <fieldset class="try-controls" disabled>
+        <legend class="sr-only">試畫設定</legend>
+        <label>筆色 <input class="control" type="color" id="try-color" value="#543b81"></label>
+        <label>尺寸 <input id="try-size" type="range" min="8" max="190" value="64"><output for="try-size">64</output></label>
+        <label>濃度 <input id="try-opacity" type="range" min="5" max="100" value="82"><output for="try-opacity">82%</output></label>
+        <label>模式 <select class="control" id="try-mode"><option value="stroke">連續筆觸</option><option value="dab">單枚蓋印</option></select></label>
+        <div class="try-actions">
+          <button id="try-undo" class="control" type="button" disabled>復原</button>
+          <button id="try-clear" class="control" type="button" disabled>清空</button>
+          <button id="try-save" class="control" type="button" disabled>下載試畫 PNG</button>
+        </div>
+      </fieldset>
+      <canvas width="960" height="480" aria-label="試畫畫布" aria-describedby="try-note try-status" aria-disabled="true">此瀏覽器不支援試畫畫布。</canvas>
+      <p class="preview-note" id="try-status" role="status"></p>
+    </details>
     <nav class="pager" id="pager" aria-label="上一支、下一支筆刷" hidden></nav>
 
     <section class="others" aria-labelledby="others-title" hidden>
@@ -133,6 +152,7 @@
 
   <script src="brushes.js"></script>
   <script src="brushes/params.js"></script>
+  <script src="try-brush.js"></script>
   <script>
     const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
     const params = new URLSearchParams(location.search);
@@ -176,6 +196,7 @@
       pressureOpacity: '壓力影響不透明度', wet: '濕邊', scatter: '筆尖散布',
       max: '最大不透明度', min: '最小不透明度', size: '筆刷尺寸', smoothing: '平滑度' };
     const values = typeof brushParams === 'undefined' ? {} : brushParams[brush.id] || {};
+    setupTryBrush(brush, values);
     const list = document.querySelector('#parameter-list');
     for (const [key, label] of Object.entries(labels)) {
       if (!Number.isFinite(values[key])) continue;
