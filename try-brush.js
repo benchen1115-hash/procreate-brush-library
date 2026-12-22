@@ -7,6 +7,8 @@ function setupTryBrush(brush, params = {}) {
   const opacity = panel.querySelector('#try-opacity');
   const color = panel.querySelector('#try-color');
   const mode = panel.querySelector('#try-mode');
+  const paper = panel.querySelector('#try-paper');
+  const preset = panel.querySelector('#try-preset');
   const undo = panel.querySelector('#try-undo');
   const clear = panel.querySelector('#try-clear');
   const save = panel.querySelector('#try-save');
@@ -35,7 +37,18 @@ function setupTryBrush(brush, params = {}) {
   const spacing = setting('spacing',.13,.035,1.8);
   const pressureSize = setting('pressureSize',.35,0,1);
   const pressureOpacity = setting('pressureOpacity',.25,0,1);
-  if (spacing >= 1) mode.value = 'dab';
+  const updateOutputs = () => {
+    panel.querySelector('output[for="try-size"]').value = size.value;
+    panel.querySelector('output[for="try-opacity"]').value = opacity.value + '%';
+  };
+  const applyPreset = () => {
+    size.value = String(Math.round(clamp(46+(1-pressureSize)*52, 24, 148)));
+    opacity.value = String(Math.round(clamp(98-pressureOpacity*42, 42, 100)));
+    mode.value = spacing >= 1 ? 'dab' : 'stroke';
+    updateOutputs();
+    if (ready) status.textContent = '已依這支筆刷的檔案參數還原建議尺寸、濃度與模式。';
+  };
+  applyPreset();
 
   function recolor() {
     ink.globalCompositeOperation = 'source-over';
@@ -77,10 +90,23 @@ function setupTryBrush(brush, params = {}) {
   if (panel.open) load();
   color.addEventListener('input',() => { if (ready) recolor(); });
   for (const input of [size,opacity]) {
-    input.addEventListener('input', () => {
-      panel.querySelector(`output[for="${input.id}"]`).value = input.value + (input === opacity ? '%' : '');
-    });
+    input.addEventListener('input', updateOutputs);
   }
+  preset.addEventListener('click', applyPreset);
+  const isDark = hex => {
+    const n = parseInt(hex.slice(1),16);
+    return .299*(n>>16) + .587*((n>>8)&255) + .114*(n&255) < 128;
+  };
+  paper.addEventListener('change', () => {
+    const value = paper.value;
+    canvas.className = value === 'transparent' ? 'paper-clear'
+      : value === '#2a2635' ? 'paper-dark'
+      : value === '#f5ecda' ? 'paper-warm' : 'paper-white';
+    const darkPaper = value === '#2a2635';
+    if (darkPaper && isDark(color.value)) color.value = '#f2e7ff';
+    if (!darkPaper && !isDark(color.value)) color.value = '#543b81';
+    if (ready) recolor();
+  });
 
   function point(event, box) {
     return {
@@ -160,8 +186,10 @@ function setupTryBrush(brush, params = {}) {
     const image = document.createElement('canvas');
     image.width = canvas.width; image.height = canvas.height;
     const out = image.getContext('2d');
-    out.fillStyle = '#fff';
-    out.fillRect(0,0,image.width,image.height);
+    if (paper.value !== 'transparent') {
+      out.fillStyle = paper.value;
+      out.fillRect(0,0,image.width,image.height);
+    }
     out.drawImage(canvas,0,0);
     image.toBlob(blob => {
       if (!blob) { status.textContent = '目前無法匯出試畫圖。'; return; }

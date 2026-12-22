@@ -227,11 +227,43 @@ for (const [id,name,english,category,art,words,intro,best] of labBrushes) {
     url:`brushes/${id}.brush`,preview:`brushes/previews/${id}.png`});
 }
 
+const atelierBrushes = [
+  ['coffee-ring','咖啡漬圈','Coffee Ring','水彩','wash','咖啡 漬圈 水痕 渲染 ring','深淺兩道不規則濃邊，中心留下淺淡積色，像杯底留下的圓痕。','復古手帳、咖啡主題插畫與圓形底紋。'],
+  ['indigo-dip','藍染浸暈','Indigo Dip','水彩','wave','藍染 浸染 布紋 分層 indigo','色階一層層往外淡出，保留布料交織的細微紋理。','染布、和風背景與漸層色塊。'],
+  ['wet-on-wet','濕上加濕','Wet on Wet','水彩','wash','濕畫 暈開 柔邊 水彩 bleed','極柔的散開染斑，沒有明顯輪廓，適合疊出空氣感。','天空、霧氣、柔光背景與大面積底色。'],
+  ['aurora','極光薄染','Aurora Veil','水彩','wave','極光 光帶 夢幻 條帶 aurora','随波形起伏的柔光帶，帶細密直向絲紋。','夜空、光效、夢境插畫與抽象背景。'],
+  ['iridescent','珠光暈染','Iridescent Bloom','水彩','wash','珠光 虹彩 同心 顆粒 pearl','細密同心波紋摻著零星亮點，像水面上的珠光。','泡泡、貝殼、光暈與奇幻質感。'],
+  ['silverpoint','銀尖筆','Silverpoint','鉛筆素描','graphite','銀尖 細線 金屬 素描 silverpoint','極細而銳利的金屬芯，附有零散亮粒，線條清爽。','精細素描、珠寶草圖與乾淨線稿。'],
+  ['charcoal-block','炭條側鋒','Charcoal Block','鉛筆素描','chalk','炭條 側鋒 粗獷 裂痕 charcoal','寬扁炭塊側面擦出來的粗礪色面，帶斜向裂口。','靜物暗面、大幅素描與張力背景。'],
+  ['tri-hatch','三向排線','Triple Hatch','鉛筆素描','hatch','三向 交叉 排線 網陰影 hatch','三組不同角度的細線交織，疊出緊密陰影。','體塊暗部、版畫感與精細陰影。'],
+  ['eraser','橡皮提亮','Eraser Lift','鉛筆素描','chalk','橡皮 擦亮 提白 擦屑 eraser','柔邊擦拭痕搭配細小擦屑，用來把深色『擦』回來。','高光提亮、雲霧與鉛筆畫修飾。'],
+  ['contour-lead','輪廓軟芯','Contour Lead','鉛筆素描','graphite','輪廓 軟芯 橢圓 紙齒 contour','偏扁的柔軟筆芯，留得住素描紙的顆粒感。','人體輪廓、速寫與柔和陰影。'],
+  ['dot-gradient','漸層網點','Gradient Dots','漫畫網點','dots','漸層 網點 張力 漫畫 screentone','單枚印記內由大點遞減到小點，可直接排出明暗過渡。','漫畫暗面、情緒特寫與印刷感背景。'],
+  ['heart-burst','愛心泡泡印','Heart Burst','漫畫網點','star','愛心 泡泡 光點 手帳 heart','空心愛心外圍散著小光點，蓋印即可成為裝飾。','卡片、貼紙、分鏡與手帳標記。'],
+  ['motion-swish','速度弧線','Motion Swish','漫畫網點','speed','速度線 弧線 動作 漫畫 motion','四道粗細不一的平行弧線，順著手勢拉出方向感。','動作分鏡、飛馳效果與動態裝飾。'],
+  ['panel-frame','分鏡框印','Panel Frame','漫畫網點','ink','分鏡 漫畫 框線 方格 panel','厚實的直角漫畫框，角落附兩道短裝飾線。','漫畫分鏡、四格排版與手帳框格。'],
+  ['wave-tone','波浪網點','Wave Screentone','漫畫網點','hatch','波浪 網紋 印刷 條紋 wave','隨正弦起伏的細波浪線，排在一起會形成流動網底。','水景、布料暗面與復古印刷底紋。'],
+  ['lotus-stamp','蓮花印','Lotus Stamp','植物印章','blossom','蓮花 花瓣 花心 印章 lotus','多層尖瓣輪廓襯著實心花心與一道水平水線。','水面插畫、卡片、禪意手帳。'],
+  ['rose-stamp','玫瑰印','Rose Spiral','植物印章','blossom','玫瑰 螺旋 花瓣 花印 rose','由內向外舒展的螺旋花瓣線，簡約又有花形辨識度。','花束卡片、包裝紙與植物拼貼。'],
+  ['cactus-stamp','仙人掌印','Cactus Stamp','植物印章','fern','仙人掌 沙漠 刺 植物 cactus','掌狀莖連同兩側短臂，莖上帶細刺與小絮點。','沙漠場景、盆栽貼紙與手帳印章。'],
+  ['acorn-stamp','橡果印','Acorn Stamp','植物印章','leaf','橡果 果實 帽殼 秋天 acorn','飽滿果實配上格紋帽殼與短柄，秋日氣息明確。','秋季插畫、森林標本與包裝裝飾。'],
+  ['vine-corner','藤蔓角花','Vine Corner','植物印章','fern','藤蔓 卷鬚 角花 裝飾 vine','彎曲主藤兩側長出小葉，適合蓋在版面角落。','請柬邊角、手帳框飾與花邊。'],
+  ['gold-leaf','金箔貼片','Gold Leaf','其他','glitter','金箔 貼片 碎裂 金屬 foil','不規則多邊形的碎箔片聚散分布，留下自然的縫隙。','金色點綴、賀卡、拼貼與畫框裝飾。'],
+  ['seal-stamp','朱印方章','Seal Stamp','其他','spiral','朱印 方章 篆刻 郵印 seal','粗框方章內有相互銜接的篆刻線，不含文字。','落款、封蠟感裝飾與和風卡片。'],
+  ['seigaiha','青海波','Seigaiha','其他','wave','青海波 波浪 同心 半圓 和風','層疊的同心半圓波紋，是經典的和風幾何紋樣。','和風布紋、背景填充與包裝紙。'],
+  ['music-note','音符印','Music Note','其他','grain','音符 八分音符 旋律 手帳 music','雙八分音符連桿與兩枚厚實符頭，可直接蓋印。','樂譜裝飾、手帳記錄與貼紙。'],
+];
+for (const [id,name,english,category,art,words,intro,best] of atelierBrushes) {
+  brushes.push({id,name,english,category,art,keywords:words.split(' '),intro,best,format:'.brush',release:'atelier',
+    url:`brushes/${id}.brush`,preview:`brushes/previews/${id}.png`});
+}
+
 // 合輯（.brushset）— 與 tools/make_brushes.py 產生的檔案對應
 const brushsets = [
   { file: 'brushroom-collection.brushset', slug: 'all', name: '全集合輯', count: brushes.length, note: '一次收齊所有筆刷', featured: true },
   { file: 'brushroom-starter.brushset', slug: 'starter', name: '入門十支', count: 10, note: '第一次試畫，從這組開始', featured: true },
-  { file: 'nib-lab.brushset', slug: 'lab', name: 'Nib 試畫合輯', count: labBrushes.length, note: '海綿、楓葉、飛白等本批新作', featured: true },
+  { file: 'nib-atelier.brushset', slug: 'atelier', name: 'Nib 工坊合輯', count: atelierBrushes.length, note: '咖啡漬、藍染、金箔與和風印花等本批新作', featured: true },
+  { file: 'nib-lab.brushset', slug: 'lab', name: 'Nib 試畫合輯', count: labBrushes.length, note: '海綿、楓葉、飛白與六角磁磚' },
   { file: 'nib-studio.brushset', slug: 'studio', name: 'Nib 新作合輯', count: studioBrushes.length, note: '水珠、漫畫印章與竹編紋' },
   { file: 'brushroom-watercolor.brushset', slug: 'watercolor', name: '水彩', note: '渲染、水痕與水粉' },
   { file: 'brushroom-pencil.brushset', slug: 'pencil', name: '鉛筆素描', note: '細線、粉彩與點描' },

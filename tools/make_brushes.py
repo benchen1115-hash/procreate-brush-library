@@ -1115,6 +1115,251 @@ def shape_hex_tile(size, seed):
     return draw_stamp(size, strokes)
 
 
+# --- 第四批：紙藝、天象、手感媒材與印花 -------------------------------------
+
+def shape_coffee_ring(size, seed):
+    r, theta = radial_grid(size)
+    warp = .055*np.sin(3*theta+seed*.01)+.032*np.cos(7*theta)+.07*(smooth_noise(size,size,8,seed)-.5)
+    rr = r + warp
+    outer = np.exp(-((rr-.78)/.075)**2)
+    inner = np.exp(-((rr-.60)/.045)**2)*.55
+    pool = _ss((.82-rr)/.16)*.16
+    speck = np.clip(.55+.9*fine_noise(size,size,seed+3),0,1)
+    return to_mask(np.clip((outer*1.05+inner+pool)*speck,0,1))
+
+
+def shape_indigo_dip(size, seed):
+    r, theta = radial_grid(size)
+    warp = .22*(smooth_noise(size,size,5,seed)-.5)+.09*(smooth_noise(size,size,14,seed+2)-.5)
+    rr = r+warp
+    level = np.floor(np.clip((.92-rr)/.21,0,4))
+    steps = .34 + .16*level
+    u = np.linspace(-1,1,size, dtype=np.float32)
+    weave = .90+.10*np.cos(u*95)[None,:]*np.cos(u*95)[:,None]
+    grain = .82+.32*smooth_noise(size,size,44,seed+4)
+    return to_mask(steps*weave*grain*_ss((1.02-rr)/.10))
+
+
+def shape_wet_on_wet(size, seed):
+    r, _ = radial_grid(size)
+    n = smooth_noise(size,size,4,seed)
+    field = np.exp(-(r/(.50+.34*n))**2)
+    alpha = np.clip((field-.10)*1.28,0,1)*(.55+.70*smooth_noise(size,size,16,seed+4))
+    return to_mask(alpha).filter(ImageFilter.GaussianBlur(size*.032))
+
+
+def shape_aurora(size, seed):
+    x,y = np.mgrid[0:size,0:size]/(size-1)*2-1
+    wave = np.sin(x*4.2+np.sin(y*2.5)*.9+seed*.001)
+    band = np.exp(-((y-.28*wave)/.30)**2)
+    soft = np.exp(-(x/.92)**2)*np.exp(-(y/.82)**2)
+    streak = .65+.35*np.sin(x*26+y*3)
+    return to_mask(np.clip(band*soft*streak*1.05,0,1))
+
+
+def shape_iridescent(size, seed):
+    r, theta = radial_grid(size)
+    rings = (.5+.5*np.cos(r*46+.6*np.sin(5*theta)))**2
+    fall = _ss((.92-r)/.32)
+    sparkle = (fine_noise(size,size,seed)>.975).astype(np.float32)
+    return to_mask(np.clip(fall*(.18+.60*rings)+sparkle*fall,0,1))
+
+
+def shape_silverpoint(size, seed):
+    r, _ = radial_grid(size)
+    core = _ss((.24-r)/.14)
+    glint = (fine_noise(size,size,seed)>.62).astype(np.float32)
+    return to_mask(np.clip(core*(.42+.80*glint),0,1))
+
+
+def shape_charcoal_block(size, seed):
+    x,y = np.mgrid[0:size,0:size]/(size-1)*2-1
+    edge = smooth_noise(size,size,24,seed)-.5
+    body = _ss((.92-np.maximum(abs(x/.88),abs(y/.56))+edge*.14)/.07)
+    grit = np.clip(.35+.85*fine_noise(size,size,seed+1),0,1)
+    crack = np.clip((np.sin((x+y*.6)*21+edge*5)-.72)/.28,0,1)
+    return to_mask(body*np.clip(grit*(1-.55*crack),0,1))
+
+
+def shape_tri_hatch(size, seed):
+    yy,xx = np.mgrid[0:size,0:size].astype(np.float32)
+    p = size/9.0
+    axes = [(xx+yy*.58)/p, (xx-yy*.58)/p, yy/(p*.82)]
+    lines = [np.clip((np.abs((a)%1.0-.5)-.42)/.08,0,1) for a in axes]
+    r,_ = radial_grid(size)
+    return to_mask(np.maximum.reduce(lines)*_ss((.94-r)/.10)*.90)
+
+
+def shape_eraser(size, seed):
+    x,y = np.mgrid[0:size,0:size]/(size-1)*2-1
+    body = np.exp(-((x/.72)**2+(y/.42)**2))
+    crumb = (fine_noise(size,size,seed)>.84).astype(np.float32)*np.exp(-((x/.9)**2+(y/.66)**2))
+    return to_mask(np.clip(body*.85+crumb*.50,0,1))
+
+
+def shape_contour_lead(size, seed):
+    r, theta = radial_grid(size)
+    rr = np.sqrt((r*np.cos(theta)/.82)**2+(r*np.sin(theta)/.52)**2)
+    core = _ss((.86-rr)/.22)
+    tooth = smooth_noise(size,size,52,seed)
+    return to_mask(core*np.clip(.42+.92*tooth,0,1))
+
+
+def shape_dot_gradient(size, seed):
+    img = Image.new("L",(size,size),0)
+    d = ImageDraw.Draw(img)
+    for j in range(6):
+        for i in range(6):
+            x,y = (i+.5)*size/6, (j+.5)*size/6
+            rad = size/6*(.44-.34*(i/5))
+            d.ellipse((x-rad,y-rad,x+rad,y+rad),fill=255)
+    return img.filter(ImageFilter.GaussianBlur(.7))
+
+
+def shape_heart_burst(size, seed):
+    img = Image.new("L",(size,size),0)
+    d = ImageDraw.Draw(img)
+    t = np.linspace(0,math.tau,240)
+    hx = 16*np.sin(t)**3
+    hy = -(13*np.cos(t)-5*np.cos(2*t)-2*np.cos(3*t)-np.cos(4*t))
+    pts = [(size*(.5+hx*.0168),size*(.49+hy*.0168)) for hx,hy in zip(hx,hy)]
+    d.line(pts+[pts[0]],fill=255,width=max(2,round(size*.024)),joint="curve")
+    for x,y,r in ((.16,.24,.020),(.85,.26,.016),(.20,.76,.014),(.82,.74,.021)):
+        d.ellipse(((x-r)*size,(y-r)*size,(x+r)*size,(y+r)*size),fill=255)
+    return img
+
+
+def shape_motion_swish(size, seed):
+    strokes = []
+    for j,w in enumerate((1.4,2.4,1.1,1.8)):
+        y = 22+j*18
+        strokes.append(([(10,y+6),(38,y-4),(70,y-3),(92,y+7)],w))
+    return draw_stamp(size,strokes)
+
+
+def shape_panel_frame(size, seed):
+    return draw_stamp(size,[
+        ([(14,14),(86,14)],3.2), ([(86,14),(86,86)],3.2),
+        ([(86,86),(14,86)],3.2), ([(14,86),(14,14)],3.2),
+        ([(22,22),(40,22)],1.1), ([(60,78),(78,78)],1.1),
+    ])
+
+
+def shape_wave_tone(size, seed):
+    yy,xx = np.mgrid[0:size,0:size]/(size-1)
+    d = np.abs(((yy*7+np.sin(xx*math.tau*2)*.18)%1.0)-.5)
+    lines = _ss((.13-d)/.13)
+    r,_ = radial_grid(size)
+    return to_mask(lines*_ss((.94-r)/.09))
+
+
+def shape_lotus(size, seed):
+    img = Image.new("L",(size,size),0)
+    d = ImageDraw.Draw(img)
+    half = [(50,86),(42,60),(44,36),(50,20),(56,36),(58,60)]
+    for ang in (-58,-32,-10,10,32,58):
+        rad = math.radians(ang)
+        pts = [(50+(x-50)*math.cos(rad)-(y-80)*math.sin(rad),
+                80+(x-50)*math.sin(rad)+(y-80)*math.cos(rad)) for x,y in half]
+        d.line([(round(x*size/100),round(y*size/100)) for x,y in pts+[pts[0]]],
+               fill=255,width=max(2,round(size*.015)),joint="curve")
+    d.ellipse((.44*size,.50*size,.56*size,.60*size),fill=255)
+    d.line((.18*size,.87*size,.82*size,.87*size),fill=255,width=max(2,round(size*.010)))
+    return img
+
+
+def shape_rose(size, seed):
+    img = Image.new("L",(size,size),0)
+    d = ImageDraw.Draw(img)
+    pts = []
+    for i in range(240):
+        t = i/239*math.tau*2.6
+        rad = 3+30*(i/239)
+        pts.append((size*(.5+rad*math.cos(t)/100),size*(.5+rad*math.sin(t)/100)))
+    d.line(pts,fill=255,width=max(2,round(size*.026)),joint="curve")
+    return img
+
+
+def shape_cactus(size, seed):
+    img = draw_stamp(size,[],[[(40,24),(60,24),(63,88),(37,88)],
+                              [(20,44),(32,44),(32,70),(20,70)],
+                              [(68,36),(80,36),(80,66),(68,66)]])
+    d = ImageDraw.Draw(img)
+    for x in (.42,.50,.58):
+        for y in (.35,.52,.70):
+            d.line(((x-.022)*size,y*size,(x+.022)*size,y*size),fill=60,
+                   width=max(1,round(size*.006)))
+    for x,y in ((.12,.34),(.88,.28),(.24,.16),(.76,.14)):
+        d.ellipse(((x-.012)*size,(y-.012)*size,(x+.012)*size,(y+.012)*size),fill=255)
+    return img
+
+
+def shape_acorn(size, seed):
+    fruit = [(34,42),(66,42),(64,70),(56,86),(44,86),(36,70)]
+    cap = [(28,42),(34,24),(66,24),(72,42)]
+    img = draw_stamp(size,[([(50,16),(50,26)],3.0)],[fruit,cap])
+    d = ImageDraw.Draw(img)
+    for x in (.36,.46,.56,.66):
+        d.line((x*size,.26*size,(x-.03)*size,.40*size),fill=70,
+               width=max(1,round(size*.007)))
+    return img
+
+
+def shape_vine_corner(size, seed):
+    t = np.linspace(0,1,120)
+    spine = [(14+70*v+9*math.sin(v*math.tau*1.3),82-62*v+6*math.cos(v*math.tau*1.1)) for v in t]
+    strokes = [(spine,1.5)]
+    for i in range(6,114,18):
+        x,y = spine[i]
+        strokes.append(([(x,y),(x+11,y-9),(x+16,y-3)],1.0))
+        strokes.append(([(x,y),(x-9,y+7),(x-15,y+2)],.9))
+    return draw_stamp(size,strokes)
+
+
+def shape_gold_leaf(size, seed):
+    rng = np.random.default_rng(seed)
+    img = Image.new("L",(size,size),0)
+    d = ImageDraw.Draw(img)
+    for _ in range(16):
+        cx,cy = rng.uniform(.14,.86)*size, rng.uniform(.14,.86)*size
+        n = int(rng.integers(5,9))
+        rad = rng.uniform(.05,.16)*size
+        pts = [(cx+rad*rng.uniform(.65,1.25)*math.cos(2*math.pi*k/n),
+                cy+rad*rng.uniform(.65,1.25)*math.sin(2*math.pi*k/n)) for k in range(n)]
+        d.polygon([(round(x),round(y)) for x,y in pts],fill=int(rng.integers(150,256)))
+    return img
+
+
+def shape_seal(size, seed):
+    return draw_stamp(size,[
+        ([(16,16),(84,16),(84,84),(16,84),(16,16)],3.6),
+        ([(30,30),(70,30)],2.6), ([(30,30),(30,70)],2.6),
+        ([(50,30),(50,70)],2.4), ([(30,50),(70,50)],2.4),
+        ([(70,50),(70,70)],2.6), ([(30,70),(70,70)],2.6),
+    ])
+
+
+def shape_seigaiha(size, seed):
+    img = Image.new("L",(size,size),0)
+    d = ImageDraw.Draw(img)
+    for row in range(3):
+        for col in range(3):
+            cx = (col*38+19+row%2*19)*size/100
+            cy = (row*30+30)*size/100
+            for rad in (30,21,12):
+                r = rad*size/100
+                d.arc((cx-r,cy-r,cx+r,cy+r),start=180,end=360,fill=255,
+                      width=max(1,round(size*.008)))
+    return img
+
+
+def shape_music_note(size, seed):
+    return draw_stamp(size,[
+        ([(38,74),(38,24),(78,16),(78,66)],3.0),
+        ([(38,24),(78,16)],4.8),
+    ], [[(24,74),(40,68),(48,78),(34,88)],[(64,66),(80,60),(88,70),(74,80)]])
+
+
 SHAPES = {
     "sponge": shape_sponge, "glow-ring": shape_glow_ring,
     "twin-lead": shape_twin_lead, "graphite-rub": shape_graphite_rub,
@@ -1172,6 +1417,19 @@ SHAPES = {
     "rain": shape_rain,
     "chevron": shape_chevron,
     "torn": shape_torn,
+    "coffee-ring": shape_coffee_ring, "indigo-dip": shape_indigo_dip,
+    "wet-on-wet": shape_wet_on_wet, "aurora": shape_aurora,
+    "iridescent": shape_iridescent,
+    "silverpoint": shape_silverpoint, "charcoal-block": shape_charcoal_block,
+    "tri-hatch": shape_tri_hatch, "eraser": shape_eraser,
+    "contour-lead": shape_contour_lead,
+    "dot-gradient": shape_dot_gradient, "heart-burst": shape_heart_burst,
+    "motion-swish": shape_motion_swish, "panel-frame": shape_panel_frame,
+    "wave-tone": shape_wave_tone,
+    "lotus": shape_lotus, "rose": shape_rose, "cactus": shape_cactus,
+    "acorn": shape_acorn, "vine-corner": shape_vine_corner,
+    "gold-leaf": shape_gold_leaf, "seal": shape_seal,
+    "seigaiha": shape_seigaiha, "music-note": shape_music_note,
 }
 
 
@@ -1785,7 +2043,35 @@ LAB_BRUSHES = [
     ("hex-tile","六角磁磚","其他","hex-tile",.91,.22,.13,0),
 ]
 LAB = [row[0] for row in LAB_BRUSHES]
-ADDITIONAL_BRUSHES = NEW_BRUSHES + STUDIO_BRUSHES + LAB_BRUSHES
+
+ATELIER_BRUSHES = [
+    ("coffee-ring","咖啡漬圈","水彩","coffee-ring",1.06,.50,.34,.48),
+    ("indigo-dip","藍染浸暈","水彩","indigo-dip",.14,.56,.38,.55),
+    ("wet-on-wet","濕上加濕","水彩","wet-on-wet",.11,.60,.44,.68),
+    ("aurora","極光薄染","水彩","aurora",.17,.52,.36,.50),
+    ("iridescent","珠光暈染","水彩","iridescent",.32,.48,.34,.28),
+    ("silverpoint","銀尖筆","鉛筆素描","silverpoint",.038,.22,.50,0),
+    ("charcoal-block","炭條側鋒","鉛筆素描","charcoal-block",.13,.55,.42,0),
+    ("tri-hatch","三向排線","鉛筆素描","tri-hatch",.86,.26,.14,0),
+    ("eraser","橡皮提亮","鉛筆素描","eraser",.14,.46,.34,0),
+    ("contour-lead","輪廓軟芯","鉛筆素描","contour-lead",.072,.38,.44,0),
+    ("dot-gradient","漸層網點","漫畫網點","dot-gradient",1.28,.30,.10,0),
+    ("heart-burst","愛心泡泡印","漫畫網點","heart-burst",1.34,.28,.10,0),
+    ("motion-swish","速度弧線","漫畫網點","motion-swish",.94,.28,.13,0),
+    ("panel-frame","分鏡框印","漫畫網點","panel-frame",1.38,.26,.10,0),
+    ("wave-tone","波浪網點","漫畫網點","wave-tone",.90,.24,.13,0),
+    ("lotus-stamp","蓮花印","植物印章","lotus",1.30,.38,.17,0),
+    ("rose-stamp","玫瑰印","植物印章","rose",1.28,.36,.17,0),
+    ("cactus-stamp","仙人掌印","植物印章","cactus",1.34,.36,.16,0),
+    ("acorn-stamp","橡果印","植物印章","acorn",1.32,.35,.16,0),
+    ("vine-corner","藤蔓角花","植物印章","vine-corner",1.22,.40,.18,0),
+    ("gold-leaf","金箔貼片","其他","gold-leaf",.70,.40,.30,0),
+    ("seal-stamp","朱印方章","其他","seal",1.36,.26,.10,0),
+    ("seigaiha","青海波","其他","seigaiha",1.00,.22,.12,0),
+    ("music-note","音符印","其他","music-note",1.32,.30,.10,0),
+]
+ATELIER = [row[0] for row in ATELIER_BRUSHES]
+ADDITIONAL_BRUSHES = NEW_BRUSHES + STUDIO_BRUSHES + LAB_BRUSHES + ATELIER_BRUSHES
 
 for brush_id, name, cat, shape, spacing, size_pressure, opacity_pressure, wet in ADDITIONAL_BRUSHES:
     BRUSHES.append({
@@ -1998,6 +2284,7 @@ def main(keep_existing: bool = False) -> None:
          [b for b in STARTER if b in all_ids]),
         ("nib-studio.brushset", f"Nib・新作合輯（{len(STUDIO)} 支）", STUDIO),
         ("nib-lab.brushset", f"Nib・試畫合輯（{len(LAB)} 支）", LAB),
+        ("nib-atelier.brushset", f"Nib・工坊合輯（{len(ATELIER)} 支）", ATELIER),
     ]
     order = ["水彩", "鉛筆素描", "漫畫網點", "植物印章", "其他"]
     slug = {"水彩": "watercolor", "鉛筆素描": "pencil", "漫畫網點": "halftone",
@@ -2016,7 +2303,7 @@ def main(keep_existing: bool = False) -> None:
 
     data_of = dict(built)
     for filename, set_name, set_ids in groups:
-        if keep_existing and filename in {"brushroom-starter.brushset", "nib-studio.brushset"} and (OUT / filename).exists():
+        if keep_existing and filename in {"brushroom-starter.brushset", "nib-studio.brushset", "nib-lab.brushset"} and (OUT / filename).exists():
             continue
         folders, entries = [], []
         for brush_id in set_ids:

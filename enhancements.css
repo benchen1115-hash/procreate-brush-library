@@ -45,6 +45,9 @@ button.control,select.control{cursor:pointer}
 .try-controls input[type=range]{width:95px;accent-color:var(--purple)}
 .try-controls output{min-width:36px;color:var(--muted);font-variant-numeric:tabular-nums}
 .try-brush canvas{display:block;width:100%;height:auto;aspect-ratio:2/1;border-radius:9px;outline:1px solid var(--line);background:#fff;cursor:crosshair}
+.try-brush canvas.paper-warm{background:#f5ecda}
+.try-brush canvas.paper-dark{background:#2a2635}
+.try-brush canvas.paper-clear{background:#fff repeating-conic-gradient(#e7e2ea 0 25%,#fff 0 50%) 50%/18px 18px}
 .try-brush canvas[aria-disabled=false]{touch-action:none}
 .try-brush #try-status{margin:6px 0 0}
 .try-open{font-weight:750}
