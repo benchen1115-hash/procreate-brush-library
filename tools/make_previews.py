@@ -186,6 +186,14 @@ STUDIES = {
     "arrow-sketch": "constellation", "constellation-map": "pattern",
     "cork-texture": "pattern", "terrazzo": "constellation", "chain-link": "band",
     "fabric-pleat": "pattern", "clip-paper": "paired",
+    "snow-wash": "tide", "mulled-wine": "bloom", "fir-wash": "swatches",
+    "candle-glow": "solo", "frost-pencil": "pencil", "knit-sketch": "pattern",
+    "charcoal-snow": "smudge", "ribbon-leads": "arc",
+    "snowflake-stamp": "constellation", "ornament-bauble": "cluster",
+    "jingle-bell": "paired", "candy-cane": "band",
+    "holly-sprig": "hero", "mistletoe": "paired", "fir-branch": "cluster",
+    "poinsettia": "solo", "gingerbread": "constellation", "gift-box": "solo",
+    "bethlehem-star": "hero", "stocking": "band",
 }
 
 
@@ -502,6 +510,27 @@ STYLE: dict[str, dict] = {
     "chain-link": dict(ink=(78,86,96),mode="tile",pitch=170,gain=.90),
     "fabric-pleat": dict(ink=(112,92,124),mode="tile",pitch=150,gain=.84),
     "clip-paper": dict(ink=(66,98,118),mode="scatter",count=9,lo=100,hi=185,gain=.96),
+    # 聖誕特輯
+    "snow-wash": dict(ink=(84,116,158),mottle=.34,edge=.42,gain=.40),
+    "mulled-wine": dict(ink=(142,42,58),mottle=.44,edge=.80,gain=.44),
+    "fir-wash": dict(ink=(38,94,68),mottle=.28,edge=.35,gain=.40),
+    "candle-glow": dict(ink=(204,138,48),mottle=.24,edge=.18,gain=.36),
+    "frost-pencil": dict(ink=(84,114,146),mottle=.28,gain=.50),
+    "knit-sketch": dict(ink=(148,72,84),mode="tile",pitch=148,gain=.84),
+    "charcoal-snow": dict(ink=(44,46,58),mottle=.36,gain=.48),
+    "ribbon-leads": dict(ink=(166,54,70),gain=.74),
+    "snowflake-stamp": dict(ink=(62,112,158),mode="scatter",count=9,lo=100,hi=185,gain=.98),
+    "ornament-bauble": dict(ink=(166,48,62),gain=.98),
+    "jingle-bell": dict(ink=(188,134,42),mode="scatter",count=8,lo=105,hi=185,gain=.98),
+    "candy-cane": dict(ink=(182,58,68),mode="scatter",count=7,lo=115,hi=205,gain=.98),
+    "holly-sprig": dict(ink=(42,102,62),mode="scatter",count=8,lo=115,hi=205,gain=.98),
+    "mistletoe": dict(ink=(56,104,76),mode="scatter",count=8,lo=110,hi=195,gain=.98),
+    "fir-branch": dict(ink=(34,88,66),mode="scatter",count=8,lo=115,hi=205,gain=.98),
+    "poinsettia": dict(ink=(182,52,66),gain=.99),
+    "gingerbread": dict(ink=(146,90,52),mode="scatter",count=8,lo=110,hi=195,gain=.98),
+    "gift-box": dict(ink=(164,56,76),gain=.98),
+    "bethlehem-star": dict(ink=(198,146,44),gain=1.0),
+    "stocking": dict(ink=(156,56,64),mode="scatter",count=8,lo=110,hi=195,gain=.98),
 }
 
 def make_web_assets(missing_only: bool = False) -> None:

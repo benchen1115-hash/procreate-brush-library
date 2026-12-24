@@ -1792,6 +1792,299 @@ def shape_clip_paper(size, seed):
                               (58,78),(46,78),(42,70),(42,36),(52,30),(60,36),(60,62)],2.6)])
 
 
+# ── 聖誕特輯：20 種節慶筆尖 ──────────────────────────────────────────────
+
+def shape_snow_wash(size, seed):
+    """雪地暈染：柔白水色圓塊摻細雪粒與零星冰晶。"""
+    r, ang = radial_grid(size)
+    warp = smooth_noise(size, size, 6, seed) - .5
+    grain = smooth_noise(size, size, 17, seed + 11)
+    alpha = (1 - _ss((r - .74 - warp * .16) / .24)) * (.52 + .48 * grain)
+    _, xx = np.mgrid[0:size, 0:size]
+    dots = np.zeros((size, size), np.float32)
+    rng = np.random.default_rng(seed)
+    for _ in range(36):
+        cx, cy = rng.uniform(.08, .92, 2)
+        rad = rng.uniform(.004, .014)
+        d = np.sqrt((xx / size - cx) ** 2 + (np.arange(size)[:, None] / size - cy) ** 2)
+        dots += (1 - _ss((d - rad) / rad)) * rng.uniform(.25, .7)
+    return to_mask(np.clip(alpha + dots * .35, 0, 1))
+
+
+def shape_mulled_wine(size, seed):
+    """熱紅酒染：深濕邊酒漬摻香料碎粒。"""
+    r, _ = radial_grid(size)
+    warp = smooth_noise(size, size, 7, seed) - .5
+    edge = np.exp(-((r - .74 - warp * .10) / .085) ** 2) * .95
+    pool = (1 - _ss((r - .78 - warp * .10) / .12)) * (.24 + .26 * smooth_noise(size, size, 13, seed + 3))
+    yy, xx = np.mgrid[0:size, 0:size]
+    rng = np.random.default_rng(seed + 7)
+    spice = np.zeros((size, size), np.float32)
+    for _ in range(42):
+        cx, cy = rng.uniform(.14, .86, 2)
+        rad = rng.uniform(.005, .013)
+        d = np.sqrt((xx / size - cx) ** 2 + (yy / size - cy) ** 2)
+        spice += (1 - _ss((d - rad) / rad)) * .6
+    return to_mask(np.clip(edge + pool + spice * (r < .88), 0, 1))
+
+
+def shape_fir_wash(size, seed):
+    """松針淡彩：柔綠斜刷底＋平行細松針絲紋。"""
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32) / size
+    u = (xx + yy) / math.sqrt(2)
+    v = (xx - yy) / math.sqrt(2)
+    warp = smooth_noise(size, size, 9, seed) - .5
+    body = np.exp(-((v - .50 + warp * .05) / .16) ** 2) * (1 - _ss((np.abs(u - .50) - .34) / .15))
+    needles = .5 + .5 * np.sin(v * 190 + noise_along(v.ravel(), 0, 1, 24, seed + 4).reshape(v.shape) * 5)
+    return to_mask(np.clip(body * (.38 + .62 * needles ** 3), 0, 1))
+
+
+def shape_candle_glow(size, seed):
+    """燭光暖暈：雙層柔光加上中央焰形核心。"""
+    r, _ = radial_grid(size)
+    halo = np.exp(-(r / .62) ** 2) * .48 + np.exp(-(r / .30) ** 2) * .34
+    flame = draw_stamp(size, [], [[(50, 12), (60, 38), (65, 58), (60, 74), (50, 82),
+                                   (40, 74), (35, 58), (40, 38)]])
+    base = np.asarray(flame.filter(ImageFilter.GaussianBlur(size * .018)), np.float32) / 255
+    return to_mask(np.clip(np.maximum(halo, base * .96), 0, 1))
+
+
+def shape_frost_pencil(size, seed):
+    """霜花鉛筆：六向結晶分枝摻細粉，像結霜玻璃。"""
+    strokes = []
+    for i in range(6):
+        a = i * math.pi / 3
+        p = lambda r: (50 + r * math.cos(a), 50 + r * math.sin(a))
+        strokes.append(([p(3), p(45)], 2.0))
+        for r0 in (19, 31):
+            for sign in (-1, 1):
+                b = a + sign * .72
+                q = lambda r: (50 + r0 * math.cos(a) + r * math.cos(b),
+                               50 + r0 * math.sin(a) + r * math.sin(b))
+                strokes.append(([q(0), q(13 - r0 * .18)], 1.35))
+    img = draw_stamp(size, strokes)
+    powder = np.asarray(img, np.float32) / 255
+    grain = fine_noise(size, size, seed + 9)
+    r, _ = radial_grid(size)
+    dust = (1 - _ss((r - .50) / .20)) * (grain > .72) * .55
+    return to_mask(np.clip(powder + dust, 0, 1))
+
+
+def shape_knit_sketch(size, seed):
+    """毛衣織紋：交錯排列的 V 形針目。"""
+    strokes = []
+    for row in range(6):
+        y = 16 + row * 13.5
+        for col in range(6):
+            x = 10 + col * 15 + (7.5 if row % 2 else 0)
+            strokes.append(([(x, y), (x + 7, y + 12), (x + 14, y)], 2.3))
+    return draw_stamp(size, strokes)
+
+
+def shape_charcoal_snow(size, seed):
+    """炭筆雪夜：粗粒炭塊中散落留白雪點。"""
+    r, _ = radial_grid(size)
+    warp = smooth_noise(size, size, 8, seed) - .5
+    alpha = (1 - _ss((r - .80 - warp * .12) / .14)) * (.48 + .52 * fine_noise(size, size, seed))
+    img = to_mask(alpha)
+    d = ImageDraw.Draw(img)
+    rng = random.Random(seed + 13)
+    for _ in range(34):
+        cx, cy = rng.uniform(.12, .88), rng.uniform(.12, .88)
+        rad = rng.uniform(.008, .022) * size
+        d.ellipse((cx * size - rad, cy * size - rad, cx * size + rad, cy * size + rad), fill=0)
+    return img
+
+
+def shape_ribbon_leads(size, seed):
+    """緞帶鉛線：兩道平行波浪線＋斜向縫線。"""
+    strokes = []
+    for offset in (-6, 6):
+        strokes.append(([(x, 50 + offset + 9 * math.sin(x * .095))
+                         for x in range(6, 96, 3)], 2.2))
+    for x in range(10, 92, 9):
+        y = 50 + 9 * math.sin(x * .095)
+        strokes.append(([(x, y - 5), (x + 3, y + 5)], .85))
+    return draw_stamp(size, strokes)
+
+
+def shape_snowflake(size, seed):
+    """雪花印章：六角對稱結晶，主軸帶兩組分叉。"""
+    strokes = []
+    for i in range(6):
+        a = i * math.pi / 3
+        p = lambda r: (50 + r * math.cos(a), 50 + r * math.sin(a))
+        strokes.append(([p(0), p(45)], 2.6))
+        for r0, arm in ((22, 13), (34, 9)):
+            for sign in (-1, 1):
+                b = a + sign * .78
+                q = lambda r: (50 + r0 * math.cos(a) + r * math.cos(b),
+                               50 + r0 * math.sin(a) + r * math.sin(b))
+                strokes.append(([q(0), q(arm)], 1.8))
+    hex_pts = [(50 + 9 * math.cos(i * math.pi / 3), 50 + 9 * math.sin(i * math.pi / 3))
+               for i in range(6)]
+    return draw_stamp(size, strokes, [hex_pts])
+
+
+def shape_bauble(size, seed):
+    """聖誕球印：圓球留高光、吊帽與吊環一次蓋齊。"""
+    img = draw_stamp(size,
+                     [([(43, 15), (43, 7), (57, 7), (57, 15)], 2.8),
+                      ([(38, 55), (50, 42), (62, 55)], 1.8)],
+                     [[(43, 15), (57, 15), (57, 22), (43, 22)],
+                      [(50 + 34 * math.cos(2 * math.pi * i / 48),
+                        59 + 34 * math.sin(2 * math.pi * i / 48)) for i in range(48)]])
+    d = ImageDraw.Draw(img)
+    d.ellipse((34 * size / 100, 42 * size / 100, 43 * size / 100, 54 * size / 100), fill=0)
+    d.ellipse((59 * size / 100, 78 * size / 100, 65 * size / 100, 84 * size / 100), fill=0)
+    return img
+
+
+def shape_jingle_bell(size, seed):
+    """鈴鐺印：圓頂鈴身、腰帶與搖鈴舌。"""
+    outline = [(50 + 36 * math.cos(math.pi + math.pi * i / 28),
+                61 - 36 * math.sin(math.pi + math.pi * i / 28)) for i in range(29)]
+    outline += [(86, 76), (14, 76)]
+    strokes = [([(43, 22), (43, 14), (57, 14), (57, 22)], 2.8),
+               ([(17, 66), (83, 66)], 2.4)]
+    polygons = [outline,
+                [(50 + 8 * math.cos(2 * math.pi * i / 18),
+                  86 + 8 * math.sin(2 * math.pi * i / 18)) for i in range(18)]]
+    return draw_stamp(size, strokes, polygons)
+
+
+def shape_candy_cane(size, seed):
+    """拐杖糖印：J 形杖身配 45° 斜向留白條紋。"""
+    path = [(28, 10)] + [(28, 10 + i * 3.2) for i in range(1, 17)]
+    path += [(30 + 20 * (1 - math.cos(t)), 62 + 20 * math.sin(t))
+             for t in np.linspace(math.pi, 0, 22)]
+    path += [(70 - i * 3.0, 62) for i in range(1, 9)]
+    img = draw_stamp(size, [(path, 13.5)])
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32) / size
+    stripe = np.sin((xx + yy) * 34 * math.pi) > -.18
+    return to_mask(np.asarray(img, np.float32) / 255 * stripe)
+
+
+def shape_holly(size, seed):
+    """冬青枝印：三片鋸齒葉＋中央漿果與短莖。"""
+    polygons, strokes = [], [([(50, 62), (50, 90)], 2.4),
+                             ([(50, 62), (32, 52)], 1.4), ([(50, 62), (68, 52)], 1.4)]
+    for angle in (-math.pi / 2, -math.pi / 6, -5 * math.pi / 6):
+        pts = []
+        for side, seq in ((1, range(13)), (-1, range(12, -1, -1))):
+            for i in seq:
+                t = i / 12
+                r = 38 * t
+                a = angle + side * (.22 if i % 2 == 0 else .09) * math.sin(t * math.pi)
+                pts.append((50 + r * math.cos(a), 62 + r * math.sin(a)))
+        polygons.append(pts)
+        strokes.append(([(50, 62), (50 + 30 * math.cos(angle), 62 + 30 * math.sin(angle))], 1.1))
+    for cx, cy in ((42, 56), (58, 56), (50, 68)):
+        polygons.append([(cx + 6 * math.cos(2 * math.pi * i / 16),
+                          cy + 6 * math.sin(2 * math.pi * i / 16)) for i in range(16)])
+    return draw_stamp(size, strokes, polygons)
+
+
+def shape_mistletoe(size, seed):
+    """槲寄生印：兩對圓葉簇生三粒漿果。"""
+    polygons = []
+    for cx, cy, a in ((29, 37, -2.3), (71, 37, -.8), (26, 65, 2.3), (74, 65, .8)):
+        pts = []
+        for i in range(24):
+            t = 2 * math.pi * i / 24
+            pts.append((cx + 15 * math.cos(t) * math.cos(a) - 7 * math.sin(t) * math.sin(a),
+                        cy + 15 * math.cos(t) * math.sin(a) + 7 * math.sin(t) * math.cos(a)))
+        polygons.append(pts)
+    for cx, cy in ((43, 51), (57, 51), (50, 61)):
+        polygons.append([(cx + 6 * math.cos(2 * math.pi * i / 16),
+                          cy + 6 * math.sin(2 * math.pi * i / 16)) for i in range(16)])
+    return draw_stamp(size, [([(50, 26), (50, 88)], 2.0)], polygons)
+
+
+def shape_fir_branch(size, seed):
+    """冷杉枝印：主枝兩側層層張開的松針，輪廓呈錐形。"""
+    strokes = [([(50, 7), (50, 93)], 2.4)]
+    for i in range(12):
+        y = 15 + i * 6.3
+        reach = 10 + i * 2.5
+        for sign in (-1, 1):
+            for k in range(3):
+                strokes.append(([(50, y + k * 1.8),
+                                 (50 + sign * reach * (.75 + k * .14), y - 5 + k * 3.5)], 1.35))
+    return draw_stamp(size, strokes)
+
+
+def shape_poinsettia(size, seed):
+    """一品紅印：外八內六交錯尖瓣與花蕊。"""
+    polygons = []
+    for count, length, width, phase in ((8, 46, 12, 0), (6, 31, 9, math.pi / 8)):
+        for i in range(count):
+            a = phase + 2 * math.pi * i / count
+            p = lambda r, s: (50 + r * math.cos(a) - s * math.sin(a),
+                              50 + r * math.sin(a) + s * math.cos(a))
+            polygons.append([p(6, 0), p(length * .55, width * .85), p(length, 0),
+                             p(length * .55, -width * .85)])
+    polygons.append([(50 + 6 * math.cos(2 * math.pi * i / 14),
+                      50 + 6 * math.sin(2 * math.pi * i / 14)) for i in range(14)])
+    return draw_stamp(size, [], polygons)
+
+
+def shape_gingerbread(size, seed):
+    """薑餅人印：圓頭張手站立輪廓，留白糖霜扣子與表情。"""
+    head = [(50 + 15 * math.cos(2 * math.pi * i / 28),
+             23 + 15 * math.sin(2 * math.pi * i / 28)) for i in range(28)]
+    body = [(37, 41), (63, 41), (67, 68), (59, 68), (62, 88), (52, 88),
+            (50, 72), (48, 88), (38, 88), (41, 68), (33, 68)]
+    strokes = [([(38, 48), (15, 60)], 10), ([(62, 48), (85, 60)], 10)]
+    img = draw_stamp(size, strokes, [head, body])
+    d = ImageDraw.Draw(img)
+    for x, y, rad in ((44, 21, 2.1), (56, 21, 2.1), (50, 54, 2.6), (50, 64, 2.6)):
+        r = rad * size / 100
+        d.ellipse((x * size / 100 - r, y * size / 100 - r,
+                   x * size / 100 + r, y * size / 100 + r), fill=0)
+    return img
+
+
+def shape_gift_box(size, seed):
+    """禮物盒印：方盒十字留白緞帶與雙耳蝴蝶結。"""
+    img = draw_stamp(size,
+                     [([(30, 28), (20, 20), (36, 17), (50, 30), (64, 17), (80, 20), (70, 28)], 3.4)],
+                     [[(22, 32), (78, 32), (78, 88), (22, 88)]])
+    d = ImageDraw.Draw(img)
+    s = size / 100
+    d.rectangle((45 * s, 32 * s, 55 * s, 88 * s), fill=0)
+    d.rectangle((22 * s, 55 * s, 78 * s, 64 * s), fill=0)
+    return img
+
+
+def shape_bethlehem_star(size, seed):
+    """伯利恒星印：八道長短交替星芒與中心亮點。"""
+    polygons, strokes = [], []
+    for i in range(8):
+        a = -math.pi / 2 + i * math.pi / 4
+        length = 47 if i % 2 == 0 else 30
+        half = .14 if i % 2 == 0 else .17
+        p = lambda r, t: (50 + r * math.cos(t), 50 + r * math.sin(t))
+        polygons.append([p(7, a - half * 1.4), p(length, a), p(7, a + half * 1.4)])
+        strokes.append(([p(length + 2, a), p(min(50, length + 11), a)], 1.0))
+    polygons.append([(50 + 9 * math.cos(2 * math.pi * i / 20),
+                      50 + 9 * math.sin(2 * math.pi * i / 20)) for i in range(20)])
+    return draw_stamp(size, strokes, polygons)
+
+
+def shape_stocking(size, seed):
+    """聖誕襪印：寬襪口、彎襪身與翹起的襪尖。"""
+    body = [(30, 18), (66, 18), (66, 56), (74, 66), (84, 74), (80, 85),
+            (63, 88), (44, 82), (38, 70), (34, 56)]
+    cuff = [(26, 12), (70, 12), (70, 24), (26, 24)]
+    img = draw_stamp(size, [([(62, 14), (72, 7), (80, 12), (72, 18)], 2.6)], [body, cuff])
+    d = ImageDraw.Draw(img)
+    s = size / 100
+    for x in (36, 46, 56, 66):
+        d.line((x * s, 13 * s, (x - 4) * s, 23 * s), fill=0, width=max(1, round(1.6 * s)))
+    return img
+
+
 SHAPES = {
     "sponge": shape_sponge, "glow-ring": shape_glow_ring,
     "twin-lead": shape_twin_lead, "graphite-rub": shape_graphite_rub,
@@ -1887,6 +2180,17 @@ SHAPES = {
     "constellation-map": shape_constellation_map, "cork-texture": shape_cork_texture,
     "terrazzo": shape_terrazzo, "chain-link": shape_chain_link,
     "fabric-pleat": shape_fabric_pleat, "clip-paper": shape_clip_paper,
+    # 聖誕特輯
+    "snow-wash": shape_snow_wash, "mulled-wine": shape_mulled_wine,
+    "fir-wash": shape_fir_wash, "candle-glow": shape_candle_glow,
+    "frost-pencil": shape_frost_pencil, "knit-sketch": shape_knit_sketch,
+    "charcoal-snow": shape_charcoal_snow, "ribbon-leads": shape_ribbon_leads,
+    "snowflake-stamp": shape_snowflake, "ornament-bauble": shape_bauble,
+    "jingle-bell": shape_jingle_bell, "candy-cane": shape_candy_cane,
+    "holly-sprig": shape_holly, "mistletoe": shape_mistletoe,
+    "fir-branch": shape_fir_branch, "poinsettia": shape_poinsettia,
+    "gingerbread": shape_gingerbread, "gift-box": shape_gift_box,
+    "bethlehem-star": shape_bethlehem_star, "stocking": shape_stocking,
 }
 
 
@@ -2582,7 +2886,33 @@ ATLAS_BRUSHES = [
     ("clip-paper","迴紋針印","其他","clip-paper",1.30,.28,.10,0),
 ]
 ATLAS = [row[0] for row in ATLAS_BRUSHES]
-ADDITIONAL_BRUSHES = NEW_BRUSHES + STUDIO_BRUSHES + LAB_BRUSHES + ATELIER_BRUSHES + ATLAS_BRUSHES
+
+# 聖誕特輯：雪景、暖光、針織、節慶印章與冬日植物，五類各 4 支
+CHRISTMAS_BRUSHES = [
+    ("snow-wash","雪地暈染","水彩","snow-wash",.42,.46,.22,.55),
+    ("mulled-wine","熱紅酒染","水彩","mulled-wine",.34,.50,.26,.78),
+    ("fir-wash","松針淡彩","水彩","fir-wash",.28,.40,.20,.42),
+    ("candle-glow","燭光暖暈","水彩","candle-glow",.30,.48,.22,.28),
+    ("frost-pencil","霜花鉛筆","鉛筆素描","frost-pencil",.24,.38,.24,0),
+    ("knit-sketch","毛衣織紋","鉛筆素描","knit-sketch",.90,.26,.12,0),
+    ("charcoal-snow","炭筆雪夜","鉛筆素描","charcoal-snow",.38,.48,.32,0),
+    ("ribbon-leads","緞帶鉛線","鉛筆素描","ribbon-leads",.26,.42,.18,0),
+    ("snowflake-stamp","雪花印章","漫畫網點","snowflake-stamp",1.28,.34,.10,0),
+    ("ornament-bauble","聖誕球印","漫畫網點","ornament-bauble",1.32,.34,.10,0),
+    ("jingle-bell","鈴鐺印","漫畫網點","jingle-bell",1.34,.32,.10,0),
+    ("candy-cane","拐杖糖印","漫畫網點","candy-cane",1.26,.30,.10,0),
+    ("holly-sprig","冬青枝印","植物印章","holly-sprig",1.28,.38,.17,0),
+    ("mistletoe","槲寄生印","植物印章","mistletoe",1.30,.38,.17,0),
+    ("fir-branch","冷杉枝印","植物印章","fir-branch",1.26,.38,.17,0),
+    ("poinsettia","一品紅印","植物印章","poinsettia",1.32,.38,.16,0),
+    ("gingerbread","薑餅人印","其他","gingerbread",1.36,.28,.10,0),
+    ("gift-box","禮物盒印","其他","gift-box",1.34,.28,.10,0),
+    ("bethlehem-star","伯利恒星印","其他","bethlehem-star",1.32,.28,.10,0),
+    ("stocking","聖誕襪印","其他","stocking",1.34,.30,.10,0),
+]
+CHRISTMAS = [row[0] for row in CHRISTMAS_BRUSHES]
+ADDITIONAL_BRUSHES = (NEW_BRUSHES + STUDIO_BRUSHES + LAB_BRUSHES + ATELIER_BRUSHES
+                      + ATLAS_BRUSHES + CHRISTMAS_BRUSHES)
 
 for brush_id, name, cat, shape, spacing, size_pressure, opacity_pressure, wet in ADDITIONAL_BRUSHES:
     BRUSHES.append({
@@ -2817,6 +3147,7 @@ def main(keep_existing: bool = False) -> None:
         ("nib-lab.brushset", f"Nib・試畫合輯（{len(LAB)} 支）", LAB),
         ("nib-atelier.brushset", f"Nib・工坊合輯（{len(ATELIER)} 支）", ATELIER),
         ("nib-atlas.brushset", f"Nib・圖鑑合輯（{len(ATLAS)} 支）", ATLAS),
+        ("nib-christmas.brushset", f"Nib・聖誕特輯（{len(CHRISTMAS)} 支）", CHRISTMAS),
     ]
     order = ["水彩", "鉛筆素描", "漫畫網點", "植物印章", "其他"]
     slug = {"水彩": "watercolor", "鉛筆素描": "pencil", "漫畫網點": "halftone",
@@ -2836,7 +3167,8 @@ def main(keep_existing: bool = False) -> None:
     data_of = dict(built)
     for filename, set_name, set_ids in groups:
         if keep_existing and filename in {"brushroom-starter.brushset", "nib-studio.brushset",
-                                         "nib-lab.brushset", "nib-atelier.brushset", "nib-atlas.brushset"} and (OUT / filename).exists():
+                                         "nib-lab.brushset", "nib-atelier.brushset",
+                                         "nib-atlas.brushset", "nib-christmas.brushset"} and (OUT / filename).exists():
             continue
         folders, entries = [], []
         for brush_id in set_ids:

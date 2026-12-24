@@ -315,11 +315,39 @@ for (const [id,name,english,category,art,words,intro,best] of atlasBrushes) {
     url:`brushes/${id}.brush`,preview:`brushes/previews/${id}.png`});
 }
 
+const christmasBrushes = [
+  ['snow-wash','雪地暈染','Snow Wash','水彩','rain','雪地 柔霧 淡藍 聖誕 snow','柔白偏藍的雪面暈染，摻著細小冰粒，重壓聚成厚雪、輕壓像飄在空氣裡的霜氣。','冬日風景、雪景卡片、聖誕背景與留白過渡。'],
+  ['mulled-wine','熱紅酒染','Mulled Wine','水彩','peach','熱紅酒 酒漬 香料 聖誕 mulled','深酒紅邊緣沉積出濃厚濕邊，摻著丁香與肉桂般的細小深色微粒，暖意很足。','節慶餐桌插畫、紅酒標籤、手帳聖誕頁與暖色底紋。'],
+  ['fir-wash','松針淡彩','Fir Wash','水彩','fern','松針 冷杉 淡彩 綠色 fir','斜向刷開的松綠色塊摻著細密針葉絲紋，一筆就有冷杉枝掃過的清爽節奏。','聖誕花環底色、松枝插畫、節慶卡與冬日包裝。'],
+  ['candle-glow','燭光暖暈','Candle Glow','水彩','glitter','燭光 暖光 金橘 光暈 candle','中央是通透的焰形亮核，外圍兩圈暖金柔光慢慢散開，適合疊在深色畫面上。','燭光氛圍、夜色插畫、聖誕卡光效與溫暖聚焦。'],
+  ['frost-pencil','霜花鉛筆','Frost Pencil','鉛筆素描','graphite','霜花 冰晶 鉛筆 窗戶 frost','六向冰晶分枝搭配細鉛粉，像在低溫玻璃上輕輕描出的霜紋，細節銳利又帶粉質。','冬日窗景、冰雪素描、聖誕卡邊角與結晶紋理。'],
+  ['knit-sketch','毛衣織紋','Knit Sketch','鉛筆素描','hatch','毛衣 針織 織紋 冬季 knit','交錯排列的 V 形針目，整齊帶手繪粗細變化，接連鋪開就是一整片毛衣織面。','毛線衣插畫、圍巾毯子、冬日服裝設計與布料紋理。'],
+  ['charcoal-snow','炭筆雪夜','Charcoal Snow','鉛筆素描','grain','炭筆 雪夜 留白 顆粒 charcoal','粗粒炭黑中散落不規則留白雪點，深淺對比強烈，一筆就能帶出夜雪的質感。','雪夜天空、街景速寫、版畫感插畫與深色背景。'],
+  ['ribbon-leads','緞帶鉛線','Ribbon Lead','鉛筆素描','stroke','緞帶 波浪 雙線 鉛筆 ribbon','兩道平行波浪細線搭配斜向縫線，像用鉛筆順手勾勒出垂墜的禮物緞帶。','禮物包裝素描、卡片裝飾、蝴蝶結草稿與手繪分隔線。'],
+  ['snowflake-stamp','雪花印章','Snowflake Stamp','漫畫網點','star','雪花 六角 結晶 印章 snowflake','六角對稱的結晶雪花，主軸帶兩組分叉與中心小六邊，單枚或散布都清晰。','聖誕卡、冬日貼紙、包装紙與冰雪特效。'],
+  ['ornament-bauble','聖誕球印','Ornament Bauble','漫畫網點','dots','聖誕球 吊飾 圓球 留白 bauble','圓潤吊飾球連同吊帽與吊環，球面上留一道高光，一蓋就成型。','聖誕樹裝飾、卡片主視覺、貼紙與節慶排版。'],
+  ['jingle-bell','鈴鐺印','Jingle Bell','漫畫網點','glitter','鈴鐺 聖誕 鈴舌 印章 bell','厚實鈴身加上腰帶橫線與圓鈴舌，輪廓俐落，重複排列像一串搖晃的鈴鐺。','節慶標題裝飾、卡片花邊、貼紙與手帳標記。'],
+  ['candy-cane','拐杖糖印','Candy Cane','漫畫網點','spiral','拐杖糖 條紋 紅白 聖誕 candy','J 形杖身帶 45 度斜向留白條紋，像經典紅白拐杖糖，方向明確又好辨認。','聖誕包装、甜點插畫、角落裝飾與節慶小花紋。'],
+  ['holly-sprig','冬青枝印','Holly Sprig','植物印章','leaf','冬青 鋸齒葉 漿果 聖誕 holly','三片鋸齒冬青葉簇生三粒圓漿果，連同短莖一次蓋齊，是最經典的聖誕葉材。','花環、卡片角飾、禮物標籤與節慶邊框。'],
+  ['mistletoe','槲寄生印','Mistletoe','植物印章','fern','槲寄生 圓葉 白果 親吻 mistletoe','兩對橢圓葉沿莖對生，中央簇著三粒漿果，線條柔和，適合點綴留白處。','聖誕卡、婚禮請柬、手帳拼貼與溫柔花飾。'],
+  ['fir-branch','冷杉枝印','Fir Branch','植物印章','fern','冷杉 松枝 針葉 森林 fir','主枝兩側層層張開細密松針，外輪廓自然收成錐形，比一般松針更厚實。','花環骨幹、聖誕樹插畫、包装角落與冬日標本頁。'],
+  ['poinsettia','一品紅印','Poinsettia','植物印章','blossom','一品紅 聖誕紅 尖瓣 花朵 poinsettia','外八內六兩層交錯尖瓣，中心留一粒花蕊，綻放感強，單蓋就是一朵聖誕紅。','聖誕花束、卡片主花、貼紙與節慶包裝主視覺。'],
+  ['gingerbread','薑餅人印','Gingerbread','其他','peach','薑餅人 糖霜 餅乾 聖誕 gingerbread','圓頭張手的薑餅人剪影，留白糖霜扣子與表情，帶手作烘焙的可愛感。','聖誕餅乾包装、卡片、貼紙與親子手作記錄。'],
+  ['gift-box','禮物盒印','Gift Box','其他','grid','禮物盒 緞帶 蝴蝶結 禮物 gift','方盒上十字留白緞帶，頂端雙耳蝴蝶結一次成型，蓋在卡片上立刻有送禮感。','禮物標籤、手帳裝飾、卡片角落與包装圖案。'],
+  ['bethlehem-star','伯利恒星印','Bethlehem Star','其他','star','伯利恒星 星芒 聖誕 夜空 star','八道長短交替星芒配中心亮點與細射線，比較圓潤的星光更有節慶儀式感。','聖誕樹頂星、夜空卡片、海報標題與金色點綴。'],
+  ['stocking','聖誕襪印','Stocking','其他','ink','聖誕襪 毛邊 吊環 壁爐 stocking','寬襪口帶斜向留白毛邊，襪身彎出翹起的腳尖，上方還有可掛起的吊環。','壁爐場景、卡片插畫、禮物袋標籤與節慶手帳。'],
+];
+for (const [id,name,english,category,art,words,intro,best] of christmasBrushes) {
+  brushes.push({id,name,english,category,art,keywords:words.split(' '),intro,best,format:'.brush',release:'christmas',
+    url:`brushes/${id}.brush`,preview:`brushes/previews/${id}.png`});
+}
+
 // 合輯（.brushset）— 與 tools/make_brushes.py 產生的檔案對應
 const brushsets = [
   { file: 'brushroom-collection.brushset', slug: 'all', name: '全集合輯', count: brushes.length, note: '一次收齊所有筆刷', featured: true },
   { file: 'brushroom-starter.brushset', slug: 'starter', name: '入門十支', count: 10, note: '第一次試畫，從這組開始', featured: true },
   { file: 'nib-atlas.brushset', slug: 'atlas', name: 'Nib 圖鑑合輯', count: atlasBrushes.length, note: '茶漬、酒精墨、擬聲印章與植物圖鑑等 50 支新作', featured: true },
+  { file: 'nib-christmas.brushset', slug: 'christmas', name: 'Nib 聖誕特輯', count: christmasBrushes.length, note: '雪花、拐杖糖、冬青與禮物盒等 20 支節慶筆刷', featured: true },
   { file: 'nib-atelier.brushset', slug: 'atelier', name: 'Nib 工坊合輯', count: atelierBrushes.length, note: '咖啡漬、藍染、金箔與和風印花', featured: true },
   { file: 'nib-lab.brushset', slug: 'lab', name: 'Nib 試畫合輯', count: labBrushes.length, note: '海綿、楓葉、飛白與六角磁磚' },
   { file: 'nib-studio.brushset', slug: 'studio', name: 'Nib 新作合輯', count: studioBrushes.length, note: '水珠、漫畫印章與竹編紋' },

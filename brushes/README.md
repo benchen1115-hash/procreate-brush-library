@@ -1,6 +1,6 @@
 # 筆刷檔
 
-Nib 提供 158 支 Procreate `.brush` 筆刷與 11 個 `.brushset` 合輯。檔案通過結構驗證，筆觸預覽與線上試畫為依筆尖近似呈現，並非 Procreate 實繪。
+Nib 提供 178 支 Procreate `.brush` 筆刷與 12 個 `.brushset` 合輯（含 20 支聖誕特輯）。檔案通過結構驗證，筆觸預覽與線上試畫為依筆尖近似呈現，並非 Procreate 實繪。
 
 | 檔案 | 筆刷名稱 | 分類 |
 | --- | --- | --- |
@@ -162,22 +162,43 @@ Nib 提供 158 支 Procreate `.brush` 筆刷與 11 個 `.brushset` 合輯。檔�
 | `chain-link.brush` | 鐵鍊紋 | 其他 |
 | `fabric-pleat.brush` | 布料褶皺 | 其他 |
 | `clip-paper.brush` | 迴紋針印 | 其他 |
+| `snow-wash.brush` | 雪地暈染 | 水彩 |
+| `mulled-wine.brush` | 熱紅酒染 | 水彩 |
+| `fir-wash.brush` | 松針淡彩 | 水彩 |
+| `candle-glow.brush` | 燭光暖暈 | 水彩 |
+| `frost-pencil.brush` | 霜花鉛筆 | 鉛筆素描 |
+| `knit-sketch.brush` | 毛衣織紋 | 鉛筆素描 |
+| `charcoal-snow.brush` | 炭筆雪夜 | 鉛筆素描 |
+| `ribbon-leads.brush` | 緞帶鉛線 | 鉛筆素描 |
+| `snowflake-stamp.brush` | 雪花印章 | 漫畫網點 |
+| `ornament-bauble.brush` | 聖誕球印 | 漫畫網點 |
+| `jingle-bell.brush` | 鈴鐺印 | 漫畫網點 |
+| `candy-cane.brush` | 拐杖糖印 | 漫畫網點 |
+| `holly-sprig.brush` | 冬青枝印 | 植物印章 |
+| `mistletoe.brush` | 槲寄生印 | 植物印章 |
+| `fir-branch.brush` | 冷杉枝印 | 植物印章 |
+| `poinsettia.brush` | 一品紅印 | 植物印章 |
+| `gingerbread.brush` | 薑餅人印 | 其他 |
+| `gift-box.brush` | 禮物盒印 | 其他 |
+| `bethlehem-star.brush` | 伯利恒星印 | 其他 |
+| `stocking.brush` | 聖誕襪印 | 其他 |
 
 ## 合輯（.brushset）
 
 | 檔案 | 內容 | 支數 |
 | --- | --- | --- |
-| `brushroom-collection.brushset` | Nib 筆刷全集 | 158 |
+| `brushroom-collection.brushset` | Nib 筆刷全集 | 178 |
 | `brushroom-starter.brushset` | 筆刷小室・入門十支 | 10 |
+| `nib-christmas.brushset` | Nib 聖誕特輯 | 20 |
 | `nib-atlas.brushset` | Nib 圖鑑合輯 | 50 |
 | `nib-atelier.brushset` | Nib 工坊合輯 | 24 |
 | `nib-studio.brushset` | Nib 新作合輯 | 18 |
 | `nib-lab.brushset` | Nib 試畫合輯 | 12 |
-| `brushroom-watercolor.brushset` | Nib・水彩 | 30 |
-| `brushroom-pencil.brushset` | Nib・鉛筆素描 | 29 |
-| `brushroom-halftone.brushset` | Nib・漫畫網點 | 29 |
-| `brushroom-botanical.brushset` | Nib・植物印章 | 29 |
-| `brushroom-misc.brushset` | Nib・其他 | 41 |
+| `brushroom-watercolor.brushset` | Nib・水彩 | 34 |
+| `brushroom-pencil.brushset` | Nib・鉛筆素描 | 33 |
+| `brushroom-halftone.brushset` | Nib・漫畫網點 | 33 |
+| `brushroom-botanical.brushset` | Nib・植物印章 | 33 |
+| `brushroom-misc.brushset` | Nib・其他 | 45 |
 
 `previews/` 是詳情頁的全尺寸 PNG，`thumbs/` 是首頁獨立構圖的試筆 WebP，`tips/` 是各支筆刷的單枚筆尖圖，`masks/` 是試畫板使用的透明筆尖，`share.jpg` 是社群分享圖。`params.js` 由筆刷檔內的參數產生，讓本機直接開啟詳情頁也能查看。
 
@@ -189,7 +210,7 @@ Nib 提供 158 支 Procreate `.brush` 筆刷與 11 個 `.brushset` 合輯。檔�
 ## 重新產生
 
 ```bash
-python tools/make_brushes.py     # 產生 158 支 .brush、11 個 .brushset 與參數
+python tools/make_brushes.py     # 產生 178 支 .brush、12 個 .brushset 與參數
 python tools/verify_brushes.py   # 結構驗證（會比對 make_brushes.py 的定義）
 python tools/make_previews.py    # 產生 PNG、WebP 縮圖、透明筆尖與分享圖
 ```
