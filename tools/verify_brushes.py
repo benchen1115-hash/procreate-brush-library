@@ -103,7 +103,15 @@ def main():
     verify_brushset(ROOT / "brushes" / "nib-lab.brushset", [expected[i] for i in LAB])
     verify_brushset(ROOT / "brushes" / "nib-atelier.brushset", [expected[i] for i in ATELIER])
     verify_brushset(ROOT / "brushes" / "nib-atlas.brushset", [expected[i] for i in ATLAS])
-    verify_brushset(ROOT / "brushes" / "nib-christmas.brushset", [expected[i] for i in CHRISTMAS])
+    christmas_set = ROOT / "brushes" / "nib-christmas.brushset"
+    verify_brushset(christmas_set, [expected[i] for i in CHRISTMAS])
+    with zipfile.ZipFile(christmas_set) as bundle:
+        folders = plistlib.loads(bundle.read("brushset.plist"))["brushes"]
+        for brush_id, folder in zip(CHRISTMAS, folders):
+            with zipfile.ZipFile(ROOT / "brushes" / f"{brush_id}.brush") as single:
+                check(all(bundle.read(f"{folder}/{member}") == single.read(member)
+                          for member in single.namelist()),
+                      f"聖誕合輯與單支筆刷 {brush_id} 的內容不一致")
 
     # 各分類合輯
     order = ["水彩", "鉛筆素描", "漫畫網點", "植物印章", "其他"]
