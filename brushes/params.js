@@ -1993,8 +1993,8 @@ const brushParams = {
     "smoothing": 0.55
   },
   "snowflake-stamp": {
-    "spacing": 1.28,
-    "jitter": 0.12,
+    "spacing": 1.0,
+    "jitter": 0.0,
     "pressureSize": 0.34,
     "pressureOpacity": 0.1,
     "wet": 0,
@@ -2005,8 +2005,8 @@ const brushParams = {
     "smoothing": 0.26
   },
   "ornament-bauble": {
-    "spacing": 1.32,
-    "jitter": 0.12,
+    "spacing": 1.0,
+    "jitter": 0.0,
     "pressureSize": 0.34,
     "pressureOpacity": 0.1,
     "wet": 0,
@@ -2017,8 +2017,8 @@ const brushParams = {
     "smoothing": 0.26
   },
   "jingle-bell": {
-    "spacing": 1.34,
-    "jitter": 0.12,
+    "spacing": 1.0,
+    "jitter": 0.0,
     "pressureSize": 0.32,
     "pressureOpacity": 0.1,
     "wet": 0,
@@ -2029,8 +2029,8 @@ const brushParams = {
     "smoothing": 0.26
   },
   "candy-cane": {
-    "spacing": 1.26,
-    "jitter": 0.12,
+    "spacing": 1.0,
+    "jitter": 0.0,
     "pressureSize": 0.3,
     "pressureOpacity": 0.1,
     "wet": 0,
@@ -2041,8 +2041,8 @@ const brushParams = {
     "smoothing": 0.26
   },
   "holly-sprig": {
-    "spacing": 1.28,
-    "jitter": 0.12,
+    "spacing": 1.0,
+    "jitter": 0.0,
     "pressureSize": 0.38,
     "pressureOpacity": 0.17,
     "wet": 0,
@@ -2053,8 +2053,8 @@ const brushParams = {
     "smoothing": 0.26
   },
   "mistletoe": {
-    "spacing": 1.3,
-    "jitter": 0.12,
+    "spacing": 1.0,
+    "jitter": 0.0,
     "pressureSize": 0.38,
     "pressureOpacity": 0.17,
     "wet": 0,
@@ -2065,8 +2065,8 @@ const brushParams = {
     "smoothing": 0.26
   },
   "fir-branch": {
-    "spacing": 1.26,
-    "jitter": 0.12,
+    "spacing": 1.0,
+    "jitter": 0.0,
     "pressureSize": 0.38,
     "pressureOpacity": 0.17,
     "wet": 0,
@@ -2077,8 +2077,8 @@ const brushParams = {
     "smoothing": 0.26
   },
   "poinsettia": {
-    "spacing": 1.32,
-    "jitter": 0.12,
+    "spacing": 1.0,
+    "jitter": 0.0,
     "pressureSize": 0.38,
     "pressureOpacity": 0.16,
     "wet": 0,
@@ -2089,8 +2089,8 @@ const brushParams = {
     "smoothing": 0.26
   },
   "gingerbread": {
-    "spacing": 1.36,
-    "jitter": 0.12,
+    "spacing": 1.0,
+    "jitter": 0.0,
     "pressureSize": 0.28,
     "pressureOpacity": 0.1,
     "wet": 0,
@@ -2101,8 +2101,8 @@ const brushParams = {
     "smoothing": 0.26
   },
   "gift-box": {
-    "spacing": 1.34,
-    "jitter": 0.12,
+    "spacing": 1.0,
+    "jitter": 0.0,
     "pressureSize": 0.28,
     "pressureOpacity": 0.1,
     "wet": 0,
@@ -2113,8 +2113,8 @@ const brushParams = {
     "smoothing": 0.26
   },
   "bethlehem-star": {
-    "spacing": 1.32,
-    "jitter": 0.12,
+    "spacing": 1.0,
+    "jitter": 0.0,
     "pressureSize": 0.28,
     "pressureOpacity": 0.1,
     "wet": 0,
@@ -2125,8 +2125,8 @@ const brushParams = {
     "smoothing": 0.26
   },
   "stocking": {
-    "spacing": 1.34,
-    "jitter": 0.12,
+    "spacing": 1.0,
+    "jitter": 0.0,
     "pressureSize": 0.3,
     "pressureOpacity": 0.1,
     "wet": 0,

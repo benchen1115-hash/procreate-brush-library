@@ -349,7 +349,8 @@
         const meta = element('div','set-meta');
         meta.append(element('span','set-badge',`${set.count} 支`), element('span','','.brushset'));
         const link = element('a','set-dl');
-        link.href = `brushes/${set.file}`;
+        const revised = ['christmas', 'all', 'halftone', 'botanical', 'misc'].includes(set.slug);
+        link.href = `brushes/${set.file}${revised ? '?v=christmas-compat-1' : ''}`;
         link.download = '';
         link.innerHTML = `${icon('download')} 下載${set.name}`;
         box.append(top, meta, link);

@@ -2911,6 +2911,7 @@ CHRISTMAS_BRUSHES = [
     ("stocking","聖誕襪印","其他","stocking",1.34,.30,.10,0),
 ]
 CHRISTMAS = [row[0] for row in CHRISTMAS_BRUSHES]
+CHRISTMAS_STAMPS = {row[0] for row in CHRISTMAS_BRUSHES if row[4] > 1}
 ADDITIONAL_BRUSHES = (NEW_BRUSHES + STUDIO_BRUSHES + LAB_BRUSHES + ATELIER_BRUSHES
                       + ATLAS_BRUSHES + CHRISTMAS_BRUSHES)
 
@@ -2918,7 +2919,9 @@ for brush_id, name, cat, shape, spacing, size_pressure, opacity_pressure, wet in
     BRUSHES.append({
         "id": brush_id, "name": name, "shape": shape,
         "params": {
-            "plotSpacing": spacing, "plotJitter": 0.02 if spacing < .3 else .12,
+            # Brush Studio 的間距以 0–1 表示。節慶印章保留寬間距，但不超出滑桿範圍。
+            "plotSpacing": min(spacing, 1.0) if brush_id in CHRISTMAS_STAMPS else spacing,
+            "plotJitter": 0.0 if brush_id in CHRISTMAS_STAMPS else (0.02 if spacing < .3 else .12),
             "plotSmoothing": .55 if spacing < .3 else .26,
             "dynamicsPressureSize": size_pressure, "dynamicsPressureOpacity": opacity_pressure,
             "dynamicsGlazedFlow": 1.0, "dynamicsMix": 0.0, "dynamicsLoad": 0.0,
@@ -3102,7 +3105,7 @@ def export_params() -> None:
         + json.dumps(values, indent=2) + ";\n", encoding="utf-8")
 
 
-def main(keep_existing: bool = False) -> None:
+def main(keep_existing: bool = False, rebuild: frozenset[str] = frozenset()) -> None:
     template = SEED.read_bytes()
     # 取出範本內的 Signature 圖（保留原結構）
     with zipfile.ZipFile(io.BytesIO(template)) as z:
@@ -3113,7 +3116,7 @@ def main(keep_existing: bool = False) -> None:
 
     for spec in BRUSHES:
         path = OUT / f"{spec['id']}.brush"
-        if keep_existing and path.exists():
+        if keep_existing and path.exists() and spec["id"] not in rebuild:
             built.append((spec["id"], path.read_bytes()))
             continue
         # 用穩定雜湊（hash() 每次執行都會變，會導致重跑產生不同筆尖）
@@ -3166,9 +3169,10 @@ def main(keep_existing: bool = False) -> None:
 
     data_of = dict(built)
     for filename, set_name, set_ids in groups:
-        if keep_existing and filename in {"brushroom-starter.brushset", "nib-studio.brushset",
-                                         "nib-lab.brushset", "nib-atelier.brushset",
-                                         "nib-atlas.brushset", "nib-christmas.brushset"} and (OUT / filename).exists():
+        if (keep_existing and (OUT / filename).exists() and rebuild.isdisjoint(set_ids)
+                and (rebuild or filename in {"brushroom-starter.brushset", "nib-studio.brushset",
+                                             "nib-lab.brushset", "nib-atelier.brushset",
+                                             "nib-atlas.brushset", "nib-christmas.brushset"})):
             continue
         folders, entries = [], []
         for brush_id in set_ids:
@@ -3199,4 +3203,7 @@ def main(keep_existing: bool = False) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--keep-existing", action="store_true", help="保留現有單支筆刷與入門合輯，只補新筆刷並重打包全集和分類包")
-    main(parser.parse_args().keep_existing)
+    parser.add_argument("--rebuild", action="append", default=[], choices=[b["id"] for b in BRUSHES],
+                        metavar="ID", help="只重建指定筆刷及包含它的合輯，可重複指定")
+    args = parser.parse_args()
+    main(args.keep_existing or bool(args.rebuild), frozenset(args.rebuild))

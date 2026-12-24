@@ -109,6 +109,8 @@
           <button class="control" id="favorite" type="button"></button>
           <button class="control try-open" id="try-open" type="button" aria-controls="try-brush">線上試畫</button>
         </div>
+        <p class="preview-note" id="christmas-compatibility" hidden>若舊版聖誕印章在開啟時閃退，請先移除筆刷庫裡的舊副本，再下載並重新匯入。</p>
+        <p class="preview-note" id="snowflake-source" hidden>仍無法開啟？可用<a href="brushes/sources/snowflake-stamp.png" download>雪花筆尖 PNG</a>，在 Procreate 新建筆刷後，從「形狀 → 編輯 → 匯入」載入。</p>
         <p class="kw" id="kw"></p>
         <details id="settings" hidden>
           <summary>筆刷檔參數</summary>
@@ -158,7 +160,7 @@
   <noscript>請啟用 JavaScript 以查看筆刷詳情。</noscript>
 
   <script src="brushes.js"></script>
-  <script src="brushes/params.js"></script>
+  <script src="brushes/params.js?v=christmas-compat-1"></script>
   <script src="try-brush.js"></script>
   <script>
     const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -228,7 +230,9 @@
     pager.hidden = !pager.childElementCount;
 
     const dl = document.querySelector('#download');
-    dl.href = brush.url;
+    dl.href = brush.release === 'christmas' ? `${brush.url}?v=christmas-compat-1` : brush.url;
+    document.querySelector('#christmas-compatibility').hidden = brush.release !== 'christmas';
+    document.querySelector('#snowflake-source').hidden = brush.id !== 'snowflake-stamp';
     dl.download = `${brush.id}${brush.format}`;
     dl.setAttribute('aria-label', `下載筆刷：${brush.name}`);
     document.querySelector('#dl-text').textContent = `下載 ${brush.format} 筆刷檔`;

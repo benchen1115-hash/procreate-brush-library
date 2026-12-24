@@ -9,9 +9,10 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from make_brushes import ATELIER, ATLAS, BRUSHES, CATS, CHRISTMAS, LAB, STARTER, STUDIO  # noqa: E402
+from make_brushes import ATELIER, ATLAS, BRUSHES, CATS, CHRISTMAS, CHRISTMAS_STAMPS, LAB, STARTER, STUDIO  # noqa: E402
 
 FAIL = 0
+STAMP_NAMES = {b["name"] for b in BRUSHES if b["id"] in CHRISTMAS_STAMPS}
 
 
 def check(cond, msg):
@@ -19,6 +20,14 @@ def check(cond, msg):
     if not cond:
         FAIL += 1
         print(f"  [FAIL] {msg}")
+
+
+def verify_stamp_spacing(name, brush):
+    if name in STAMP_NAMES:
+        spacing = brush.get("plotSpacing")
+        check(isinstance(spacing, float) and 0 < spacing <= 1.0,
+              f"{name} 的印章間距超出範圍：{spacing}")
+        check(brush.get("plotJitter") == 0.0, f"{name} 的印章不應有間距抖動")
 
 
 def verify_brush(data: bytes, expected_name: str, label: str):
@@ -40,6 +49,7 @@ def verify_brush(data: bytes, expected_name: str, label: str):
         for key in ("plotSpacing", "maxSize", "maxOpacity", "dynamicsPressureSize"):
             check(key in brush, f"缺少參數 {key}")
         check(isinstance(brush["plotSpacing"], (int, float)), "plotSpacing 不是數值")
+        verify_stamp_spacing(got, brush)
 
         shape = Image.open(io.BytesIO(z.read("Shape.png")))
         check(shape.mode == "L", f"Shape.png mode={shape.mode}")
@@ -69,7 +79,9 @@ def verify_brushset(path: Path, expected_names: list[str]):
             check(prefix + "Brush.archive" in z.namelist(), f"{f} 缺 Brush.archive")
             root = plistlib.loads(z.read(prefix + "Brush.archive"))
             objs = root["$objects"]
-            seen.append(objs[objs[1]["name"].data])
+            name = objs[objs[1]["name"].data]
+            seen.append(name)
+            verify_stamp_spacing(name, objs[1])
         print(f"    名稱：{pl.get('name')}")
         print(f"    內含：{'、'.join(seen)}")
         check(sorted(seen) == sorted(expected_names),
