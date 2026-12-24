@@ -196,6 +196,8 @@ python tools/make_previews.py    # 產生 PNG、WebP 縮圖、透明筆尖與分
 
 只新增筆刷而沒有修改舊筆刷時，可使用 `make_brushes.py --keep-existing` 和 `make_previews.py --missing` 保留既有檔案。
 
+全集 `brushroom-collection.brushset` 打包時會把內部筆尖灰階與 QuickLook 縮圖透明度降階（ Brush.archive 參數不變），讓單一檔案維持在 Cloudflare Pages 的 25 MiB 上限內；單支 `.brush` 不受影響。
+
 筆刷尖端為程序化生成（numpy + PIL），參數定義在 `tools/make_brushes.py` 的 `BRUSHES` 陣列、
 分類在 `CATS`；新增筆刷時記得同步 `brushes.js`（網站資料）與 `tools/make_previews.py` 的 `STYLE`（試筆配色）。
 
