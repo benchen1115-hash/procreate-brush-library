@@ -2728,6 +2728,26 @@ def _png_bytes(img: Image.Image) -> bytes:
     return b.getvalue()
 
 
+def _compact_png(payload: bytes, kind: str) -> bytes:
+    """縮小全集合輯內的 PNG，讓單檔維持在 Cloudflare Pages 的 25 MiB 上限內。
+
+    只降低筆尖灰階與 QuickLook 縮圖的透明度階數，Brush.archive 參數完全不變；
+    單支 .brush 檔案不受影響。
+    """
+    with Image.open(io.BytesIO(payload)) as src:
+        if kind == "Shape.png" and src.mode == "L":
+            img = src.point(lambda v: round(v * 63 / 255) * 255 // 63)
+        elif kind == "Thumbnail.png" and src.mode == "RGBA":
+            alpha = src.getchannel("A").point(lambda v: round(v * 31 / 255) * 255 // 31)
+            img = src.copy()
+            img.putalpha(alpha)
+        else:
+            return payload
+        b = io.BytesIO()
+        img.save(b, format="PNG", optimize=True, compress_level=9)
+        return b.getvalue()
+
+
 PARAM_FIELDS = {
     "spacing": "plotSpacing", "jitter": "plotJitter",
     "pressureSize": "dynamicsPressureSize", "pressureOpacity": "dynamicsPressureOpacity",
@@ -2824,7 +2844,12 @@ def main(keep_existing: bool = False) -> None:
             folders.append(folder)
             with zipfile.ZipFile(io.BytesIO(data_of[brush_id])) as z:
                 for info in z.infolist():
-                    entries.append((f"{folder}/{info.filename}", z.read(info.filename)))
+                    payload = z.read(info.filename)
+                    if filename == "brushroom-collection.brushset":
+                        leaf = info.filename.rsplit("/", 1)[-1]
+                        if leaf in ("Shape.png", "Thumbnail.png"):
+                            payload = _compact_png(payload, leaf)
+                    entries.append((f"{folder}/{info.filename}", payload))
         plist = plistlib.dumps({"name": set_name, "brushes": folders},
                                fmt=plistlib.FMT_BINARY)
         entries.insert(0, ("brushset.plist", plist))
