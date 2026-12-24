@@ -1,6 +1,6 @@
 # 筆刷檔
 
-Nib 提供 108 支 Procreate `.brush` 筆刷與 10 個 `.brushset` 合輯。檔案通過結構驗證，筆觸預覽與線上試畫為依筆尖近似呈現，並非 Procreate 實繪。
+Nib 提供 158 支 Procreate `.brush` 筆刷與 11 個 `.brushset` 合輯。檔案通過結構驗證，筆觸預覽與線上試畫為依筆尖近似呈現，並非 Procreate 實繪。
 
 | 檔案 | 筆刷名稱 | 分類 |
 | --- | --- | --- |
@@ -112,21 +112,72 @@ Nib 提供 108 支 Procreate `.brush` 筆刷與 10 個 `.brushset` 合輯。檔�
 | `seal-stamp.brush` | 朱印方章 | 其他 |
 | `seigaiha.brush` | 青海波 | 其他 |
 | `music-note.brush` | 音符印 | 其他 |
+| `tea-stain.brush` | 茶漬染 | 水彩 |
+| `alcohol-ink.brush` | 酒精墨流 | 水彩 |
+| `granulation.brush` | 礦物顆粒 | 水彩 |
+| `lift-edge.brush` | 吸邊提色 | 水彩 |
+| `bloom-burst.brush` | 開花水痕 | 水彩 |
+| `mist-layer.brush` | 薄霧疊染 | 水彩 |
+| `wet-edge-arc.brush` | 新月水痕 | 水彩 |
+| `pigment-pool.brush` | 顏料積池 | 水彩 |
+| `wash-gradient.brush` | 漸層刷染 | 水彩 |
+| `sun-bleach.brush` | 日曬退色 | 水彩 |
+| `carbon-pencil.brush` | 碳精筆 | 鉛筆素描 |
+| `colored-pencil.brush` | 色鉛筆 | 鉛筆素描 |
+| `hatch-fan.brush` | 扇形排線 | 鉛筆素描 |
+| `cross-stipple.brush` | 交叉點描 | 鉛筆素描 |
+| `wood-grain-lead.brush` | 木紋鉛芯 | 鉛筆素描 |
+| `sketch-flick.brush` | 挑筆勾線 | 鉛筆素描 |
+| `soft-blend.brush` | 棉棒暈擦 | 鉛筆素描 |
+| `charcoal-dust.brush` | 炭粉撲 | 鉛筆素描 |
+| `graphite-sharpen.brush` | 削尖鉛芯 | 鉛筆素描 |
+| `paper-tooth.brush` | 紙齒擦痕 | 鉛筆素描 |
+| `question-stamp.brush` | 問號印 | 漫畫網點 |
+| `bang-word.brush` | 擬聲爆框 | 漫畫網點 |
+| `sweat-drop.brush` | 汗滴印 | 漫畫網點 |
+| `sleep-z.brush` | 睡眠 Z 印 | 漫畫網點 |
+| `dot-mesh.brush` | 菱格網點 | 漫畫網點 |
+| `halftone-ring.brush` | 圓環網點 | 漫畫網點 |
+| `comic-cross.brush` | 注意力叉印 | 漫畫網點 |
+| `speed-dash.brush` | 斜向速度線 | 漫畫網點 |
+| `burst-star.brush` | 銳角星爆 | 漫畫網點 |
+| `tone-mist.brush` | 霧面網點 | 漫畫網點 |
+| `monstera.brush` | 龜背葉印 | 植物印章 |
+| `lavender.brush` | 薰衣草枝 | 植物印章 |
+| `sunflower.brush` | 向日葵印 | 植物印章 |
+| `tulip.brush` | 鬱金香印 | 植物印章 |
+| `pine-cone.brush` | 松果印 | 植物印章 |
+| `mushroom.brush` | 蘑菇印 | 植物印章 |
+| `ivy-leaf.brush` | 常春藤葉 | 植物印章 |
+| `bamboo-leaf.brush` | 竹葉印 | 植物印章 |
+| `berry-branch.brush` | 漿果枝印 | 植物印章 |
+| `lotus-pod.brush` | 蓮蓬印 | 植物印章 |
+| `washi-tape-stripe.brush` | 紙膠帶條 | 其他 |
+| `postage-stamp.brush` | 郵票齒孔 | 其他 |
+| `folder-tab.brush` | 標籤頁框 | 其他 |
+| `arrow-sketch.brush` | 手繪箭頭 | 其他 |
+| `constellation-map.brush` | 星座連線 | 其他 |
+| `cork-texture.brush` | 軟木紋 | 其他 |
+| `terrazzo.brush` | 水磨石 | 其他 |
+| `chain-link.brush` | 鐵鍊紋 | 其他 |
+| `fabric-pleat.brush` | 布料褶皺 | 其他 |
+| `clip-paper.brush` | 迴紋針印 | 其他 |
 
 ## 合輯（.brushset）
 
 | 檔案 | 內容 | 支數 |
 | --- | --- | --- |
-| `brushroom-collection.brushset` | Nib 筆刷全集 | 108 |
+| `brushroom-collection.brushset` | Nib 筆刷全集 | 158 |
 | `brushroom-starter.brushset` | 筆刷小室・入門十支 | 10 |
+| `nib-atlas.brushset` | Nib 圖鑑合輯 | 50 |
 | `nib-atelier.brushset` | Nib 工坊合輯 | 24 |
 | `nib-studio.brushset` | Nib 新作合輯 | 18 |
 | `nib-lab.brushset` | Nib 試畫合輯 | 12 |
-| `brushroom-watercolor.brushset` | Nib・水彩 | 20 |
-| `brushroom-pencil.brushset` | Nib・鉛筆素描 | 19 |
-| `brushroom-halftone.brushset` | Nib・漫畫網點 | 19 |
-| `brushroom-botanical.brushset` | Nib・植物印章 | 19 |
-| `brushroom-misc.brushset` | Nib・其他 | 31 |
+| `brushroom-watercolor.brushset` | Nib・水彩 | 30 |
+| `brushroom-pencil.brushset` | Nib・鉛筆素描 | 29 |
+| `brushroom-halftone.brushset` | Nib・漫畫網點 | 29 |
+| `brushroom-botanical.brushset` | Nib・植物印章 | 29 |
+| `brushroom-misc.brushset` | Nib・其他 | 41 |
 
 `previews/` 是詳情頁的全尺寸 PNG，`thumbs/` 是首頁獨立構圖的試筆 WebP，`tips/` 是各支筆刷的單枚筆尖圖，`masks/` 是試畫板使用的透明筆尖，`share.jpg` 是社群分享圖。`params.js` 由筆刷檔內的參數產生，讓本機直接開啟詳情頁也能查看。
 
@@ -138,7 +189,7 @@ Nib 提供 108 支 Procreate `.brush` 筆刷與 10 個 `.brushset` 合輯。檔�
 ## 重新產生
 
 ```bash
-python tools/make_brushes.py     # 產生 108 支 .brush、10 個 .brushset 與參數
+python tools/make_brushes.py     # 產生 158 支 .brush、11 個 .brushset 與參數
 python tools/verify_brushes.py   # 結構驗證（會比對 make_brushes.py 的定義）
 python tools/make_previews.py    # 產生 PNG、WebP 縮圖、透明筆尖與分享圖
 ```

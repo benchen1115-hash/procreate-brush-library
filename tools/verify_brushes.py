@@ -9,7 +9,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from make_brushes import ATELIER, BRUSHES, CATS, LAB, STARTER, STUDIO  # noqa: E402
+from make_brushes import ATELIER, ATLAS, BRUSHES, CATS, LAB, STARTER, STUDIO  # noqa: E402
 
 FAIL = 0
 
@@ -102,6 +102,7 @@ def main():
                     [expected[i] for i in STUDIO])
     verify_brushset(ROOT / "brushes" / "nib-lab.brushset", [expected[i] for i in LAB])
     verify_brushset(ROOT / "brushes" / "nib-atelier.brushset", [expected[i] for i in ATELIER])
+    verify_brushset(ROOT / "brushes" / "nib-atlas.brushset", [expected[i] for i in ATLAS])
 
     # 各分類合輯
     order = ["水彩", "鉛筆素描", "漫畫網點", "植物印章", "其他"]
@@ -120,7 +121,8 @@ def main():
 
     # 不應殘留多餘的合輯
     expected_sets = {"brushroom-collection.brushset", "brushroom-starter.brushset",
-                     "nib-studio.brushset", "nib-lab.brushset", "nib-atelier.brushset"}
+                     "nib-studio.brushset", "nib-lab.brushset", "nib-atelier.brushset",
+                     "nib-atlas.brushset"}
     order = ["水彩", "鉛筆素描", "漫畫網點", "植物印章", "其他"]
     slug = {"水彩": "watercolor", "鉛筆素描": "pencil", "漫畫網點": "halftone",
             "植物印章": "botanical", "其他": "misc"}
